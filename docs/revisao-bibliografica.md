@@ -8,8 +8,6 @@ O pipeline tradicional de uma CNN é composto pela alternância entre camadas co
 
 Dessa forma, as CNNs são capazes de aprender automaticamente padrões hierárquicos presentes nas imagens, dispensando a necessidade de extração manual de características. Essa capacidade tornou essa arquitetura amplamente empregada em aplicações médicas, incluindo classificação de mamografias, tomografias computadorizadas, radiografias e exames de ressonância magnética. [REF_CNN_APPLIED]
 
----
-
 ## 2.5 A Arquitetura ResNet50
 
 O aumento da profundidade das redes neurais convolucionais trouxe ganhos significativos de desempenho, mas também introduziu problemas como o desapareciomento (*vanishing gradient*) e a explosão (*exploding gradient*) do gradiente durante o treinamento, dificultando o treinamento de modelos muito profundos durante a etapa de retropropagação (*backpropagation*). [REF_RESNET]
@@ -28,8 +26,6 @@ A ResNet50 organiza-se estruturalmente em blocos do tipo **Bottleneck**, compost
 
 Em outras palavras, a rede passa a aprender apenas as diferenças necessárias para melhorar a representação da entrada, tornando o treinamento mais estável, eficiente e adequado para tarefas complexas de classificação de imagens médicas. [REF_RESNET]
 
----
-
 ## 2.6 Transfer Learning
 
 O aprendizado por transferência (*Transfer Learning*) consiste no reaproveitamento de um modelo previamente treinado em uma determinada tarefa como ponto de partida para a resolução de um novo problema relacionado. Essa estratégia reduz o custo computacional do treinamento e melhora a capacidade de generalização do modelo em cenários com quantidade limitada de dados. [REF_TRANSFER]
@@ -42,8 +38,6 @@ Na etapa de adaptação, as camadas iniciais do modelo permanecem preservadas (*
 
 Neste trabalho será utilizada a arquitetura **ResNet50 pré-treinada no ImageNet**, permitindo reutilizar características visuais previamente aprendidas e adaptá-las ao dataset RSNA para a tarefa de classificação binária do câncer de mama. [REF_METODOLOGIA_RSNA]
 
----
-
 ## 2.7 Câncer de Mama
 
 O câncer de mama constitui um dos principais desafios de saúde pública mundial, figurando entre as neoplasias malignas de maior incidência e uma das principais causas de mortalidade entre mulheres. [REF_CANCER]
@@ -54,8 +48,6 @@ Segundo o Instituto Nacional de Câncer (INCA), milhares de novos casos são reg
 
 Além do impacto clínico, o câncer de mama apresenta consequências econômicas e sociais significativas, afetando diretamente a qualidade de vida das pacientes, aumentando os custos hospitalares e exigindo políticas públicas voltadas para prevenção, rastreamento e tratamento. [REF_CANCER]
 
----
-
 ## 2.8 Mamografia
 
 A mamografia consiste em um exame radiográfico de baixa dose utilizado como principal método de rastreamento do câncer de mama. Sua elevada sensibilidade permite identificar microcalcificações, assimetrias e distorções arquiteturais antes mesmo do surgimento dos sintomas clínicos, aumentando significativamente as chances de diagnóstico precoce. [REF_MAMMOGRAPHY]
@@ -65,8 +57,6 @@ A identificação antecipada de lesões malignas possibilita tratamentos menos i
 Entretanto, a interpretação das mamografias representa um desafio para os radiologistas devido à sobreposição de estruturas glandulares, à alta densidade mamária e à presença de alterações sutis que podem passar despercebidas durante a análise humana. Esses fatores podem resultar em falsos positivos ou falsos negativos, impactando diretamente a qualidade do diagnóstico. [REF_MAMMOGRAPHY]
 
 Nesse contexto, técnicas baseadas em Inteligência Artificial surgem como ferramentas capazes de auxiliar especialistas durante a análise das imagens, funcionando como uma segunda leitura computacional e contribuindo para aumentar a confiabilidade do processo diagnóstico. [REF_AI_MEDICAL]
-
----
 
 ## 2.9 Inteligência Artificial Aplicada ao Diagnóstico
 
