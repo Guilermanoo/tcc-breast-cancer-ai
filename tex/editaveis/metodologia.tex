@@ -1,0 +1,190 @@
+\chapter{Metodologia}
+\label{cap:metodologia}
+
+Este capítulo descreve o caminho metodológico adotado para o desenvolvimento, treinamento e avaliação do modelo de Deep Learning proposto, bem como o mecanismo de explicabilidade utilizado para interpretar suas decisões. A pesquisa caracteriza-se como um estudo experimental aplicado, de abordagem quantitativa e natureza computacional.
+
+\section{Tecnologias Utilizadas}
+\label{sec:tecnologias}
+
+O desenvolvimento deste trabalho apoiou-se em um conjunto de tecnologias amplamente consolidadas na comunidade de \textit{Machine Learning}, descritas a seguir.
+
+\textbf{Python.} Linguagem de programação interpretada, multiparadigma e de tipagem dinâmica, escolhida por sua simplicidade sintática e pelo amplo ecossistema de bibliotecas científicas, sendo hoje a linguagem predominante em pesquisa e desenvolvimento de Inteligência Artificial.
+
+\textbf{PyTorch.} \textit{Framework} de \textit{Deep Learning} de código aberto, desenvolvido originalmente pelo Facebook AI Research e descrito formalmente por \cite{paszke2019pytorch}. O PyTorch foi utilizado para a implementação completa do pipeline deste trabalho, incluindo a classe customizada de \texttt{Dataset}, o \texttt{DataLoader} com \texttt{WeightedRandomSampler}, a definição e o treinamento da rede neural, a função de perda \texttt{BCEWithLogitsLoss} e o otimizador \texttt{AdamW}. Sua API baseada em diferenciação automática (\textit{autograd}) e em grafos de computação dinâmicos facilita tanto a prototipação quanto a extração dos gradientes necessários à implementação do Grad-CAM.
+
+\textbf{ResNet50.} Arquitetura de rede neural convolucional profunda proposta por \cite{he2016deep}, utilizada neste trabalho como extratora de características visuais, pré-treinada no ImageNet. Sua descrição detalhada é apresentada na Seção \ref{sec:resnet50}.
+
+\textbf{Grad-CAM.} Técnica de Inteligência Artificial Explicável proposta por \cite{selvaraju2017grad}, empregada para gerar mapas de calor que destacam as regiões da mamografia mais relevantes para a classificação realizada pela rede, detalhada na Seção \ref{sec:gradcam-metodologia}.
+
+\textbf{Kaggle (GPU T4).} Plataforma \textit{on-line} de ciência de dados que disponibiliza \textit{notebooks} executados em ambiente Jupyter com aceleração por GPU de forma gratuita. Os experimentos deste trabalho foram executados em \textit{notebooks} Kaggle equipados com duas GPUs \textbf{NVIDIA Tesla T4} (arquitetura Turing, 16 GB de memória VRAM cada, com núcleos \textit{Tensor Core} dedicados à aceleração de operações de ponto flutuante de precisão mista), o que permitiu o treinamento da ResNet50 sobre as mais de 54 mil imagens do dataset em tempo viável para o cronograma do trabalho.
+
+\textbf{scikit-learn.} Biblioteca de \textit{Machine Learning} em Python, descrita por \cite{pedregosa2011scikit}, utilizada neste trabalho para o cálculo das métricas de avaliação (AUC-ROC, F1-score, matriz de confusão) e para a divisão estratificada do dataset em treino e teste.
+
+\section{Dataset RSNA Screening Mammography}
+\label{sec:dataset}
+
+O estudo utiliza o dataset público \textbf{RSNA Screening Mammography Breast Cancer Detection}, disponibilizado pela \textit{Radiological Society of North America} por meio da plataforma Kaggle e formalmente documentado por \cite{trivedi2026opensource}. Para viabilizar o processamento computacional, foi utilizada a versão derivada do dataset já convertida para o formato PNG em resolução de 512 pixels, eliminando a necessidade de decodificação direta dos arquivos DICOM originais durante o treinamento.
+
+A base apresenta as seguintes características:
+
+\begin{itemize}
+    \item \textbf{Total de imagens:} 54.706;
+    \item \textbf{Total de pacientes:} 11.913;
+    \item \textbf{Vistas por paciente:} 4 (incidências Crânio-Caudal -- CC -- e Médio-Lateral Oblíqua -- MLO -- para cada mama);
+    \item \textbf{Classe negativa (ausência de câncer):} aproximadamente 97,9\% das amostras;
+    \item \textbf{Classe positiva (presença de câncer):} aproximadamente 2,1\% das amostras;
+    \item \textbf{Ground truth:} confirmação patológica por biópsia.
+\end{itemize}
+
+Esse elevado desbalanceamento -- da ordem de 1 caso positivo para cada 46 casos negativos -- representa um dos principais desafios do treinamento, justificando a adoção de estratégias específicas de amostragem e de funções de perda ponderadas, detalhadas na Seção \ref{sec:loss}.
+
+\section{Pré-processamento e Normalização}
+\label{sec:preprocessamento}
+
+Antes do treinamento, as imagens passam por uma etapa de pré-processamento responsável por compatibilizá-las com a entrada esperada pela ResNet50. As etapas executadas são:
+
+\begin{enumerate}
+    \item conversão das imagens, originalmente em tons de cinza, para três canais RGB (replicação do canal único), uma vez que a ResNet50 pré-treinada no ImageNet espera tensores de entrada com 3 canais;
+    \item redimensionamento das imagens para a resolução fixa de $224 \times 224$ pixels, correspondente ao tamanho de entrada padrão da ResNet50 no ImageNet \cite{krizhevsky2012imagenet};
+    \item normalização dos valores de pixel utilizando a média e o desvio padrão do conjunto ImageNet, empregados originalmente no pré-treinamento da rede:
+\end{enumerate}
+
+\begin{equation}
+\mu = [0,485,\ 0,456,\ 0,406]
+\label{eq:mean}
+\end{equation}
+
+\begin{equation}
+\sigma = [0,228,\ 0,224,\ 0,225]
+\label{eq:std}
+\end{equation}
+
+Essa normalização padroniza a distribuição estatística dos pixels de entrada, alinhando-a à escala sobre a qual os pesos pré-treinados da rede foram originalmente ajustados, condição necessária para que o \textit{Transfer Learning} (Seção \ref{sec:transfer}) seja eficaz.
+
+Para o conjunto de treinamento, é ainda aplicado um conjunto de transformações de \textit{data augmentation}, executado de forma estocástica a cada época, com o objetivo de aumentar a diversidade efetiva das amostras e reduzir o risco de \textit{overfitting} -- estratégia já utilizada desde os primeiros trabalhos de Deep Learning aplicados a imagens em larga escala \cite{krizhevsky2012imagenet}:
+
+\begin{itemize}
+    \item \textit{flip} horizontal e vertical;
+    \item rotação aleatória controlada de até $10^{\circ}$;
+    \item \textit{color jitter} (variação de brilho e contraste).
+\end{itemize}
+
+Por fim, o dataset é dividido em 80\% para treinamento (43.764 imagens) e 20\% para teste (10.942 imagens), com estratificação por classe, garantindo que a proporção entre exames positivos e negativos seja preservada em ambas as partições e permitindo uma avaliação mais confiável e comparável do modelo.
+
+\section{Arquitetura ResNet50}
+\label{sec:resnet50}
+
+O aumento da profundidade das redes neurais convolucionais trouxe ganhos significativos de desempenho, mas também introduziu problemas como o desaparecimento (\textit{vanishing gradient}) e a explosão (\textit{exploding gradient}) do gradiente durante a retropropagação, dificultando o treinamento de modelos muito profundos. Para mitigar essa limitação, \cite{he2016deep} propuseram a arquitetura \textbf{ResNet} (\textit{Residual Network}), que introduz o conceito de \textbf{conexões residuais} (\textit{skip connections} ou \textit{shortcut connections}), permitindo que o sinal de entrada de um bloco seja somado diretamente à sua saída.
+
+Formalmente, em vez de forçar o aprendizado direto de um mapeamento $H(x)$, cada bloco residual aprende apenas uma função residual $F(x)$, de modo que a saída do bloco é dada por:
+
+\begin{equation}
+y = F(x, \{W_i\}) + x
+\label{eq:residual}
+\end{equation}
+
+em que $x$ é a entrada do bloco, $F(x, \{W_i\})$ é o mapeamento residual aprendido pelas camadas convolucionais internas (parametrizadas pelos pesos $W_i$) e $y$ é a saída, obtida pela soma elemento a elemento entre $x$ e $F(x,\{W_i\})$. Esse mecanismo permite que o gradiente seja propagado diretamente até as camadas iniciais da rede durante a retropropagação, tornando o treinamento de arquiteturas profundas mais estável e eficiente.
+
+A variante \textbf{ResNet50}, utilizada neste trabalho, organiza-se em um total de 50 camadas com peso, estruturadas em uma camada convolucional inicial seguida por quatro estágios de blocos do tipo \textbf{Bottleneck} (com 3, 4, 6 e 3 blocos, respectivamente, e profundidades de canal de 256, 512, 1024 e 2048). Cada bloco \textit{Bottleneck} é composto por três convoluções em sequência -- $1\times1$, $3\times3$ e novamente $1\times1$ -- em que as convoluções $1\times1$ reduzem e depois restauram a dimensionalidade dos canais, concentrando o custo computacional na convolução $3\times3$ central. Essa estratégia reduz substancialmente o número de parâmetros e o custo computacional em relação a um bloco puramente sequencial, mantendo elevada capacidade de representação.
+
+Ao final dos quatro estágios convolucionais, a rede original aplica uma camada de \textit{Global Average Pooling} seguida de uma camada totalmente conectada com 1000 saídas, correspondente às classes do ImageNet. Neste trabalho, essa camada final é substituída por uma nova camada linear, \texttt{nn.Linear(2048, 1)}, adaptando a rede para a tarefa de classificação binária (presença ou ausência de câncer). A camada convolucional \texttt{layer4[-1].conv3} -- última convolução do último bloco \textit{Bottleneck} do quarto estágio -- é utilizada como camada-alvo para a geração dos mapas de ativação do Grad-CAM (Seção \ref{sec:gradcam-metodologia}), por concentrar as representações espaciais de mais alto nível semântico antes do \textit{pooling} global.
+
+\section{Transfer Learning e Fine-tuning}
+\label{sec:transfer}
+
+O aprendizado por transferência (\textit{Transfer Learning}) consiste no reaproveitamento de um modelo previamente treinado em uma tarefa de origem como ponto de partida para a resolução de um novo problema relacionado \cite{panyang2010survey}. No contexto do diagnóstico por imagem, treinar uma rede neural profunda completamente do zero exigiria volumes de dados rotulados muito superiores aos 1.158 exames positivos disponíveis no dataset RSNA, tornando essa abordagem pouco viável. Por isso, optou-se por reaproveitar a ResNet50 pré-treinada no ImageNet \cite{he2016deep, krizhevsky2012imagenet}, cujas camadas iniciais já codificam características visuais genéricas (bordas, texturas, formas geométricas) reutilizáveis em praticamente qualquer tarefa de visão computacional \cite{litjens2017survey}.
+
+O treinamento foi conduzido em duas etapas:
+
+\begin{enumerate}
+    \item \textbf{Pré-treino (\textit{warm-up} da cabeça classificadora):} o \textit{backbone} convolucional da ResNet50 permanece congelado (\texttt{requires\_grad=False}), e apenas a nova camada linear de classificação é atualizada, por 3 épocas. Essa etapa adapta a cabeça da rede ao novo problema sem alterar os padrões visuais aprendidos no ImageNet, evitando o chamado \textit{catastrophic forgetting} nas etapas iniciais de treinamento, quando os gradientes da camada recém-inicializada ainda são elevados;
+    \item \textbf{Fine-tuning:} todas as camadas da ResNet50 são descongeladas e treinadas por 5 épocas adicionais, com uma taxa de aprendizado substancialmente menor para o \textit{backbone} do que para a cabeça classificadora (Seção \ref{sec:loss}), permitindo que os filtros convolucionais se ajustem progressivamente às características específicas das mamografias digitais sem destruir o conhecimento previamente adquirido.
+\end{enumerate}
+
+O treinamento completo (3 épocas de pré-treino e 5 épocas de \textit{fine-tuning}) foi executado em ambiente Kaggle, utilizando duas GPUs NVIDIA Tesla T4 (Seção \ref{sec:tecnologias}).
+
+\section{Função de Perda e Otimizador}
+\label{sec:loss}
+
+Para lidar com o forte desbalanceamento entre as classes (Seção \ref{sec:dataset}), utiliza-se a função de perda \textbf{BCEWithLogitsLoss} -- uma combinação numericamente estável entre uma camada \textit{sigmoid} e a entropia cruzada binária (\textit{Binary Cross-Entropy}) \cite{goodfellow2016deep} -- associada ao hiperparâmetro \texttt{pos\_weight}, que penaliza de forma diferenciada os erros cometidos sobre a classe minoritária. O valor utilizado é dado pela razão entre o número de amostras negativas e positivas:
+
+\begin{equation}
+\text{pos\_weight} = \frac{N_{\text{negativos}}}{N_{\text{positivos}}} \approx 46,3
+\label{eq:posweight}
+\end{equation}
+
+Esse coeficiente amplifica a penalização dos erros cometidos sobre a classe positiva, incentivando o modelo a identificar corretamente os casos de câncer, ainda que ao custo de um maior número de falsos positivos -- compromisso discutido em detalhe na Seção \ref{sec:metricas}. Trata-se de uma alternativa mais simples à \textbf{Focal Loss} \cite{lin2017focal}, empregada por outros trabalhos sobre o mesmo dataset (Seção \ref{sec:trabalhos-relacionados}), e que poderá ser explorada em trabalhos futuros.
+
+O treinamento utiliza o otimizador \textbf{AdamW} \cite{loshchilov2019decoupled}, uma variante do Adam \cite{kingma2015adam} que desacopla o termo de regularização por \textit{weight decay} da atualização baseada em gradientes adaptativos, reduzindo o risco de sobreajuste sem comprometer a convergência. São utilizadas taxas de aprendizado diferenciadas por grupo de parâmetros:
+
+\begin{itemize}
+    \item taxa de aprendizado da cabeça classificadora: $1 \times 10^{-3}$;
+    \item taxa de aprendizado do \textit{backbone}: $1 \times 10^{-5}$.
+\end{itemize}
+
+Na etapa de \textit{fine-tuning}, a taxa de aprendizado é ajustada dinamicamente por meio de um \textit{scheduler} \textbf{CosineAnnealingLR}, que decai o valor da taxa de aprendizado seguindo uma curva em cosseno ao longo das épocas, favorecendo uma convergência mais suave nas etapas finais do treinamento.
+
+\section{Grad-CAM}
+\label{sec:gradcam-metodologia}
+
+Para aumentar a interpretabilidade das decisões da rede neural, é utilizada a técnica \textbf{Grad-CAM} (\textit{Gradient-weighted Class Activation Mapping}) \cite{selvaraju2017grad}. Dada uma imagem de entrada e uma classe de interesse $c$ (no caso, a classe ``câncer''), o método calcula o gradiente da pontuação $y^c$ (antes da \textit{softmax}/\textit{sigmoid}) em relação aos mapas de ativação $A^k$ de uma camada convolucional escolhida, e agrega esses gradientes por meio de uma média global espacial, obtendo um peso de importância $\alpha_k^c$ para cada mapa $k$:
+
+\begin{equation}
+\alpha_k^c = \frac{1}{Z}\sum_{i}\sum_{j}\frac{\partial y^c}{\partial A^k_{ij}}
+\label{eq:gradcam-weights}
+\end{equation}
+
+O mapa de calor final é obtido pela combinação linear dos mapas de ativação ponderados por $\alpha_k^c$, seguida de uma função ReLU, que retém apenas as contribuições positivas para a classe de interesse:
+
+\begin{equation}
+L^c_{\text{Grad-CAM}} = \text{ReLU}\left(\sum_k \alpha_k^c A^k\right)
+\label{eq:gradcam-heatmap}
+\end{equation}
+
+Neste trabalho, a camada-alvo escolhida é \texttt{layer4[-1].conv3} da ResNet50 (Seção \ref{sec:resnet50}), por concentrar as representações espaciais de mais alto nível semântico antes da etapa de \textit{pooling} global. Os mapas de calor gerados foram sobrepostos a quatro mamografias do conjunto de teste -- duas com diagnóstico positivo de câncer e duas negativas --, permitindo associar visualmente as regiões da imagem mais relevantes para a decisão do modelo às estruturas anatômicas presentes na mamografia. Nas imagens com câncer, observou-se que o mapa de calor se concentra preferencialmente sobre as regiões suspeitas, indicando coerência entre a evidência visual destacada pelo modelo e a área clinicamente relevante.
+
+\section{Métricas de Avaliação}
+\label{sec:metricas}
+
+A avaliação de modelos de classificação binária aplicados a datasets fortemente desbalanceados, como o RSNA (97,9\% \textit{vs.} 2,1\%), exige cautela na escolha das métricas reportadas, sob risco de conclusões enganosas sobre o desempenho real do modelo \cite{hegarcia2009imbalanced}.
+
+\subsection{Acurácia}
+
+A \textbf{acurácia} mede a proporção de predições corretas sobre o total de amostras:
+
+\begin{equation}
+\text{Acurácia} = \frac{VP + VN}{VP + VN + FP + FN}
+\label{eq:accuracy}
+\end{equation}
+
+em que $VP$, $VN$, $FP$ e $FN$ são, respectivamente, verdadeiros positivos, verdadeiros negativos, falsos positivos e falsos negativos. Em um dataset com 97,9\% de amostras negativas, um classificador trivial que sempre prevê ``ausência de câncer'' atingiria aproximadamente 97,9\% de acurácia sem identificar corretamente nenhum caso real de câncer -- evidenciando que essa métrica, isoladamente, não é adequada para avaliar o desempenho clínico do modelo neste cenário.
+
+No experimento realizado, o modelo obteve apenas 45\% de acurácia. Esse valor, aparentemente baixo, é uma consequência direta e esperada do uso do \texttt{pos\_weight} (Seção \ref{sec:loss}) e do \texttt{WeightedRandomSampler}: ao deslocar a fronteira de decisão para favorecer a sensibilidade à classe minoritária, o modelo passa a classificar erroneamente uma fração maior de exames negativos (que representam a grande maioria da base) como positivos, reduzindo a acurácia global mesmo com ganhos relevantes de sensibilidade na classe de interesse clínico.
+
+\subsection{Recall, Precisão e F1-score}
+
+O \textbf{recall} (sensibilidade) mede a proporção de casos positivos corretamente identificados, sendo a métrica mais relevante em um contexto de triagem oncológica, no qual deixar de identificar um caso real de câncer (falso negativo) tem custo clínico muito superior ao de um falso alarme:
+
+\begin{equation}
+\text{Recall} = \frac{VP}{VP + FN}
+\label{eq:recall}
+\end{equation}
+
+No experimento, o modelo obteve \textbf{recall de 86\%} para a classe positiva (câncer) e \textbf{precisão de 99\%} para a classe negativa, evidenciando uma forte capacidade de identificar corretamente a ausência de câncer e de capturar a maior parte dos casos positivos reais.
+
+O \textbf{F1-score} é a média harmônica entre precisão e recall:
+
+\begin{equation}
+F_1 = 2 \cdot \frac{\text{Precisão} \cdot \text{Recall}}{\text{Precisão} + \text{Recall}}
+\label{eq:f1}
+\end{equation}
+
+No experimento realizado, com \textit{threshold} de decisão fixado em 0,3, o F1-score obtido para a classe positiva foi de apenas \textbf{0,0620}. Esse valor reduzido decorre da baixa precisão da classe positiva: como apenas 2,1\% das amostras são de fato câncer, mesmo uma quantidade moderada de falsos positivos (esperada dado o deslocamento intencional da fronteira de decisão promovido pelo \texttt{pos\_weight}) é suficiente para inundar as predições positivas com exemplos incorretos, penalizando fortemente a média harmônica. O F1-score, por ser sensível ao \textit{threshold} de decisão e à proporção entre as classes, deve ser interpretado com cautela neste cenário -- \cite{chakraborty2023screening} propõe, para esse mesmo dataset, o uso do F1-score Probabilístico (pF1) como alternativa mais robusta a esse desbalanceamento.
+
+\subsection{AUC-ROC como métrica principal}
+
+A \textbf{Área Sob a Curva ROC} (AUC-ROC) mede a capacidade do modelo de ranquear corretamente exemplos positivos acima de exemplos negativos, integrando a relação entre Taxa de Verdadeiros Positivos e Taxa de Falsos Positivos ao longo de \emph{todos} os possíveis valores de \textit{threshold} de decisão. Por não depender de um único ponto de corte, a AUC-ROC é considerada uma métrica robusta ao desbalanceamento de classes \cite{hegarcia2009imbalanced}, sendo adotada neste trabalho como a \textbf{métrica principal} de avaliação.
+
+O modelo proposto obteve \textbf{AUC-ROC de 0,7476}, indicando uma capacidade discriminativa moderada, superior a um classificador aleatório (AUC $=0,5$), mas ainda distante dos valores reportados por trabalhos com pipelines mais elaborados sobre o mesmo dataset, como o AUC de 94,33\% obtido por \cite{hasan2025deep} com a arquitetura ConvNeXt ou o AUC de 0,9051 obtido por \cite{abdikenov2025multiview} com uma abordagem \textit{multi-view}. Essa diferença é esperada, dado que este trabalho utiliza um pipeline de treinamento mais simples (sem extração de ROI, \textit{ensembles} ou validação cruzada) e um número reduzido de épocas de treinamento, mas demonstra a viabilidade da abordagem como \textit{baseline} e abre caminho para refinamentos metodológicos em etapas futuras do trabalho.
+
+Em síntese, a combinação entre AUC-ROC elevada relativa a um classificador aleatório, recall elevado na classe de interesse clínico (86\%) e acurácia e F1-score reduzidos ilustra de forma didática por que a escolha da métrica de avaliação é tão importante quanto a escolha da arquitetura em problemas de classificação fortemente desbalanceados, como é o caso da detecção de câncer de mama em mamografias de rastreamento.

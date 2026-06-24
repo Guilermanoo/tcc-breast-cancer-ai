@@ -216,3 +216,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# LaTeX build artifacts
+tex/*.aux
+tex/*.bbl
+tex/*.blg
+tex/*.brf
+tex/*.idx
+tex/*.ilg
+tex/*.ind
+tex/*.lof
+tex/*.log
+tex/*.lot
+tex/*.out
+tex/*.toc
+tex/*.fls
+tex/*.fdb_latexmk
+tex/*.synctex.gz
+tex/*.pdf

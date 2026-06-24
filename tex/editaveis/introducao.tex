@@ -1,0 +1,12 @@
+\chapter{Introdução}
+\label{cap:introducao}
+
+% NOTA: capítulo ainda não solicitado pelo orientador nesta etapa; texto
+% inicial mantido como rascunho mínimo para que o documento compile como
+% um TCC completo. Deve ser revisado/expandido nas próximas entregas.
+
+O câncer de mama é uma das neoplasias malignas de maior incidência e mortalidade entre mulheres em todo o mundo, e a mamografia de rastreamento permanece como o principal instrumento para o seu diagnóstico precoce. Avanços recentes em \textit{Deep Learning}, em particular em Redes Neurais Convolucionais, têm permitido o desenvolvimento de sistemas computacionais capazes de auxiliar radiologistas na triagem de exames mamográficos, atuando como uma segunda leitura e contribuindo para a redução de falsos negativos.
+
+Este trabalho tem como objetivo desenvolver, treinar e avaliar um modelo de classificação binária para a detecção de câncer de mama em mamografias digitais, utilizando a arquitetura ResNet50 pré-treinada no ImageNet e adaptada por \textit{Transfer Learning} ao dataset público \textbf{RSNA Screening Mammography Breast Cancer Detection}. Além do desempenho preditivo, busca-se incorporar um mecanismo de Inteligência Artificial Explicável -- o Grad-CAM -- a fim de tornar as decisões do modelo mais transparentes e auditáveis, requisito especialmente relevante em aplicações clínicas.
+
+O restante deste documento está organizado da seguinte forma: o Capítulo \ref{cap:referencial} apresenta a revisão bibliográfica sobre câncer de mama, a evolução histórica das técnicas de \textit{Deep Learning} aplicadas a imagens médicas, os trabalhos relacionados que utilizam o dataset RSNA e os fundamentos de explicabilidade em IA médica; o Capítulo \ref{cap:metodologia} descreve em detalhe a metodologia adotada, incluindo o dataset, o pipeline de pré-processamento, a arquitetura ResNet50, a estratégia de \textit{Transfer Learning}, a função de perda, o otimizador, a implementação do Grad-CAM e as métricas de avaliação utilizadas; os capítulos subsequentes apresentarão os resultados obtidos e as conclusões do trabalho à medida que o desenvolvimento avança.

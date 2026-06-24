@@ -1,0 +1,11 @@
+\begin{resumo}[Abstract]
+\begin{otherlanguage*}{english}
+
+Breast cancer is one of the malignant neoplasms with the highest incidence and mortality among women, and early diagnosis through screening mammography is a determining factor for treatment success. This work proposes the development, training, and evaluation of a \textit{Deep Learning} model for binary classification of digital mammograms regarding the presence of cancer, combined with an Explainable Artificial Intelligence (XAI) technique to interpret the model's decisions. The public \textit{RSNA Screening Mammography Breast Cancer Detection} dataset is used, composed of 54,706 images from 11,913 patients, strongly imbalanced (97.9\% negative exams and 2.1\% positive, with pathology-confirmed ground truth). The adopted architecture is ResNet50, pre-trained on ImageNet and adapted through a two-stage \textit{Transfer Learning} protocol (classifier head warm-up followed by full backbone fine-tuning), with a weighted \texttt{BCEWithLogitsLoss} (\texttt{pos\_weight}~$\approx 46.3$) and the AdamW optimizer. The Grad-CAM technique is applied to the \texttt{layer4[-1].conv3} layer to generate heatmaps highlighting the mammogram regions most relevant to the classification. The model achieved an AUC-ROC of 0.7476, a recall of 86\% for the positive class, and a precision of 99\% for the negative class; the work discusses why accuracy (45\%) and F1-score (0.0620), taken in isolation, are inadequate metrics for evaluating model performance in this strongly imbalanced scenario, with AUC-ROC adopted as the primary evaluation metric.
+
+\vspace{\onelineskip}
+
+\noindent
+\textbf{Key-words}: breast cancer, mammography, Deep Learning, convolutional neural networks, ResNet50, Transfer Learning, Grad-CAM, Explainable Artificial Intelligence, RSNA.
+\end{otherlanguage*}
+\end{resumo}
