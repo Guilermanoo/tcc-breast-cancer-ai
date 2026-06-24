@@ -570,9 +570,53 @@ data leakage, divisão treino/teste, estratificação, validação, KDD, avalia�
 
 ---
 
+### REF_CANCER
+
+**Título:** Global cancer statistics 2022: GLOBOCAN estimates of incidence and mortality worldwide for 36 cancers in 185 countries  
+**Autores:** Freddie Bray, Mathieu Laversanne, Hyuna Sung, Jacques Ferlay, Rebecca L. Siegel, Isabelle Soerjomataram, Ahmedin Jemal  
+**Ano:** 2024  
+**Fonte:** *CA: A Cancer Journal for Clinicians*  
+**DOI:** 10.3322/caac.21834
+
+**Resumo:**  
+Relatório GLOBOCAN 2022, publicado pela International Agency for Research on Cancer (IARC/WHO). Apresenta estimativas de incidência e mortalidade por câncer em 185 países para 36 tipos de câncer. O câncer de mama é o tipo mais incidente entre mulheres no mundo, com aproximadamente 2,3 milhões de casos novos em 2022 (11,6% de todos os cânceres diagnosticados). É também a principal causa de morte por câncer entre mulheres em nível global, com 670 mil óbitos estimados. O relatório destaca a necessidade urgente de estratégias de rastreamento precoce, especialmente em países de baixa e média renda.
+
+**Contribuição principal:**  
+Referência epidemiológica oficial e amplamente aceita para justificar a relevância clínica e social do câncer de mama como problema de saúde pública mundial. Fundamenta a seção 2.7 do TCC ao contextualizar a magnitude do problema em escala global.
+
+**Aplicação no TCC:**  
+- Seção 2.7 (Câncer de Mama) — citado como `[REF_CANCER]`
+
+**Palavras-chave:**  
+GLOBOCAN, câncer de mama, epidemiologia global, incidência, mortalidade, IARC, WHO, saúde pública
+
+---
+
+### REF_MAMMOGRAPHY
+
+**Título:** Swedish Two-County Trial: Impact of Mammographic Screening on Breast Cancer Mortality during 3 Decades  
+**Autores:** László Tabár, Bedrich Vitak, Tony H. H. Chen, Amy Ming-Fang Yen, Amnon Cohen, Tibor Tot, Sherry Yueh-Hsia Chiu, Shu-Li Lo, Hsiu-Shi Tsau, Jean Ching-Yuan Fann, Robert A. Smith, Stephen W. Duffy  
+**Ano:** 2011  
+**Fonte:** *Radiology*, vol. 260, n. 3, pp. 658–663 — Radiological Society of North America (RSNA)  
+**DOI:** 10.1148/radiol.11110469
+
+**Resumo:**  
+Estudo clássico de referência sobre rastreamento mamográfico, com 30 anos de seguimento do Swedish Two-County Trial. Demonstra que o rastreamento mamográfico sistemático reduziu a mortalidade por câncer de mama em aproximadamente 30% na população rastreada em comparação ao grupo controle. O estudo evidencia que a detecção precoce por mamografia está diretamente associada à redução da mortalidade, justificando programas de rastreamento populacionais. Publicado na revista *Radiology* (RSNA), a principal revista científica de radiologia do mundo.
+
+**Contribuição principal:**  
+Referência clássica e amplamente citada para justificar a mamografia como principal método de rastreamento do câncer de mama e sua eficácia na redução da mortalidade. Fundamenta a seção 2.8 do TCC ao descrever a importância clínica do exame.
+
+**Aplicação no TCC:**  
+- Seção 2.8 (Mamografia) — citado como `[REF_MAMMOGRAPHY]`
+
+**Palavras-chave:**  
+mamografia, rastreamento, mortalidade, Swedish Two-County Trial, detecção precoce, RSNA, Radiology, screening
+
+---
+
 ### REF_INCA
 
-**Título:** Estimativa 2023: Incidência de Câncer no Brasil  
+**Título:** Estimativa 2023: Incidência de Câncer no Brasil
 **Autores:** Instituto Nacional de Câncer (INCA)  
 **Ano:** 2022  
 **Fonte:** Instituto Nacional de Câncer José Alencar Gomes da Silva, Rio de Janeiro

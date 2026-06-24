@@ -3,7 +3,7 @@
 **TCC:** Detecção de Câncer de Mama com Deep Learning e Grad-CAM  
 **Dataset:** RSNA Screening Mammography Breast Cancer Detection  
 **Fonte oficial:** `levantamento_tcc.pdf` + `analise_tcc.pdf` + referências clássicas fundamentais  
-**Total de referências únicas:** 27  
+**Total de referências únicas:** 29  
 **Atualizado em:** Junho/2026
 
 ---
@@ -99,6 +99,8 @@
 
 | Identificador | Autores | Ano | Título resumido |
 |---|---|---|---|
+| `REF_CANCER` | Bray, Laversanne, Sung, Ferlay et al. | 2024 | Global cancer statistics 2022: GLOBOCAN estimates of incidence and mortality |
+| `REF_MAMMOGRAPHY` | Tabár, Vitak, Chen et al. | 2011 | Swedish Two-County Trial: Impact of Mammographic Screening on Breast Cancer Mortality |
 | `REF_INCA` | Instituto Nacional de Câncer (INCA) | 2022 | Estimativa 2023: Incidência de Câncer no Brasil |
 | `REF_AI_MEDICAL` | Topol, Eric J. | 2019 | High-performance medicine: the convergence of human and artificial intelligence |
 
@@ -135,6 +137,8 @@
 | `REF_ADAMW` | 3.11 | Paper original do AdamW — otimizador utilizado |
 | `REF_DATA_AUGMENTATION` | 3.5 | Revisão de técnicas de augmentation — flip, rotação, crop, jitter |
 | `REF_DATA_SPLIT` | 3.6 | Data leakage — divisão estratificada por paciente |
+| `REF_CANCER` | 2.7 | Epidemiologia global do câncer de mama — GLOBOCAN 2022 (IARC/WHO) |
+| `REF_MAMMOGRAPHY` | 2.8 | Eficácia do rastreamento mamográfico — Swedish Two-County Trial (30 anos) |
 | `REF_INCA` | 2.7 | Dados epidemiológicos do câncer de mama no Brasil |
 | `REF_AI_MEDICAL` | 2.8, 2.9 | IA como ferramenta de suporte ao diagnóstico médico |
 
@@ -147,6 +151,7 @@
 | 1998 | 1 | `REF_CNN` |
 | 2009 | 1 | `REF_IMAGENET` |
 | 2010 | 1 | `REF_TRANSFER` |
+| 2011 | 1 | `REF_MAMMOGRAPHY` |
 | 2012 | 1 | `REF_DATA_SPLIT` |
 | 2016 | 1 | `REF_RESNET` |
 | 2017 | 1 | `REF_FOCAL_LOSS` |
@@ -154,7 +159,7 @@
 | 2020 | 1 | `REF_PF1` |
 | 2022 | 1 | `REF_INCA` |
 | 2023 | 3 | `REF_CHAKRABORTY`, `REF_WINNER_PIPELINE`, `REF_OPEN_DATASETS` |
-| 2024 | 3 | `REF_GRADCAM_TALAAT`, `REF_GRADCAM_XAI`, `REF_TRANSFER_REVIEW` |
+| 2024 | 4 | `REF_GRADCAM_TALAAT`, `REF_GRADCAM_XAI`, `REF_TRANSFER_REVIEW`, `REF_CANCER` |
 | 2025 | 7 | `REF_RSNA_CHALLENGE`, `REF_CONVNEXT`, `REF_FAIRNESS`, `REF_MULTIVIEW`, `REF_GRADCAM_AMEEN`, `REF_GRADCAM_CAMURDAN`, `REF_ARCHITECTURES` |
 | 2026 | 2 | `REF_RSNA_DATASET`, `REF_RADIOMICS` |
 
@@ -172,7 +177,7 @@
 | Fundamentos (CNN, ResNet, Transfer, ImageNet) | 4 | `REF_CNN`, `REF_RESNET`, `REF_TRANSFER`, `REF_IMAGENET` |
 | Ferramentas e Frameworks | 2 | `REF_PYTORCH`, `REF_ADAMW` |
 | Metodologia Experimental | 2 | `REF_DATA_AUGMENTATION`, `REF_DATA_SPLIT` |
-| Epidemiologia / Contexto Clínico | 2 | `REF_INCA`, `REF_AI_MEDICAL` |
+| Epidemiologia / Contexto Clínico | 4 | `REF_CANCER`, `REF_MAMMOGRAPHY`, `REF_INCA`, `REF_AI_MEDICAL` |
 
 ---
 
