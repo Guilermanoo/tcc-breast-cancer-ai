@@ -2,11 +2,11 @@
 
 ## 3.1 Caracterização da Pesquisa
 
-Esta pesquisa caracteriza-se como um estudo experimental aplicado, de abordagem quantitativa e natureza computacional. O trabalho propõe o desenvolvimento, treinamento e avaliação de um modelo de Deep Learning para classificação binária de mamografias digitais, associado à utilização de técnicas de Inteligência Artificial Explicável (XAI) para interpretação das decisões do algoritmo. [REF_METODOLOGIA]
+Esta pesquisa caracteriza-se como um estudo experimental aplicado, de abordagem quantitativa e natureza computacional. O trabalho propõe o desenvolvimento, treinamento e avaliação de um modelo de Deep Learning para classificação binária de mamografias digitais, associado à utilização de técnicas de Inteligência Artificial Explicável (XAI) para interpretação das decisões do algoritmo. [REF_WINNER_PIPELINE]
 
 ## 3.2 Dataset RSNA Screening Mammography
 
-O estudo utiliza o dataset público **RSNA Screening Mammography Breast Cancer Detection**, disponibilizado pela plataforma Kaggle e amplamente utilizado em pesquisas de Inteligência Artificial aplicada ao diagnóstico do câncer de mama. [REF_RSNA]
+O estudo utiliza o dataset público **RSNA Screening Mammography Breast Cancer Detection**, disponibilizado pela plataforma Kaggle e amplamente utilizado em pesquisas de Inteligência Artificial aplicada ao diagnóstico do câncer de mama. [REF_RSNA_DATASET]
 
 A base apresenta as seguintes características:
 
@@ -15,7 +15,7 @@ A base apresenta as seguintes características:
 - **Classe positiva (presença de câncer):** 1.158 exames;
 - **Desbalanceamento:** aproximadamente 97,9% das amostras pertencem à classe negativa.
 
-Esse elevado desbalanceamento representa um dos principais desafios do treinamento, justificando a adoção de estratégias específicas de amostragem e funções de perda ponderadas. [REF_RSNA]
+Esse elevado desbalanceamento representa um dos principais desafios do treinamento, justificando a adoção de estratégias específicas de amostragem e funções de perda ponderadas. [REF_CHAKRABORTY]
 
 ## 3.3 Pré-processamento
 
@@ -103,7 +103,7 @@ $$
 pos\_weight=\frac{N_{negativos}}{N_{positivos}}\approx46,3
 $$
 
-Esse coeficiente aumenta a penalização dos erros cometidos sobre a classe positiva, incentivando o modelo a identificar corretamente os casos de câncer. [REF_BCE]
+Esse coeficiente aumenta a penalização dos erros cometidos sobre a classe positiva, incentivando o modelo a identificar corretamente os casos de câncer. [REF_CHAKRABORTY]
 
 ## 3.11 Otimizador
 
@@ -136,7 +136,7 @@ O desempenho do modelo será avaliado utilizando:
 - F1-score;
 - Matriz de Confusão.
 
-Essas métricas permitem analisar tanto a capacidade discriminativa do modelo quanto o equilíbrio entre precisão e sensibilidade em um cenário altamente desbalanceado. [REF_METRICS]
+Essas métricas permitem analisar tanto a capacidade discriminativa do modelo quanto o equilíbrio entre precisão e sensibilidade em um cenário altamente desbalanceado. [REF_PF1]
 
 ## 3.15 Inteligência Artificial Explicável (Grad-CAM)
 
@@ -144,4 +144,4 @@ Para aumentar a interpretabilidade das decisões da rede neural, será utilizada
 
 O método gera mapas de calor a partir das ativações da última camada convolucional da ResNet50, destacando visualmente as regiões da mamografia que mais contribuíram para a classificação realizada pelo modelo.
 
-Essa etapa permite relacionar o resultado obtido pela Inteligência Artificial às estruturas anatômicas presentes na imagem, fornecendo maior transparência ao processo de decisão e aproximando o modelo das necessidades da prática clínica. [REF_GRADCAM]
+Essa etapa permite relacionar o resultado obtido pela Inteligência Artificial às estruturas anatômicas presentes na imagem, fornecendo maior transparência ao processo de decisão e aproximando o modelo das necessidades da prática clínica. [REF_GRADCAM_AMEEN]
