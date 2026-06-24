@@ -385,3 +385,229 @@ Embasa com respaldo científico a escolha do dataset RSNA e a discussão de suas
 
 **Palavras-chave:**  
 datasets abertos, mamografia, RSNA, CBIS-DDSM, VinDr, limitações, diversidade, benchmarks públicos
+
+---
+
+## SEÇÃO 3 — Referências Fundamentais e Clássicas
+
+---
+
+### REF_CNN
+
+**Título:** Gradient-Based Learning Applied to Document Recognition  
+**Autores:** Yann LeCun, Léon Bottou, Yoshua Bengio, Patrick Haffner  
+**Ano:** 1998  
+**Fonte:** *Proceedings of the IEEE*, vol. 86, n. 11, pp. 2278–2324  
+**DOI:** 10.1109/5.726791
+
+**Resumo:**  
+Paper seminal que introduz as Redes Neurais Convolucionais (CNNs) aplicadas ao reconhecimento de documentos e dígitos manuscritos (dataset MNIST). Apresenta a arquitetura LeNet-5, composta por camadas convolucionais, funções de ativação e camadas de pooling, demonstrando que redes convolucionais podem aprender automaticamente características relevantes diretamente dos pixels da imagem, sem necessidade de extração manual de features.
+
+**Contribuição principal:**  
+Paper original das CNNs. Fundamenta teoricamente a seção 2.4 do TCC, que descreve a arquitetura, propriedades e funcionamento das redes convolucionais.
+
+**Aplicação no TCC:**  
+- Seção 2.4 (Redes Neurais Convolucionais) — citado como `[REF_CNN]`
+
+**Palavras-chave:**  
+CNN, convolução, LeNet, reconhecimento de padrões, aprendizado automático de features, deep learning
+
+---
+
+### REF_RESNET
+
+**Título:** Deep Residual Learning for Image Recognition  
+**Autores:** Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun  
+**Ano:** 2016  
+**Fonte:** *Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)*  
+**DOI:** 10.1109/CVPR.2016.90
+
+**Resumo:**  
+Introduz a arquitetura ResNet (Residual Network) com conexões residuais (skip connections) que permitem treinar redes muito profundas sem o problema do vanishing gradient. A ResNet50 venceu o ImageNet Large Scale Visual Recognition Challenge (ILSVRC) 2015. Os blocos residuais aprendem a função F(x) = H(x) − x em vez do mapeamento direto H(x), tornando o treinamento de redes profundas estável e eficiente.
+
+**Contribuição principal:**  
+Paper original da ResNet. Fundamenta a seção 2.5 do TCC, que descreve a arquitetura ResNet50, os blocos Bottleneck e as conexões residuais utilizadas no projeto.
+
+**Aplicação no TCC:**  
+- Seção 2.5 (A Arquitetura ResNet50) — citado como `[REF_RESNET]`  
+- Seção 3.9 (Arquitetura ResNet50) — citado como `[REF_RESNET]`
+
+**Palavras-chave:**  
+ResNet, conexões residuais, skip connections, vanishing gradient, deep learning, CVPR, ImageNet
+
+---
+
+### REF_TRANSFER
+
+**Título:** A Survey on Transfer Learning  
+**Autores:** Sinno Jialin Pan, Qiang Yang  
+**Ano:** 2010  
+**Fonte:** *IEEE Transactions on Knowledge and Data Engineering*, vol. 22, n. 10, pp. 1345–1359  
+**DOI:** 10.1109/TKDE.2009.191
+
+**Resumo:**  
+Revisão abrangente sobre Transfer Learning, definindo formalmente o conceito de domínio, tarefa e transferência de conhecimento entre domínios. Categoriza as abordagens de transfer learning em indutivo, transdutivo e não supervisionado. Discute quando e como o conhecimento aprendido em uma tarefa pode ser transferido para melhorar o desempenho em outra tarefa relacionada, especialmente em cenários com dados limitados.
+
+**Contribuição principal:**  
+Referência conceitual fundamental para Transfer Learning. Fundamenta a seção 2.6 do TCC, que descreve o uso de modelos pré-treinados no ImageNet adaptados ao domínio de mamografias.
+
+**Aplicação no TCC:**  
+- Seção 2.6 (Transfer Learning) — citado como `[REF_TRANSFER]`  
+- Seção 3.12 (Pré-treinamento) — citado como `[REF_TRANSFER]`
+
+**Palavras-chave:**  
+transfer learning, domínio, tarefa, conhecimento, pré-treinamento, fine-tuning, generalização
+
+---
+
+### REF_IMAGENET
+
+**Título:** ImageNet: A Large-Scale Hierarchical Image Database  
+**Autores:** Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, Li Fei-Fei  
+**Ano:** 2009  
+**Fonte:** *Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)*  
+**DOI:** 10.1109/CVPR.2009.5206848
+
+**Resumo:**  
+Apresenta o dataset ImageNet, uma base de dados hierárquica de larga escala com mais de 14 milhões de imagens distribuídas em mais de 21 mil categorias, organizada segundo a hierarquia WordNet. O ImageNet tornou-se o benchmark padrão para avaliação de modelos de visão computacional e o dataset de pré-treinamento mais utilizado em Transfer Learning. Os valores de normalização mean=[0.485, 0.456, 0.406] e std=[0.229, 0.224, 0.225] derivam deste dataset.
+
+**Contribuição principal:**  
+Referência obrigatória ao citar o ImageNet como dataset de pré-treinamento da ResNet50 e ao justificar os valores de normalização utilizados no pipeline do TCC.
+
+**Aplicação no TCC:**  
+- Seção 2.6 (Transfer Learning) — citado como `[REF_IMAGENET]`  
+- Seção 3.4 (Normalização) — citado como `[REF_IMAGENET]`
+
+**Palavras-chave:**  
+ImageNet, dataset, pré-treinamento, normalização, mean, std, visão computacional, benchmark
+
+---
+
+### REF_PYTORCH
+
+**Título:** PyTorch: An Imperative Style, High-Performance Deep Learning Library  
+**Autores:** Adam Paszke, Sam Gross, Francisco Massa, Adam Lerer, James Bradbury, Gregory Chanan, Trevor Killeen, Zeming Lin, Natalia Gimelshein, Luca Antiga et al.  
+**Ano:** 2019  
+**Fonte:** *Advances in Neural Information Processing Systems (NeurIPS)*
+
+**Resumo:**  
+Apresenta o framework PyTorch, uma biblioteca de deep learning de código aberto baseada em execução imperativa (eager execution) e diferenciação automática (autograd). PyTorch tornou-se o framework dominante em pesquisa de deep learning por sua flexibilidade, facilidade de depuração e integração com Python. Inclui módulos como `torch.utils.data.Dataset`, `DataLoader`, `WeightedRandomSampler` e `nn.Module`, utilizados diretamente na implementação do TCC.
+
+**Contribuição principal:**  
+Referência obrigatória ao citar o uso do PyTorch na implementação do modelo. Fundamenta as seções 3.7 (Dataset Customizado) e 3.8 (DataLoader) do TCC.
+
+**Aplicação no TCC:**  
+- Seção 3.7 (Dataset Customizado) — citado como `[REF_PYTORCH]`  
+- Seção 3.8 (DataLoader / WeightedRandomSampler) — citado como `[REF_PYTORCH]`
+
+**Palavras-chave:**  
+PyTorch, deep learning, autograd, Dataset, DataLoader, WeightedRandomSampler, framework
+
+---
+
+### REF_ADAMW
+
+**Título:** Decoupled Weight Decay Regularization  
+**Autores:** Ilya Loshchilov, Frank Hutter  
+**Ano:** 2019  
+**Fonte:** *International Conference on Learning Representations (ICLR)*
+
+**Resumo:**  
+Propõe o otimizador AdamW, que corrige uma inconsistência no Adam original ao desacoplar o weight decay da atualização adaptativa dos gradientes. No Adam padrão, o weight decay é implementado como L2 regularization, o que interage de forma indesejada com a adaptação dos gradientes. O AdamW aplica o weight decay diretamente aos pesos, resultando em melhor regularização e generalização, especialmente em modelos de grande escala.
+
+**Contribuição principal:**  
+Paper original do AdamW. Fundamenta a seção 3.11 do TCC, que utiliza AdamW com lr=1e-4 e weight_decay=1e-4 como otimizador do modelo.
+
+**Aplicação no TCC:**  
+- Seção 3.11 (Otimizador) — citado como `[REF_ADAMW]`
+
+**Palavras-chave:**  
+AdamW, otimizador, weight decay, regularização, Adam, ICLR, deep learning
+
+---
+
+### REF_DATA_AUGMENTATION
+
+**Título:** A Survey on Image Data Augmentation for Deep Learning  
+**Autores:** Connor Shorten, Taghi M. Khoshgoftaar  
+**Ano:** 2019  
+**Fonte:** *Journal of Big Data*, vol. 6, n. 1, p. 60  
+**DOI:** 10.1186/s40537-019-0197-0
+
+**Resumo:**  
+Revisão abrangente das técnicas de data augmentation para imagens em deep learning. Categoriza as transformações em geométricas (flip, rotação, crop, zoom), fotométricas (brilho, contraste, saturação) e avançadas (mixup, cutout, GAN-based). Discute o impacto de cada técnica no desempenho dos modelos, especialmente em cenários com dados limitados ou desbalanceados. Inclui análise de augmentation em imagens médicas.
+
+**Contribuição principal:**  
+Fundamenta a seção 3.5 do TCC, que aplica flip horizontal, rotações, random crop e ajustes de brilho/contraste como estratégias de augmentation durante o treinamento.
+
+**Aplicação no TCC:**  
+- Seção 3.5 (Data Augmentation) — citado como `[REF_DATA_AUGMENTATION]`
+
+**Palavras-chave:**  
+data augmentation, flip, rotação, crop, color jitter, overfitting, imagens médicas, deep learning
+
+---
+
+### REF_DATA_SPLIT
+
+**Título:** Leakage in Data Mining: Formulation, Detection, and Avoidance  
+**Autores:** Shachar Kaufman, Saharon Rosset, Claudia Perlich  
+**Ano:** 2012  
+**Fonte:** *Proceedings of the 17th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD)*  
+**DOI:** 10.1145/2020408.2020496
+
+**Resumo:**  
+Define formalmente o conceito de data leakage em aprendizado de máquina — a contaminação do conjunto de teste com informações do conjunto de treinamento, levando a estimativas otimistas e irreais de desempenho. Apresenta taxonomia dos tipos de leakage, métodos de detecção e estratégias de prevenção, incluindo a importância da divisão estratificada por paciente em datasets médicos.
+
+**Contribuição principal:**  
+Fundamenta a seção 3.6 do TCC, que realiza divisão 80/20 estratificada em nível de paciente para evitar data leakage entre as partições de treino e teste.
+
+**Aplicação no TCC:**  
+- Seção 3.6 (Divisão Treino/Teste) — citado como `[REF_DATA_SPLIT]`
+
+**Palavras-chave:**  
+data leakage, divisão treino/teste, estratificação, validação, KDD, avaliação de modelos
+
+---
+
+### REF_INCA
+
+**Título:** Estimativa 2023: Incidência de Câncer no Brasil  
+**Autores:** Instituto Nacional de Câncer (INCA)  
+**Ano:** 2022  
+**Fonte:** Instituto Nacional de Câncer José Alencar Gomes da Silva, Rio de Janeiro
+
+**Resumo:**  
+Relatório oficial do INCA com estimativas de incidência e mortalidade por câncer no Brasil para o biênio 2023–2024. Apresenta dados epidemiológicos por tipo de câncer, sexo, faixa etária e região geográfica. O câncer de mama é apontado como o tipo mais incidente entre mulheres brasileiras (excluindo tumores de pele não melanoma), com estimativa de 73.610 casos novos para 2023, representando uma taxa de incidência de 41,89 casos por 100 mil mulheres.
+
+**Contribuição principal:**  
+Referência oficial para dados epidemiológicos do câncer de mama no Brasil. Fundamenta a seção 2.7 do TCC ao citar os dados do INCA sobre incidência nacional.
+
+**Aplicação no TCC:**  
+- Seção 2.7 (Câncer de Mama) — citado como `[REF_INCA]`
+
+**Palavras-chave:**  
+INCA, câncer de mama, epidemiologia, incidência, Brasil, saúde pública, rastreamento
+
+---
+
+### REF_AI_MEDICAL
+
+**Título:** High-performance medicine: the convergence of human and artificial intelligence  
+**Autores:** Eric J. Topol  
+**Ano:** 2019  
+**Fonte:** *Nature Medicine*, vol. 25, n. 1, pp. 44–56  
+**DOI:** 10.1038/s41591-018-0300-7
+
+**Resumo:**  
+Revisão abrangente sobre a aplicação de Inteligência Artificial na medicina, com foco em deep learning para diagnóstico por imagem. Discute o desempenho de modelos de IA em radiologia, patologia, dermatologia e oftalmologia, demonstrando que sistemas de deep learning podem atingir ou superar o desempenho de especialistas em tarefas específicas. Aborda questões de interpretabilidade, viés algorítmico, regulamentação e o papel da IA como ferramenta de suporte — não substituição — ao médico.
+
+**Contribuição principal:**  
+Referência central para posicionar a IA como ferramenta de suporte ao diagnóstico médico. Fundamenta as seções 2.8 e 2.9 do TCC sobre mamografia e IA aplicada ao diagnóstico.
+
+**Aplicação no TCC:**  
+- Seção 2.8 (Mamografia) — citado como `[REF_AI_MEDICAL]`  
+- Seção 2.9 (Inteligência Artificial Aplicada ao Diagnóstico) — citado como `[REF_AI_MEDICAL]`
+
+**Palavras-chave:**  
+IA médica, diagnóstico por imagem, deep learning, radiologia, suporte clínico, interpretabilidade, Nature Medicine

@@ -2,9 +2,9 @@
 
 **TCC:** Detecção de Câncer de Mama com Deep Learning e Grad-CAM  
 **Dataset:** RSNA Screening Mammography Breast Cancer Detection  
-**Fonte oficial:** `levantamento_tcc.pdf` + `analise_tcc.pdf`  
-**Total de referências únicas:** 17  
-**Gerado em:** Junho/2026
+**Fonte oficial:** `levantamento_tcc.pdf` + `analise_tcc.pdf` + referências clássicas fundamentais  
+**Total de referências únicas:** 27  
+**Atualizado em:** Junho/2026
 
 ---
 
@@ -37,6 +37,8 @@
 
 ### SEÇÃO 2 — Artigos de Suporte à Implementação (9 artigos)
 
+> Os identificadores abaixo provêm de `levantamento_tcc.pdf` e `analise_tcc.pdf`.
+
 #### Grad-CAM / XAI
 
 | Identificador | Autores | Ano | Título resumido |
@@ -68,6 +70,40 @@
 
 ---
 
+### SEÇÃO 3 — Referências Fundamentais e Clássicas (10 artigos)
+
+#### Fundamentos de Deep Learning / CNNs
+
+| Identificador | Autores | Ano | Título resumido |
+|---|---|---|---|
+| `REF_CNN` | LeCun, Bottou, Bengio, Haffner | 1998 | Gradient-Based Learning Applied to Document Recognition |
+| `REF_RESNET` | He, Zhang, Ren, Sun | 2016 | Deep Residual Learning for Image Recognition |
+| `REF_TRANSFER` | Pan, Yang | 2010 | A Survey on Transfer Learning |
+| `REF_IMAGENET` | Deng, Dong, Socher, Li, Li, Fei-Fei | 2009 | ImageNet: A Large-Scale Hierarchical Image Database |
+
+#### Ferramentas e Frameworks
+
+| Identificador | Autores | Ano | Título resumido |
+|---|---|---|---|
+| `REF_PYTORCH` | Paszke et al. | 2019 | PyTorch: An Imperative Style, High-Performance Deep Learning Library |
+| `REF_ADAMW` | Loshchilov, Hutter | 2019 | Decoupled Weight Decay Regularization |
+
+#### Metodologia Experimental
+
+| Identificador | Autores | Ano | Título resumido |
+|---|---|---|---|
+| `REF_DATA_AUGMENTATION` | Shorten, Khoshgoftaar | 2019 | A Survey on Image Data Augmentation for Deep Learning |
+| `REF_DATA_SPLIT` | Kaufman, Rosset, Perlich | 2012 | Leakage in Data Mining: Formulation, Detection, and Avoidance |
+
+#### Epidemiologia / Contexto Clínico
+
+| Identificador | Autores | Ano | Título resumido |
+|---|---|---|---|
+| `REF_INCA` | Instituto Nacional de Câncer (INCA) | 2022 | Estimativa 2023: Incidência de Câncer no Brasil |
+| `REF_AI_MEDICAL` | Topol, Eric J. | 2019 | High-performance medicine: the convergence of human and artificial intelligence |
+
+---
+
 ## Mapeamento: Identificadores → Seções do TCC
 
 > Todos os identificadores abaixo existem em `referencias.bib`. Nenhum alias foi utilizado.
@@ -91,6 +127,16 @@
 | `REF_FOCAL_LOSS` | 3.10 | Paper original da Focal Loss; desbalanceamento |
 | `REF_PF1` | 2.10, 3.14 | Métrica oficial RSNA; avaliação em cenários desbalanceados |
 | `REF_OPEN_DATASETS` | 3.2 | Limitações do RSNA; escolha do dataset |
+| `REF_CNN` | 2.4 | Paper original das CNNs — LeNet, convolução, pooling |
+| `REF_RESNET` | 2.5, 3.9 | Paper original da ResNet — conexões residuais, blocos Bottleneck |
+| `REF_TRANSFER` | 2.6, 3.12 | Definição formal de Transfer Learning |
+| `REF_IMAGENET` | 2.6, 3.4 | Dataset de pré-treinamento; valores de normalização mean/std |
+| `REF_PYTORCH` | 3.7, 3.8 | Framework utilizado — Dataset, DataLoader, WeightedRandomSampler |
+| `REF_ADAMW` | 3.11 | Paper original do AdamW — otimizador utilizado |
+| `REF_DATA_AUGMENTATION` | 3.5 | Revisão de técnicas de augmentation — flip, rotação, crop, jitter |
+| `REF_DATA_SPLIT` | 3.6 | Data leakage — divisão estratificada por paciente |
+| `REF_INCA` | 2.7 | Dados epidemiológicos do câncer de mama no Brasil |
+| `REF_AI_MEDICAL` | 2.8, 2.9 | IA como ferramenta de suporte ao diagnóstico médico |
 
 ---
 
@@ -98,8 +144,15 @@
 
 | Ano | Quantidade | Identificadores |
 |---|---|---|
+| 1998 | 1 | `REF_CNN` |
+| 2009 | 1 | `REF_IMAGENET` |
+| 2010 | 1 | `REF_TRANSFER` |
+| 2012 | 1 | `REF_DATA_SPLIT` |
+| 2016 | 1 | `REF_RESNET` |
 | 2017 | 1 | `REF_FOCAL_LOSS` |
+| 2019 | 4 | `REF_PYTORCH`, `REF_ADAMW`, `REF_DATA_AUGMENTATION`, `REF_AI_MEDICAL` |
 | 2020 | 1 | `REF_PF1` |
+| 2022 | 1 | `REF_INCA` |
 | 2023 | 3 | `REF_CHAKRABORTY`, `REF_WINNER_PIPELINE`, `REF_OPEN_DATASETS` |
 | 2024 | 3 | `REF_GRADCAM_TALAAT`, `REF_GRADCAM_XAI`, `REF_TRANSFER_REVIEW` |
 | 2025 | 7 | `REF_RSNA_CHALLENGE`, `REF_CONVNEXT`, `REF_FAIRNESS`, `REF_MULTIVIEW`, `REF_GRADCAM_AMEEN`, `REF_GRADCAM_CAMURDAN`, `REF_ARCHITECTURES` |
@@ -116,6 +169,10 @@
 | Arquiteturas / Transfer Learning | 2 | `REF_TRANSFER_REVIEW`, `REF_ARCHITECTURES` |
 | Desbalanceamento de Classes | 2 | `REF_FOCAL_LOSS`, `REF_PF1` |
 | Dataset / Metodologia | 1 | `REF_OPEN_DATASETS` |
+| Fundamentos (CNN, ResNet, Transfer, ImageNet) | 4 | `REF_CNN`, `REF_RESNET`, `REF_TRANSFER`, `REF_IMAGENET` |
+| Ferramentas e Frameworks | 2 | `REF_PYTORCH`, `REF_ADAMW` |
+| Metodologia Experimental | 2 | `REF_DATA_AUGMENTATION`, `REF_DATA_SPLIT` |
+| Epidemiologia / Contexto Clínico | 2 | `REF_INCA`, `REF_AI_MEDICAL` |
 
 ---
 
