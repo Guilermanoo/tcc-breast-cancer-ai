@@ -36,7 +36,7 @@ Assim, utiliza-se uma arquitetura previamente treinada em um dataset generalista
 
 Na etapa de adaptação, as camadas iniciais do modelo permanecem preservadas (*backbone congelado*), enquanto as camadas superiores são ajustadas para aprender padrões específicos do novo domínio, como alterações morfológicas presentes em mamografias. [REF_TRANSFER]
 
-Neste trabalho será utilizada a arquitetura **ResNet50 pré-treinada no ImageNet**, permitindo reutilizar características visuais previamente aprendidas e adaptá-las ao dataset RSNA para a tarefa de classificação binária do câncer de mama. [REF_METODOLOGIA_RSNA]
+Neste trabalho será utilizada a arquitetura **ResNet50 pré-treinada no ImageNet**, permitindo reutilizar características visuais previamente aprendidas e adaptá-las ao dataset RSNA para a tarefa de classificação binária do câncer de mama. [REF_RSNA_DATASET]
 
 ## 2.7 Câncer de Mama
 
