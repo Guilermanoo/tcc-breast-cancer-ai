@@ -1,0 +1,9 @@
+\begin{resumo}
+
+O câncer de mama é uma das neoplasias malignas de maior incidência e mortalidade entre mulheres, sendo o diagnóstico precoce por meio da mamografia de rastreamento um fator determinante para o sucesso do tratamento. Este trabalho propõe o desenvolvimento, treinamento e avaliação de um modelo de \textit{Deep Learning} para a classificação binária de mamografias digitais quanto à presença de câncer, associado a uma técnica de Inteligência Artificial Explicável (XAI) para interpretação das decisões do modelo. Utiliza-se o dataset público \textit{RSNA Screening Mammography Breast Cancer Detection}, composto por 54.706 imagens de 11.913 pacientes, fortemente desbalanceado (97,9\% de exames negativos e 2,1\% positivos, com confirmação patológica por biópsia). A arquitetura adotada é a ResNet50, pré-treinada no ImageNet e adaptada por \textit{Transfer Learning} em duas etapas (pré-treino da cabeça classificadora seguido de \textit{fine-tuning} completo do \textit{backbone}), com função de perda \texttt{BCEWithLogitsLoss} ponderada (\texttt{pos\_weight}~$\approx 46{,}3$) e otimizador AdamW. A técnica Grad-CAM é aplicada sobre a camada \texttt{layer4[-1].conv3} para gerar mapas de calor que evidenciam as regiões da mamografia mais relevantes para a classificação. O modelo obteve AUC-ROC de 0,7476, \textit{recall} de 86\% para a classe positiva e precisão de 99\% para a classe negativa; discute-se por que a acurácia (45\%) e o F1-score (0,0620) obtidos, isoladamente, são métricas inadequadas para avaliar o desempenho do modelo neste cenário fortemente desbalanceado, sendo a AUC-ROC adotada como métrica principal.
+
+\vspace{\onelineskip}
+
+\noindent
+\textbf{Palavras-chaves}: câncer de mama, mamografia, \textit{Deep Learning}, redes neurais convolucionais, ResNet50, \textit{Transfer Learning}, Grad-CAM, Inteligência Artificial Explicável, RSNA.
+\end{resumo}
