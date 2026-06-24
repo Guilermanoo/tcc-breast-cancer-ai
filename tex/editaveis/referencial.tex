@@ -42,6 +42,29 @@ Apesar dos elevados índices de desempenho apresentados pelas redes neurais, o f
 
 Além do desempenho estatístico, aspectos relacionados à equidade e ao viés algorítmico também vêm recebendo crescente atenção. \cite{kundu2025bias} submeteram modelos treinados no RSNA -- utilizando BCE com \texttt{pos\_weight} e otimizador SGD com \textit{cosine annealing} -- a testes de justiça algorítmica e análise de \textit{drift} temporal, identificando redução de desempenho em determinados grupos definidos por idade e densidade mamária. Esses resultados evidenciam a importância de incorporar mecanismos de Inteligência Artificial Explicável (XAI), capazes de fornecer maior transparência sobre as regiões da imagem que influenciaram a decisão do modelo e de auxiliar na identificação de possíveis vieses durante sua utilização clínica.
 
+A Tabela \ref{tab:comparativo-artigos} sintetiza as escolhas de função de perda, otimizador e normalização/pré-processamento adotadas pelos oito trabalhos analisados, evidenciando os dois padrões que se repetem na literatura: o uso de \textbf{BCE ponderada} (ou \textbf{Focal Loss}, em soluções voltadas a exemplos difíceis) para lidar com o desbalanceamento de classes, e o uso de \textbf{AdamW} como otimizador predominante, em geral combinado a \textit{taxas de aprendizado diferenciadas} entre o \textit{backbone} e a cabeça classificadora. Quanto à normalização, todos os trabalhos que efetivamente treinam um modelo sobre imagens convergem para a normalização estatística do ImageNet ($\mu=[0,485,\ 0,456,\ 0,406]$, $\sigma=[0,228,\ 0,224,\ 0,225]$), reflexo do uso de arquiteturas pré-treinadas nesse conjunto de dados via \textit{Transfer Learning}. Essa convergência fundamenta diretamente as escolhas metodológicas adotadas neste trabalho e descritas no Capítulo \ref{cap:metodologia}.
+
+\begin{table}[htb]
+\centering
+\small
+\caption{Comparação das escolhas de função de perda, otimizador e normalização/pré-processamento entre os oito trabalhos analisados que utilizam o dataset RSNA Screening Mammography Breast Cancer Detection. O trabalho de \cite{trivedi2026opensource} não treina modelo preditivo, limitando-se a descrever a coleta, a anonimização e a estrutura do dataset; por isso, as colunas de função de perda e otimizador não se aplicam a ele. ``--'' indica informação não detalhada explicitamente pelos autores.}
+\label{tab:comparativo-artigos}
+\begin{tabularx}{\textwidth}{@{}p{0.21\textwidth}p{0.21\textwidth}p{0.17\textwidth}X@{}}
+\toprule
+\textbf{Artigo} & \textbf{Função de perda} & \textbf{Otimizador} & \textbf{Normalização / pré-processamento} \\
+\midrule
+\cite{trivedi2026opensource} & Não se aplica (dataset) & Não se aplica & DICOM original; classificação BI-RADS e densidade mamária documentadas \\
+\cite{chen2025performance} & BCE e variantes ponderadas (predominante entre as equipes) & AdamW (predominante) & Pipelines heterogêneos entre equipes: DICOM→PNG, corte da mama, remoção de artefatos, \textit{resize} 1024--2048\,px \\
+\cite{chakraborty2023screening} & BCE e BCE ponderada por classe & Adam ($lr=3\times10^{-4}$) & EfficientNet pré-treinada; \textit{over}/\textit{undersampling}; metadados (idade, implante) normalizados \\
+\cite{hasan2025deep} & BCE (classificação binária) & Adam & \textit{Resize} e normalização padrão para CNNs pré-treinadas (ConvNeXt/EfficientNet); valores de $\mu$/$\sigma$ não detalhados \\
+\cite{kundu2025bias} & BCE com \texttt{pos\_weight} & SGD ($lr=10^{-3}$, momento$=0,9$, \textit{weight decay}$=2\times10^{-6}$, \textit{cosine annealing} + EMA) & DICOM→PNG 8-bit→\textit{crop} via YOLOX-nano→\textit{resize} $1024\times2048$; normalização ImageNet \\
+\cite{abdikenov2025multiview} & BCE e Focal Loss (variando por arquitetura comparada) & Adam/AdamW (variável por experimento) & Normalização ImageNet; fusão \textit{multi-view} DBE e MDV; VGG19 AUC$=0,9051$, DenseNet AUC$=0,7960$ (MDV) \\
+\cite{nguyen2023firstplace} & Focal Loss ($\alpha=0,25$, $\gamma=2,0$) & AdamW (\textit{warm-up} + \textit{cosine annealing}) & DICOM→ROI via YOLOX→PNG; normalização ImageNet; \textit{pseudo-labeling}; validação cruzada em 4 \textit{folds} \\
+\cite{garzaabdala2026ensemble} & BCE ponderada + calibração do \textit{ensemble} & AdamW (LR do \textit{backbone} menor que o da cabeça) & Normalização ImageNet; ConvNeXtV1-small AUC$=0,83$ + radiômicas AUC$=0,80$ $\rightarrow$ \textit{ensemble} AUC$=0,87$; validação externa no dataset TecSalud (19.400 pacientes) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 De maneira geral, os trabalhos analisados demonstram que o sucesso de modelos aplicados à detecção do câncer de mama depende da integração de múltiplos fatores: um pipeline robusto de pré-processamento, estratégias para tratamento do desbalanceamento de classes, técnicas de aprendizado por transferência, arquiteturas modernas de Deep Learning e mecanismos de Inteligência Artificial Explicável. Essas evidências fundamentam as escolhas metodológicas adotadas neste trabalho, que utiliza a arquitetura ResNet50 pré-treinada no ImageNet, associada a um pipeline de processamento e avaliação baseado nas práticas mais consolidadas da literatura recente, descrito em detalhes no Capítulo \ref{cap:metodologia}.
 
 \section{Grad-CAM e Explicabilidade em IA Médica}

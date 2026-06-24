@@ -1,12 +1,40 @@
 \chapter{Introdução}
 \label{cap:introducao}
 
-% NOTA: capítulo ainda não solicitado pelo orientador nesta etapa; texto
-% inicial mantido como rascunho mínimo para que o documento compile como
-% um TCC completo. Deve ser revisado/expandido nas próximas entregas.
+\section{Contextualização e Importância do Trabalho}
 
-O câncer de mama é uma das neoplasias malignas de maior incidência e mortalidade entre mulheres em todo o mundo, e a mamografia de rastreamento permanece como o principal instrumento para o seu diagnóstico precoce. Avanços recentes em \textit{Deep Learning}, em particular em Redes Neurais Convolucionais, têm permitido o desenvolvimento de sistemas computacionais capazes de auxiliar radiologistas na triagem de exames mamográficos, atuando como uma segunda leitura e contribuindo para a redução de falsos negativos.
+O câncer de mama é uma das neoplasias malignas de maior incidência e mortalidade entre mulheres em todo o mundo, respondendo por uma parcela significativa dos óbitos por câncer no sexo feminino \cite{sung2021globocan}. No Brasil, o Instituto Nacional de Câncer estima milhares de novos casos a cada ano, tornando a doença um problema relevante de saúde pública \cite{inca2022estimativa}. Quando diagnosticado em estágio inicial, o câncer de mama apresenta taxas de sobrevida substancialmente mais altas e possibilita tratamentos menos invasivos e menos agressivos; quando identificado tardiamente, no entanto, a doença pode evoluir para formas invasivas e metastáticas, com prognóstico e qualidade de vida muito piores para a paciente. O diagnóstico precoce, realizado principalmente por meio da mamografia de rastreamento, é portanto um dos fatores mais determinantes para reduzir a mortalidade associada à doença \cite{oeffinger2015breast}.
 
-Este trabalho tem como objetivo desenvolver, treinar e avaliar um modelo de classificação binária para a detecção de câncer de mama em mamografias digitais, utilizando a arquitetura ResNet50 pré-treinada no ImageNet e adaptada por \textit{Transfer Learning} ao dataset público \textbf{RSNA Screening Mammography Breast Cancer Detection}. Além do desempenho preditivo, busca-se incorporar um mecanismo de Inteligência Artificial Explicável -- o Grad-CAM -- a fim de tornar as decisões do modelo mais transparentes e auditáveis, requisito especialmente relevante em aplicações clínicas.
+A interpretação das mamografias, contudo, é uma tarefa exigente: estruturas glandulares se sobrepõem, a densidade do tecido mamário varia entre pacientes e alterações clinicamente relevantes podem ser sutis o suficiente para passar despercebidas mesmo por radiologistas experientes, resultando em falsos negativos (casos de câncer não detectados) e falsos positivos (biópsias e exames adicionais desnecessários). Nesse cenário, técnicas de \textit{Deep Learning} -- em particular as Redes Neurais Convolucionais (CNNs) -- têm se mostrado capazes de aprender, diretamente a partir de grandes volumes de imagens, padrões visuais associados à presença de câncer, funcionando como uma ferramenta de apoio à decisão clínica e como uma ``segunda leitura'' computacional do exame \cite{litjens2017survey}.
 
-O restante deste documento está organizado da seguinte forma: o Capítulo \ref{cap:referencial} apresenta a revisão bibliográfica sobre câncer de mama, a evolução histórica das técnicas de \textit{Deep Learning} aplicadas a imagens médicas, os trabalhos relacionados que utilizam o dataset RSNA e os fundamentos de explicabilidade em IA médica; o Capítulo \ref{cap:metodologia} descreve em detalhe a metodologia adotada, incluindo o dataset, o pipeline de pré-processamento, a arquitetura ResNet50, a estratégia de \textit{Transfer Learning}, a função de perda, o otimizador, a implementação do Grad-CAM e as métricas de avaliação utilizadas; os capítulos subsequentes apresentarão os resultados obtidos e as conclusões do trabalho à medida que o desenvolvimento avança.
+Entretanto, a elevada capacidade preditiva das CNNs vem acompanhada de uma limitação relevante para a adoção clínica: sua natureza de ``caixa-preta''. Um modelo que aponta a presença de câncer sem indicar em que regiões da imagem baseou sua decisão tem utilidade clínica limitada, pois o radiologista não consegue auditar, validar ou confiar plenamente no resultado. É nesse ponto que ganham importância as técnicas de Inteligência Artificial Explicável (XAI), como o Grad-CAM, que permitem visualizar quais regiões da mamografia mais contribuíram para a classificação obtida, aproximando o desempenho estatístico do modelo da transparência necessária para uso assistido em ambiente clínico.
+
+\section{Pergunta de Pesquisa}
+
+A partir do exposto, este trabalho busca responder à seguinte pergunta de pesquisa:
+
+\begin{quote}
+\textit{De que forma uma arquitetura de Rede Neural Convolucional pré-treinada, adaptada por \textit{Transfer Learning}, pode ser empregada para a detecção de câncer de mama em mamografias digitais fortemente desbalanceadas, e em que medida uma técnica de Inteligência Artificial Explicável baseada em mapas de calor pode evidenciar as regiões da imagem que fundamentam essa classificação?}
+\end{quote}
+
+\section{Objetivos}
+
+\subsection{Objetivo Geral}
+
+Desenvolver, treinar e avaliar um modelo de classificação binária baseado na arquitetura ResNet50, pré-treinada no ImageNet e adaptada por \textit{Transfer Learning} ao dataset RSNA Screening Mammography Breast Cancer Detection, associado à técnica Grad-CAM para a geração de mapas de calor que expliquem visualmente as regiões da mamografia mais relevantes para a classificação obtida.
+
+\subsection{Objetivos Específicos}
+
+\begin{enumerate}
+    \item Realizar um levantamento bibliográfico estruturado sobre câncer de mama, sobre a evolução histórica das técnicas de \textit{Deep Learning} aplicadas a imagens médicas e sobre os trabalhos que utilizam o dataset RSNA, de modo a fundamentar as escolhas metodológicas deste trabalho;
+    \item Construir um pipeline de pré-processamento e normalização das mamografias do dataset RSNA compatível com a arquitetura ResNet50 pré-treinada no ImageNet;
+    \item Adaptar a arquitetura ResNet50 ao problema de classificação binária (presença ou ausência de câncer), substituindo sua camada de saída original e definindo uma estratégia de \textit{Transfer Learning} em duas etapas (pré-treino da cabeça classificadora e \textit{fine-tuning} do \textit{backbone});
+    \item Definir e justificar a função de perda e o otimizador adequados ao forte desbalanceamento de classes do dataset (97,9\% de exames negativos \textit{versus} 2,1\% positivos);
+    \item Implementar a técnica Grad-CAM sobre a arquitetura adaptada, de modo a gerar mapas de calor interpretáveis sobre as mamografias classificadas;
+    \item Avaliar o modelo proposto por meio de métricas adequadas a cenários fortemente desbalanceados (AUC-ROC, \textit{recall}, precisão e F1-score), discutindo as limitações de métricas tradicionais como a acurácia nesse contexto;
+    \item Realizar testes preliminares (piloto) do pipeline completo, de modo a validar sua viabilidade técnica antes da condução dos experimentos definitivos a serem reportados no TCC2.
+\end{enumerate}
+
+\section{Organização do Documento}
+
+O restante deste documento está organizado da seguinte forma: o Capítulo \ref{cap:referencial} apresenta a revisão bibliográfica sobre câncer de mama, a evolução histórica das técnicas de \textit{Deep Learning} aplicadas a imagens médicas, os trabalhos relacionados que utilizam o dataset RSNA e os fundamentos de explicabilidade em IA médica; o Capítulo \ref{cap:metodologia} descreve a metodologia proposta para o desenvolvimento do trabalho, incluindo o dataset, o pipeline de pré-processamento, a arquitetura ResNet50, a estratégia de \textit{Transfer Learning}, a função de perda, o otimizador, a implementação do Grad-CAM e as métricas de avaliação a serem utilizadas, ilustrada por resultados preliminares de um protótipo piloto; o Capítulo \ref{cap:cronograma} apresenta o cronograma de atividades planejado para a condução completa dos experimentos e a escrita do TCC2.

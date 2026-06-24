@@ -1,0 +1,32 @@
+\chapter{Cronograma}
+\label{cap:cronograma}
+
+Este capítulo apresenta o planejamento das atividades necessárias para a condução completa dos experimentos e a elaboração do TCC2, com base na metodologia proposta no Capítulo \ref{cap:metodologia}. As durações são estimadas em semanas de trabalho dedicado, sem vinculação a datas específicas do calendário acadêmico.
+
+A Tabela \ref{tab:cronograma} resume as atividades planejadas. As três primeiras atividades (revisão bibliográfica, construção do pipeline de dados e implementação do protótipo piloto da ResNet50 e do Grad-CAM) já foram parcialmente concluídas durante o TCC1, conforme descrito no Capítulo \ref{cap:metodologia}, e estão listadas para indicar o esforço total da metodologia e permitir a continuidade do trabalho no TCC2.
+
+\begin{table}[h]
+\centering
+\caption{Cronograma de atividades planejadas para a condução completa dos experimentos e a escrita do TCC2. A coluna ``Situação'' indica se a atividade já foi iniciada/concluída como parte do protótipo piloto desenvolvido no TCC1 ou se está planejada para o TCC2.}
+\label{tab:cronograma}
+\begin{tabular}{p{0.5\textwidth}cc}
+\toprule
+\textbf{Atividade} & \textbf{Duração (semanas)} & \textbf{Situação} \\
+\midrule
+Revisão bibliográfica complementar (refinamento da fundamentação teórica e inclusão de novos trabalhos relacionados) & 2 & Iniciada (TCC1) \\
+Consolidação do pipeline de pré-processamento e \textit{data augmentation} & 1 & Concluída (TCC1) \\
+Treinamento piloto da ResNet50 com \textit{Transfer Learning} (pré-treino e \textit{fine-tuning}) & 2 & Concluída (TCC1) \\
+Implementação piloto do Grad-CAM sobre a camada \texttt{layer4[-1].conv3} & 1 & Concluída (TCC1) \\
+Ajuste de hiperparâmetros (taxa de aprendizado, \texttt{pos\_weight}, número de épocas, \textit{threshold} de decisão) & 3 & Planejada (TCC2) \\
+Treinamento e validação definitivos do modelo, com validação cruzada estratificada & 3 & Planejada (TCC2) \\
+Avaliação estatística completa (AUC-ROC, F1-score, matriz de confusão, intervalos de confiança) & 2 & Planejada (TCC2) \\
+Análise de viés e desempenho por subgrupo (idade, densidade mamária) & 2 & Planejada (TCC2) \\
+Geração e análise qualitativa ampliada dos mapas de calor do Grad-CAM & 2 & Planejada (TCC2) \\
+Comparação com arquiteturas alternativas e/ou estratégias de \textit{ensemble} & 2 & Planejada (TCC2) \\
+Redação dos capítulos de Resultados, Discussão e Conclusão do TCC2 & 3 & Planejada (TCC2) \\
+Revisão geral do texto, formatação final e preparação da apresentação & 2 & Planejada (TCC2) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O esforço total estimado para as atividades planejadas para o TCC2 é de aproximadamente 19 semanas, considerando a possibilidade de execução parcialmente paralela de algumas etapas (por exemplo, a redação dos capítulos finais pode iniciar-se antes da conclusão de todas as análises de viés).
