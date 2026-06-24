@@ -27,7 +27,7 @@ As etapas executadas são:
 2. Conversão das imagens em tons de cinza para três canais RGB utilizando `img.convert("RGB")`;
 3. Redimensionamento das imagens para resolução fixa de **224 × 224 pixels**, correspondente ao tamanho de entrada esperado pela ResNet50 pré-treinada no ImageNet.
 
-Essas transformações garantem compatibilidade entre os dados de entrada e a arquitetura utilizada neste trabalho. [REF_PREPROCESSING]
+Essas transformações garantem compatibilidade entre os dados de entrada e a arquitetura utilizada neste trabalho. [REF_WINNER_PIPELINE]
 
 ## 3.4 Normalização
 
@@ -85,7 +85,7 @@ Essa classe é responsável por:
 
 O carregamento das imagens é realizado por meio do `DataLoader` do PyTorch, responsável por organizar os dados em lotes (*batches*) durante o treinamento.
 
-Para reduzir os efeitos do desbalanceamento entre as classes, é utilizado o mecanismo `WeightedRandomSampler`, que aumenta a frequência de seleção das amostras positivas, produzindo lotes mais equilibrados durante a atualização dos pesos da rede. [REF_SAMPLER]
+Para reduzir os efeitos do desbalanceamento entre as classes, é utilizado o mecanismo `WeightedRandomSampler`, que aumenta a frequência de seleção das amostras positivas, produzindo lotes mais equilibrados durante a atualização dos pesos da rede. [REF_PYTORCH]
 
 ## 3.9 Arquitetura ResNet50
 
@@ -126,7 +126,7 @@ Durante essa fase, apenas a nova camada de classificação é atualizada, permit
 
 Após o pré-treinamento, todas as camadas da ResNet50 são descongeladas.
 
-Nessa etapa, toda a arquitetura passa a ajustar seus filtros convolucionais às características específicas das mamografias digitais, refinando o desempenho do modelo para o domínio do câncer de mama. [REF_FINE_TUNING]
+Nessa etapa, toda a arquitetura passa a ajustar seus filtros convolucionais às características específicas das mamografias digitais, refinando o desempenho do modelo para o domínio do câncer de mama. [REF_TRANSFER]
 
 ## 3.14 Avaliação do Modelo
 
