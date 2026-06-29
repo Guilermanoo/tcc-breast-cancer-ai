@@ -107,7 +107,7 @@ A Tabela \ref{tab:pretreino-finetuning} compara a AUC-ROC obtida ao final de cad
 
 \begin{table}[htb]
 \centering
-\caption{Comparação da AUC-ROC obtida ao final de cada etapa do \textit{Transfer Learning}, medida sobre o conjunto de validação do protótipo piloto. Na etapa de pré-treino, apenas a cabeça classificadora (\texttt{nn.Linear(2048, 1)}) é atualizada, com o restante da rede (\textit{backbone}) congelado; na etapa de \textit{fine-tuning}, todas as camadas da ResNet50 são atualizadas, com taxas de aprendizado diferenciadas (Seção \ref{sec:loss}).}
+\caption[Comparação da AUC-ROC entre pré-treino e fine-tuning]{Comparação da AUC-ROC obtida ao final de cada etapa do \textit{Transfer Learning}, medida sobre o conjunto de validação do protótipo piloto. Na etapa de pré-treino, apenas a cabeça classificadora (\texttt{nn.Linear(2048, 1)}) é atualizada, com o restante da rede (\textit{backbone}) congelado; na etapa de \textit{fine-tuning}, todas as camadas da ResNet50 são atualizadas, com taxas de aprendizado diferenciadas (Seção \ref{sec:loss}).}
 \label{tab:pretreino-finetuning}
 \begin{tabular}{@{}lccl@{}}
 \toprule
@@ -124,7 +124,7 @@ A Figura \ref{fig:training-curves} apresenta a evolução da função de perda e
 \begin{figure}[htb]
 \centering
 \includegraphics[width=0.95\textwidth]{figuras/training_curves.png}
-\caption{Histórico de treinamento do protótipo piloto da ResNet50 sobre o dataset RSNA, ao longo de 8 épocas (3 de pré-treino seguidas de 5 de \textit{fine-tuning}, separadas pela linha vertical pontilhada). À esquerda, evolução da função de perda (\texttt{BCEWithLogitsLoss}) no conjunto de treino (azul) e de validação (laranja); à direita, evolução da métrica AUC-ROC nos mesmos conjuntos. Observa-se que, durante o pré-treino (épocas 1--3), a AUC-ROC de validação permanece praticamente estável em torno de 0,60, enquanto após o início do \textit{fine-tuning} (época 4 em diante) ela cresce de forma acentuada, atingindo 0,7476 na época 8 -- evidência visual do ganho discutido na Tabela \ref{tab:pretreino-finetuning}. Nota-se também um afastamento progressivo entre as curvas de treino e de validação a partir da época 5, tanto na perda quanto na AUC-ROC, sinal de início de \textit{overfitting} que poderá ser mitigado no TCC2 por meio de regularização adicional, \textit{early stopping} ou validação cruzada.}
+\caption[Histórico de treinamento da ResNet50 no protótipo piloto]{Histórico de treinamento do protótipo piloto da ResNet50 sobre o dataset RSNA, ao longo de 8 épocas (3 de pré-treino seguidas de 5 de \textit{fine-tuning}, separadas pela linha vertical pontilhada). À esquerda, evolução da função de perda (\texttt{BCEWithLogitsLoss}) no conjunto de treino (azul) e de validação (laranja); à direita, evolução da métrica AUC-ROC nos mesmos conjuntos. Observa-se que, durante o pré-treino (épocas 1--3), a AUC-ROC de validação permanece praticamente estável em torno de 0,60, enquanto após o início do \textit{fine-tuning} (época 4 em diante) ela cresce de forma acentuada, atingindo 0,7476 na época 8 -- evidência visual do ganho discutido na Tabela \ref{tab:pretreino-finetuning}. Nota-se também um afastamento progressivo entre as curvas de treino e de validação a partir da época 5, tanto na perda quanto na AUC-ROC, sinal de início de \textit{overfitting} que poderá ser mitigado no TCC2 por meio de regularização adicional, \textit{early stopping} ou validação cruzada.}
 \label{fig:training-curves}
 \end{figure}
 
@@ -173,14 +173,14 @@ Nas duas imagens com diagnóstico positivo (Figuras \ref{fig:gradcam0} e \ref{fi
 \begin{figure}[htb]
 \centering
 \includegraphics[width=\textwidth]{figuras/gradcam_0.png}
-\caption{Grad-CAM gerado para a primeira mamografia com diagnóstico positivo de câncer do protótipo piloto. À esquerda, a imagem original (incidência Médio-Lateral Oblíqua); ao centro, o mapa de calor Grad-CAM bruto, calculado sobre a camada \texttt{layer4[-1].conv3} da ResNet50, em que as cores quentes (vermelho/amarelo) indicam as regiões que mais contribuíram para a classificação como ``câncer'' e as cores frias (azul) indicam baixa contribuição; à direita, a sobreposição do mapa de calor à imagem original. O modelo concentra sua atenção em duas regiões de alta densidade glandular no terço médio da mama.}
+\caption[Grad-CAM --- mamografia positiva 1]{Grad-CAM gerado para a primeira mamografia com diagnóstico positivo de câncer do protótipo piloto. À esquerda, a imagem original (incidência Médio-Lateral Oblíqua); ao centro, o mapa de calor Grad-CAM bruto, calculado sobre a camada \texttt{layer4[-1].conv3} da ResNet50, em que as cores quentes (vermelho/amarelo) indicam as regiões que mais contribuíram para a classificação como ``câncer'' e as cores frias (azul) indicam baixa contribuição; à direita, a sobreposição do mapa de calor à imagem original. O modelo concentra sua atenção em duas regiões de alta densidade glandular no terço médio da mama.}
 \label{fig:gradcam0}
 \end{figure}
 
 \begin{figure}[htb]
 \centering
 \includegraphics[width=\textwidth]{figuras/gradcam_1.png}
-\caption{Grad-CAM gerado para a segunda mamografia com diagnóstico positivo de câncer do protótipo piloto (incidência Crânio-Caudal). Painéis na mesma ordem e com a mesma escala de cores da Figura \ref{fig:gradcam0}. O modelo concentra sua atenção próximo à parede torácica/região axilar superior da mama, com uma região secundária de menor intensidade próxima à borda lateral.}
+\caption[Grad-CAM --- mamografia positiva 2]{Grad-CAM gerado para a segunda mamografia com diagnóstico positivo de câncer do protótipo piloto (incidência Crânio-Caudal). Painéis na mesma ordem e com a mesma escala de cores da Figura \ref{fig:gradcam0}. O modelo concentra sua atenção próximo à parede torácica/região axilar superior da mama, com uma região secundária de menor intensidade próxima à borda lateral.}
 \label{fig:gradcam1}
 \end{figure}
 
@@ -189,14 +189,14 @@ Nas duas imagens com diagnóstico negativo (Figuras \ref{fig:gradcam2} e \ref{fi
 \begin{figure}[htb]
 \centering
 \includegraphics[width=\textwidth]{figuras/gradcam_2.png}
-\caption{Grad-CAM gerado para a primeira mamografia com diagnóstico negativo (normal) do protótipo piloto. Painéis e escala de cores na mesma convenção da Figura \ref{fig:gradcam0}. Mesmo na ausência de achados suspeitos, o modelo concentra atenção de alta intensidade na região do complexo aréolo-mamilar, visível na parte central-direita da imagem original.}
+\caption[Grad-CAM --- mamografia negativa 1]{Grad-CAM gerado para a primeira mamografia com diagnóstico negativo (normal) do protótipo piloto. Painéis e escala de cores na mesma convenção da Figura \ref{fig:gradcam0}. Mesmo na ausência de achados suspeitos, o modelo concentra atenção de alta intensidade na região do complexo aréolo-mamilar, visível na parte central-direita da imagem original.}
 \label{fig:gradcam2}
 \end{figure}
 
 \begin{figure}[htb]
 \centering
 \includegraphics[width=\textwidth]{figuras/gradcam_3.png}
-\caption{Grad-CAM gerado para a segunda mamografia com diagnóstico negativo (normal) do protótipo piloto. Painéis e escala de cores na mesma convenção da Figura \ref{fig:gradcam0}. Assim como na Figura \ref{fig:gradcam2}, a região de maior ativação coincide com o complexo aréolo-mamilar, padrão que se repete nas duas mamografias negativas analisadas.}
+\caption[Grad-CAM --- mamografia negativa 2]{Grad-CAM gerado para a segunda mamografia com diagnóstico negativo (normal) do protótipo piloto. Painéis e escala de cores na mesma convenção da Figura \ref{fig:gradcam0}. Assim como na Figura \ref{fig:gradcam2}, a região de maior ativação coincide com o complexo aréolo-mamilar, padrão que se repete nas duas mamografias negativas analisadas.}
 \label{fig:gradcam3}
 \end{figure}
 
@@ -250,7 +250,7 @@ A Tabela \ref{tab:classification-report} apresenta o relatório de classificaç�
 
 \begin{table}[htb]
 \centering
-\caption{Relatório de classificação do protótipo piloto sobre o conjunto de teste (10.942 imagens; 10.710 negativas e 232 positivas), com \textit{threshold} de decisão fixado em 0,3. ``Suporte'' indica o número de amostras reais de cada classe no conjunto de teste. As linhas ``Média macro'' e ``Média ponderada'' correspondem, respectivamente, à média aritmética simples entre as duas classes e à média ponderada pelo suporte de cada classe; a acurácia global do modelo foi de 0,45.}
+\caption[Relatório de classificação do protótipo piloto]{Relatório de classificação do protótipo piloto sobre o conjunto de teste (10.942 imagens; 10.710 negativas e 232 positivas), com \textit{threshold} de decisão fixado em 0,3. ``Suporte'' indica o número de amostras reais de cada classe no conjunto de teste. As linhas ``Média macro'' e ``Média ponderada'' correspondem, respectivamente, à média aritmética simples entre as duas classes e à média ponderada pelo suporte de cada classe; a acurácia global do modelo foi de 0,45.}
 \label{tab:classification-report}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
