@@ -1,0 +1,75 @@
+{
+  // ─────────────────────────────────────────────────────────────────────────
+  // LaTeX Workshop — TCC (abntex2 + MiKTeX + Strawberry Perl)
+  // Arquivo raiz: tex/tcc.tex
+  // ─────────────────────────────────────────────────────────────────────────
+
+  // Diretório de saída dos artefatos (mesmo diretório do arquivo raiz)
+  "latex-workshop.latex.outDir": "%DIR%",
+
+  // Compilar automaticamente ao salvar
+  "latex-workshop.latex.autoBuild.run": "onSave",
+
+  // Receita padrão
+  "latex-workshop.latex.recipe.default": "latexmk (pdflatex)",
+
+  // ── Receitas ─────────────────────────────────────────────────────────────
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "latexmk (pdflatex)",
+      "tools": ["latexmk-pdflatex"]
+    },
+    {
+      "name": "pdflatex → bibtex → pdflatex × 2",
+      "tools": ["pdflatex", "bibtex", "pdflatex", "pdflatex"]
+    }
+  ],
+
+  // ── Ferramentas ──────────────────────────────────────────────────────────
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk-pdflatex",
+      "command": "latexmk",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "-pdf",
+        "-outdir=%OUTDIR%",
+        "%DOC%"
+      ]
+    },
+    {
+      "name": "pdflatex",
+      "command": "pdflatex",
+      "args": [
+        "-synctex=1",
+        "-interaction=nonstopmode",
+        "-file-line-error",
+        "%DOC%"
+      ]
+    },
+    {
+      "name": "bibtex",
+      "command": "bibtex",
+      "args": ["%DOCFILE%"]
+    }
+  ],
+
+  // ── Limpeza de arquivos auxiliares ───────────────────────────────────────
+  "latex-workshop.latex.clean.fileTypes": [
+    "*.aux", "*.bbl", "*.blg", "*.idx", "*.ind",
+    "*.lof", "*.lot", "*.out", "*.toc", "*.fls",
+    "*.log", "*.fdb_latexmk", "*.synctex.gz", "*.ilg"
+  ],
+
+  // ── Visualizador de PDF ───────────────────────────────────────────────────
+  "latex-workshop.view.pdf.viewer": "tab",
+  "latex-workshop.synctex.afterBuild.enabled": true,
+
+  // ── Associação de arquivos ────────────────────────────────────────────────
+  "files.associations": {
+    "*.tex": "latex",
+    "*.bib": "bibtex"
+  }
+}
