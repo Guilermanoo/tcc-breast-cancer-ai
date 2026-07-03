@@ -3,30 +3,47 @@
 
 Este capítulo apresenta o planejamento das atividades necessárias para a condução completa dos experimentos e a elaboração do TCC2, com base na metodologia proposta no Capítulo \ref{cap:metodologia}. As durações são estimadas em semanas de trabalho dedicado, sem vinculação a datas específicas do calendário acadêmico.
 
-A Tabela \ref{tab:cronograma} resume as atividades planejadas. As três primeiras atividades (revisão bibliográfica, construção do pipeline de dados e implementação do protótipo piloto da ResNet50 e do Grad-CAM) já foram parcialmente concluídas durante o TCC1, conforme descrito no Capítulo \ref{cap:metodologia}, e estão listadas para indicar o esforço total da metodologia e permitir a continuidade do trabalho no TCC2.
+A Figura \ref{fig:cronograma} apresenta as atividades planejadas, organizadas em duas fases: Experimentação (semanas 1--14) e Redação e Entrega (semanas 14--20). O esforço total estimado é de aproximadamente 20 semanas, considerando a possibilidade de execução paralela de algumas etapas nas semanas de transição.
 
-\begin{table}[h]
+\begin{figure}[htb]
 \centering
-\caption{Cronograma de atividades planejadas para a condução completa dos experimentos e a escrita do TCC2. A coluna ``Situação'' indica se a atividade já foi iniciada/concluída como parte do protótipo piloto desenvolvido no TCC1 ou se está planejada para o TCC2.}
-\label{tab:cronograma}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.54\textwidth} >{\centering\arraybackslash}p{0.13\textwidth} >{\centering\arraybackslash}p{0.21\textwidth}}
-\toprule
-\textbf{Atividade} & \textbf{Duração (semanas)} & \textbf{Situação} \\
-\midrule
-Revisão bibliográfica complementar (refinamento da fundamentação teórica e inclusão de novos trabalhos relacionados) & 2 & Iniciada (TCC1) \\
-Consolidação do pipeline de pré-processamento e \textit{data augmentation} & 1 & Concluída (TCC1) \\
-Treinamento piloto da ResNet50 com \textit{Transfer Learning} (pré-treino e \textit{fine-tuning}) & 2 & Concluída (TCC1) \\
-Implementação piloto do Grad-CAM sobre a camada \texttt{layer4[-1].conv3} & 1 & Concluída (TCC1) \\
-Ajuste de hiperparâmetros (taxa de aprendizado, \texttt{pos\_weight}, número de épocas, \textit{threshold} de decisão) & 3 & Planejada (TCC2) \\
-Treinamento e validação definitivos do modelo, com validação cruzada estratificada & 3 & Planejada (TCC2) \\
-Avaliação estatística completa (AUC-ROC, F1-score, matriz de confusão, intervalos de confiança) & 2 & Planejada (TCC2) \\
-Análise de viés e desempenho por subgrupo (idade, densidade mamária) & 2 & Planejada (TCC2) \\
-Geração e análise qualitativa ampliada dos mapas de calor do Grad-CAM & 2 & Planejada (TCC2) \\
-Comparação com arquiteturas alternativas e/ou estratégias de \textit{ensemble} & 2 & Planejada (TCC2) \\
-Redação dos capítulos de Resultados, Discussão e Conclusão do TCC2 & 3 & Planejada (TCC2) \\
-Revisão geral do texto, formatação final e preparação da apresentação & 2 & Planejada (TCC2) \\
-\bottomrule
-\end{tabular}
-\end{table}
+\begin{ganttchart}[
+    hgrid,
+    vgrid={*{1}{draw=none}},
+    canvas/.style={draw=gray!30},
+    title/.style={fill=black!80, draw=none},
+    title label font=\bfseries\scriptsize\color{white},
+    title height=1,
+    bar/.style={fill=violet!40, draw=none, rounded corners=1.5pt},
+    bar height=0.5,
+    group/.style={fill=black!70, draw=none},
+    group height=0.4,
+    group label font=\bfseries\scriptsize,
+    group label node/.append style={align=left, text width=5.5cm},
+    bar label font=\scriptsize,
+    bar label node/.append style={align=left, text width=5.5cm},
+    y unit title=0.55cm,
+    y unit chart=0.52cm,
+    x unit=0.48cm,
+    inline,
+]{1}{20}
+    \gantttitle{Semanas do TCC2}{20} \\
+    \gantttitlelist{1,...,20}{1} \\
 
-O esforço total estimado para as atividades planejadas para o TCC2 é de aproximadamente 19 semanas, considerando a possibilidade de execução parcialmente paralela de algumas etapas (por exemplo, a redação dos capítulos finais pode iniciar-se antes da conclusão de todas as análises de viés).
+    \ganttgroup{Experimentação}{1}{14} \\
+    \ganttbar{Verificação do split por paciente e correção do pipeline}{1}{3} \\
+    \ganttbar{Ajuste de hiperparâmetros (pos\_weight, limiar, épocas)}{2}{5} \\
+    \ganttbar{Treinamento definitivo com validação cruzada estratificada}{4}{8} \\
+    \ganttbar{Avaliação estatística completa (int.\ de confiança, McNemar)}{7}{10} \\
+    \ganttbar{Análise de viés por subgrupo (idade, densidade mamária)}{9}{12} \\
+    \ganttbar{Comparação com arquitetura alternativa (EfficientNet/Grad-CAM++)}{10}{13} \\
+    \ganttbar{Expansão qualitativa e quantitativa do Grad-CAM}{12}{14} \\
+
+    \ganttgroup{Redação e Entrega}{14}{20} \\
+    \ganttbar{Redação dos capítulos de Resultados e Discussão}{14}{17} \\
+    \ganttbar{Redação da Conclusão e ajuste da Introdução}{16}{19} \\
+    \ganttbar{Revisão geral, formatação e preparação da apresentação}{18}{20} \\
+\end{ganttchart}
+\caption[Cronograma de atividades planejadas para o TCC2]{Cronograma de atividades planejadas para o TCC2, organizado em semanas. O eixo horizontal representa as semanas de trabalho a partir do início do TCC2; o eixo vertical lista as atividades agrupadas em duas fases: Experimentação (semanas 1--14) e Redação e Entrega (semanas 14--20). A estimativa de esforço total é de aproximadamente 20 semanas, considerando a possibilidade de execução paralela de algumas etapas nas semanas de transição.}
+\label{fig:cronograma}
+\end{figure}
