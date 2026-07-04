@@ -10,7 +10,14 @@ No contexto brasileiro, o Instituto Nacional de Câncer (INCA) estima milhares d
 
 A mamografia consiste em um exame radiográfico de baixa dose, utilizado como principal método de rastreamento populacional do câncer de mama. Sua elevada sensibilidade permite identificar microcalcificações, assimetrias e distorções arquiteturais antes mesmo do surgimento de sintomas clínicos, aumentando significativamente as chances de diagnóstico precoce e de tratamentos menos invasivos \cite{oeffinger2015breast}. Entretanto, a interpretação das mamografias representa um desafio para os radiologistas devido à sobreposição de estruturas glandulares, à alta densidade mamária e à presença de alterações sutis que podem passar despercebidas durante a análise humana, fatores que podem resultar em falsos positivos ou falsos negativos e impactar diretamente a qualidade do diagnóstico.
 
-Nesse contexto, técnicas baseadas em Inteligência Artificial surgem como ferramentas capazes de auxiliar especialistas durante a análise das imagens, funcionando como uma segunda leitura computacional e contribuindo para aumentar a confiabilidade do processo diagnóstico, sem substituir o julgamento clínico do profissional de saúde.
+Nesse contexto, técnicas baseadas em Inteligência Artificial surgem como ferramentas capazes de auxiliar especialistas durante a análise das imagens, funcionando como uma segunda leitura computacional e contribuindo para aumentar a confiabilidade do processo diagnóstico, sem substituir o julgamento clínico do profissional de saúde. A Figura \ref{fig:pipeline_mamografia} ilustra, de forma simplificada, o fluxo completo do processo considerado neste trabalho, desde a aquisição da mamografia até a classificação realizada pelo modelo de Inteligência Artificial.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figuras/pipeline_mamografia.png}
+\caption[Fluxo simplificado do processo de detecção de câncer de mama por mamografia]{Fluxo simplificado do processo de detecção de câncer de mama por mamografia, desde a realização do exame até a classificação pelo modelo de Inteligência Artificial.}
+\label{fig:pipeline_mamografia}
+\end{figure}
 
 \section{Deep Learning para Detecção em Imagens Médicas}
 \label{sec:dl-historico}
