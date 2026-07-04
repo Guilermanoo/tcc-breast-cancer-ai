@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1783195038.13655 "c:/Users/gc539/OneDrive/Documentos/GitHub/tcc-breast-cancer-ai/tex/fixos/pacotes.tex" "pacotes.pdf" "pacotes" 1783195040.31606 2
+["pdflatex"] 1783200334.71433 "c:/Users/gc539/OneDrive/Documentos/GitHub/tcc-breast-cancer-ai/tex/fixos/pacotes.tex" "pacotes.pdf" "pacotes" 1783200337.66327 2
   "C:/Users/gc539/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1782673651 13333487 e1d15062e51e2e9efdd713cdadf91f87 ""
   "C:/Users/gc539/AppData/Local/Programs/MiKTeX/fonts/tfm/public/cm/cmr10.tfm" 1136765053 1296 45809c5a464d5f32c8f98ba97c1bb47f ""
   "C:/Users/gc539/AppData/Local/Programs/MiKTeX/fonts/tfm/public/cm/cmr12.tfm" 1136765053 1288 655e228510b4c2a1abe905c368440826 ""
@@ -210,7 +210,7 @@
   "C:/Users/gc539/AppData/Local/Programs/MiKTeX/tex/latex/xkeyval/xkeyval.sty" 1656236919 4937 4ce600ce9bd4ec84d0250eb6892fcf4f ""
   "C:/Users/gc539/AppData/Local/Programs/MiKTeX/tex/latex/xpatch/xpatch.sty" 1585221260 8510 7803f78066c4f9d008405191a4b43073 ""
   "c:/Users/gc539/OneDrive/Documentos/GitHub/tcc-breast-cancer-ai/tex/fixos/pacotes.tex" 1783195032 1367 07421f2bc3aa692437156cdfa849429b ""
-  "pacotes.aux" 0 -1 0 "pdflatex"
+  "pacotes.aux" 1783200326 32 3985256e7290058c681f74d7a3565a19 "pdflatex"
   "pacotes.tex" 1783195032 1367 07421f2bc3aa692437156cdfa849429b ""
   (generated)
   "pacotes.aux"
