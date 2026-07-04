@@ -94,7 +94,7 @@ A Figura \ref{fig:bottleneck_resnet} apresenta o bloco Bottleneck utilizado na R
 \includegraphics[width=0.45\textwidth]{figuras/bottleneck_resnet.png}
 \caption[Arquitetura do bloco Bottleneck da ResNet50]{Arquitetura do bloco Bottleneck empregado na ResNet50, composta por convoluções 1\texttimes1, 3\texttimes3 e 1\texttimes1, interligadas por uma conexão residual (skip connection), permitindo o aprendizado da função residual e facilitando o treinamento de redes neurais profundas.}
 \label{fig:bottleneck_resnet}
-\fonte{Adaptado de \citeauthor{he2016deep} (\citeyear{he2016deep}).}
+\fonte{Adaptado de He et al. (2016).}
 \end{figure}
 
 Ao final dos quatro estágios convolucionais, a rede original aplica uma camada de \textit{Global Average Pooling} seguida de uma camada totalmente conectada com 1000 saídas, correspondente às classes do ImageNet. Neste trabalho, essa camada final é substituída por uma nova camada linear, \texttt{nn.Linear(2048, 1)}, adaptando a rede para a tarefa de classificação binária (presença ou ausência de câncer). A camada convolucional \texttt{layer4[-1].conv3} -- última convolução do último bloco \textit{Bottleneck} do quarto estágio -- é utilizada como camada-alvo para a geração dos mapas de ativação do Grad-CAM (Seção \ref{sec:gradcam-metodologia}), por concentrar as representações espaciais de mais alto nível semântico antes do \textit{pooling} global.
@@ -171,7 +171,7 @@ A Figura \ref{fig:gradcam_fluxo} apresenta o fluxo de funcionamento do método G
 \includegraphics[width=0.95\textwidth]{figuras/gradcam_fluxo.png}
 \caption[Fluxo de funcionamento do método Grad-CAM para geração de mapas de ativação]{Fluxo de funcionamento do método Grad-CAM para geração de mapas de ativação, ilustrando a utilização das ativações das camadas convolucionais e dos gradientes retropropagados para produzir mapas de calor interpretáveis sobre imagens de entrada.}
 \label{fig:gradcam_fluxo}
-\fonte{Adaptado de \citeauthor{selvaraju2017grad} (\citeyear{selvaraju2017grad}).}
+\fonte{Adaptado de Selvaraju et al. (2017).}
 \end{figure}
 
 \begin{equation}
