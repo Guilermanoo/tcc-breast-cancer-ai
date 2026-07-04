@@ -164,6 +164,16 @@ Na etapa de \textit{fine-tuning}, a taxa de aprendizado é ajustada dinamicament
 
 Para aumentar a interpretabilidade das decisões da rede neural, é utilizada a técnica \textbf{Grad-CAM} (\textit{Gradient-weighted Class Activation Mapping}) \cite{selvaraju2017grad}. Dada uma imagem de entrada e uma classe de interesse $c$ (no caso, a classe ``câncer''), o método calcula o gradiente da pontuação $y^c$ (antes da \textit{softmax}/\textit{sigmoid}) em relação aos mapas de ativação $A^k$ de uma camada convolucional escolhida, e agrega esses gradientes por meio de uma média global espacial, obtendo um peso de importância $\alpha_k^c$ para cada mapa $k$:
 
+A Figura \ref{fig:gradcam_fluxo} apresenta o fluxo de funcionamento do método Grad-CAM, evidenciando como as ativações das camadas convolucionais e os gradientes propagados durante a retropropagação são combinados para gerar mapas de calor interpretáveis que destacam as regiões mais relevantes para a decisão do modelo.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/gradcam_fluxo.png}
+\caption[Fluxo de funcionamento do método Grad-CAM para geração de mapas de ativação]{Fluxo de funcionamento do método Grad-CAM para geração de mapas de ativação, ilustrando a utilização das ativações das camadas convolucionais e dos gradientes retropropagados para produzir mapas de calor interpretáveis sobre imagens de entrada.}
+\label{fig:gradcam_fluxo}
+\fonte{Adaptado de \citeauthor{selvaraju2017grad} (\citeyear{selvaraju2017grad}).}
+\end{figure}
+
 \begin{equation}
 \alpha_k^c = \frac{1}{Z}\sum_{i}\sum_{j}\frac{\partial y^c}{\partial A^k_{ij}}
 \label{eq:gradcam-weights}
