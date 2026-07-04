@@ -7,43 +7,87 @@ A Figura \ref{fig:cronograma} apresenta as atividades planejadas, organizadas em
 
 \begin{figure}[htb]
 \centering
-\begin{ganttchart}[
-    hgrid,
-    vgrid={*{1}{draw=none}},
-    canvas/.style={draw=gray!30},
-    title/.style={fill=black!80, draw=none},
-    title label font=\bfseries\scriptsize\color{white},
-    title height=1,
-    bar/.style={fill=violet!40, draw=none, rounded corners=1.5pt},
-    bar height=0.5,
-    group/.style={fill=black!70, draw=none},
-    group height=0.4,
-    group label font=\bfseries\scriptsize,
-    group label node/.append style={align=left, text width=5.5cm},
-    bar label font=\scriptsize,
-    bar label node/.append style={align=left, text width=5.5cm},
-    y unit title=0.55cm,
-    y unit chart=0.52cm,
-    x unit=0.48cm,
-    inline,
-]{1}{20}
-    \gantttitle{Semanas do TCC2}{20} \\
-    \gantttitlelist{1,...,20}{1} \\
-
-    \ganttgroup{Experimentação}{1}{14} \\
-    \ganttbar{Verificação do split por paciente e correção do pipeline}{1}{3} \\
-    \ganttbar{Ajuste de hiperparâmetros (pos\_weight, limiar, épocas)}{2}{5} \\
-    \ganttbar{Treinamento definitivo com validação cruzada estratificada}{4}{8} \\
-    \ganttbar{Avaliação estatística completa (int.\ de confiança, McNemar)}{7}{10} \\
-    \ganttbar{Análise de viés por subgrupo (idade, densidade mamária)}{9}{12} \\
-    \ganttbar{Comparação com arquitetura alternativa (EfficientNet/Grad-CAM++)}{10}{13} \\
-    \ganttbar{Expansão qualitativa e quantitativa do Grad-CAM}{12}{14} \\
-
-    \ganttgroup{Redação e Entrega}{14}{20} \\
-    \ganttbar{Redação dos capítulos de Resultados e Discussão}{14}{17} \\
-    \ganttbar{Redação da Conclusão e ajuste da Introdução}{16}{19} \\
-    \ganttbar{Revisão geral, formatação e preparação da apresentação}{18}{20} \\
-\end{ganttchart}
+{%
+\setlength{\tabcolsep}{1pt}%
+\renewcommand{\arraystretch}{1.2}%
+\scriptsize
+\begin{tabular}{|>{\scriptsize\raggedright\arraybackslash}p{3.5cm}|*{20}{>{\centering\arraybackslash}p{0.38cm}|}}
+\hline
+\rowcolor{black!80}
+\textcolor{white}{\textbf{Atividade}} &
+\textcolor{white}{\textbf{1}} &
+\textcolor{white}{\textbf{2}} &
+\textcolor{white}{\textbf{3}} &
+\textcolor{white}{\textbf{4}} &
+\textcolor{white}{\textbf{5}} &
+\textcolor{white}{\textbf{6}} &
+\textcolor{white}{\textbf{7}} &
+\textcolor{white}{\textbf{8}} &
+\textcolor{white}{\textbf{9}} &
+\textcolor{white}{\textbf{10}} &
+\textcolor{white}{\textbf{11}} &
+\textcolor{white}{\textbf{12}} &
+\textcolor{white}{\textbf{13}} &
+\textcolor{white}{\textbf{14}} &
+\textcolor{white}{\textbf{15}} &
+\textcolor{white}{\textbf{16}} &
+\textcolor{white}{\textbf{17}} &
+\textcolor{white}{\textbf{18}} &
+\textcolor{white}{\textbf{19}} &
+\textcolor{white}{\textbf{20}} \\
+\hline
+% Experimentação: semanas 1-14 pretas, 15-20 vazias
+\rowcolor{black!80}
+\textcolor{white}{\textbf{Experimentação}} &
+\cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{white} & \cellcolor{white} & \cellcolor{white} & \cellcolor{white} & \cellcolor{white} & \cellcolor{white} \\
+\hline
+% Split por paciente e pipeline: semanas 1-3
+Split por paciente e pipeline &
+\cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & & & & & & & & & & & & & & & & & \\
+\hline
+% Ajuste de hiperparâmetros: semanas 2-5
+Ajuste de hiperparâmetros &
+& \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & & & & & & & & & & & & & & & \\
+\hline
+% Treinamento final: semanas 4-8
+Treinamento final &
+& & & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & & & & & & & & & & & & \\
+\hline
+% Avaliação estatística: semanas 7-10
+Avaliação estatística &
+& & & & & & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & & & & & & & & & & \\
+\hline
+% Análise de viés por subgrupo: semanas 9-12
+Análise de viés por subgrupo &
+& & & & & & & & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & & & & & & & & \\
+\hline
+% Comparação com EfficientNet: semanas 10-13
+Comparação com EfficientNet &
+& & & & & & & & & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & & & & & & & \\
+\hline
+% Análise Grad-CAM: semanas 12-14
+Análise Grad-CAM &
+& & & & & & & & & & & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & & & & & & \\
+\hline
+% Redação e Entrega: semanas 14-20 pretas, 1-13 vazias
+\rowcolor{black!80}
+\textcolor{white}{\textbf{Redação e Entrega}} &
+\cellcolor{white} & \cellcolor{white} & \cellcolor{white} & \cellcolor{white} & \cellcolor{white} & \cellcolor{white} & \cellcolor{white} & \cellcolor{white} & \cellcolor{white} & \cellcolor{white} & \cellcolor{white} & \cellcolor{white} & \cellcolor{white} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} & \cellcolor{black} \\
+\hline
+% Resultados e Discussão: semanas 14-17
+Resultados e Discussão &
+& & & & & & & & & & & & & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & & & \\
+\hline
+% Conclusão e Introdução: semanas 16-19
+Conclusão e Introdução &
+& & & & & & & & & & & & & & & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} & \\
+\hline
+% Revisão final: semanas 18-20
+Revisão final &
+& & & & & & & & & & & & & & & & & \cellcolor{violet!40} & \cellcolor{violet!40} & \cellcolor{violet!40} \\
+\hline
+\end{tabular}%
+}
 \caption[Cronograma de atividades planejadas para o TCC2]{Cronograma de atividades planejadas para o TCC2, organizado em semanas. O eixo horizontal representa as semanas de trabalho a partir do início do TCC2; o eixo vertical lista as atividades agrupadas em duas fases: Experimentação (semanas 1--14) e Redação e Entrega (semanas 14--20). A estimativa de esforço total é de aproximadamente 20 semanas, considerando a possibilidade de execução paralela de algumas etapas nas semanas de transição.}
 \label{fig:cronograma}
 \end{figure}

@@ -1,4 +1,4 @@
-\chapter{Revisão Bibliográfica}
+﻿\chapter{Revisão Bibliográfica}
 \label{cap:referencial}
 
 \section{Câncer de Mama}
@@ -10,7 +10,15 @@ No contexto brasileiro, o Instituto Nacional de Câncer (INCA) estima milhares d
 
 A mamografia consiste em um exame radiográfico de baixa dose, utilizado como principal método de rastreamento populacional do câncer de mama. Sua elevada sensibilidade permite identificar microcalcificações, assimetrias e distorções arquiteturais antes mesmo do surgimento de sintomas clínicos, aumentando significativamente as chances de diagnóstico precoce e de tratamentos menos invasivos \cite{oeffinger2015breast}. Entretanto, a interpretação das mamografias representa um desafio para os radiologistas devido à sobreposição de estruturas glandulares, à alta densidade mamária e à presença de alterações sutis que podem passar despercebidas durante a análise humana, fatores que podem resultar em falsos positivos ou falsos negativos e impactar diretamente a qualidade do diagnóstico.
 
-Nesse contexto, técnicas baseadas em Inteligência Artificial surgem como ferramentas capazes de auxiliar especialistas durante a análise das imagens, funcionando como uma segunda leitura computacional e contribuindo para aumentar a confiabilidade do processo diagnóstico, sem substituir o julgamento clínico do profissional de saúde.
+Nesse contexto, técnicas baseadas em Inteligência Artificial surgem como ferramentas capazes de auxiliar especialistas durante a análise das imagens, funcionando como uma segunda leitura computacional e contribuindo para aumentar a confiabilidade do processo diagnóstico, sem substituir o julgamento clínico do profissional de saúde. A Figura \ref{fig:pipeline_mamografia} ilustra, de forma simplificada, o fluxo completo do processo considerado neste trabalho, desde a aquisição da mamografia até a classificação realizada pelo modelo de Inteligência Artificial.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figuras/pipeline_mamografia.png}
+\caption[Fluxo simplificado do processo de detecção de câncer de mama por mamografia]{Fluxo simplificado do processo de detecção de câncer de mama por mamografia, desde a realização do exame até a classificação pelo modelo de Inteligência Artificial.}
+\label{fig:pipeline_mamografia}
+\fonte{Elaborado pelos autores (2026).}
+\end{figure}
 
 \section{Deep Learning para Detecção em Imagens Médicas}
 \label{sec:dl-historico}
@@ -20,6 +28,17 @@ A aplicação de Inteligência Artificial à análise de imagens médicas acompa
 Por quase quinze anos, restrições de poder computacional e a escassez de grandes bases de dados rotuladas limitaram a aplicação prática dessas redes. Esse cenário se transformou em 2012, quando \cite{krizhevsky2012imagenet} apresentaram a arquitetura AlexNet, vencedora da competição \textit{ImageNet Large Scale Visual Recognition Challenge}. Treinada em GPUs sobre o dataset ImageNet (milhões de imagens rotuladas em milhares de categorias), a AlexNet demonstrou ganhos de desempenho expressivos em relação a métodos clássicos de visão computacional, inaugurando a chamada era do \textit{Deep Learning} aplicado a imagens.
 
 A partir desse marco, sucessivas arquiteturas buscaram aumentar a profundidade e a capacidade representacional das CNNs. A VGGNet \cite{simonyan2014vgg} demonstrou que o empilhamento sistemático de convoluções pequenas ($3\times3$) em redes muito profundas melhorava a extração de características, mas evidenciou também o problema do desaparecimento do gradiente (\textit{vanishing gradient}) em arquiteturas profundas, que dificultava o treinamento via retropropagação. Esse obstáculo foi superado pela ResNet \cite{he2016deep}, que introduziu as conexões residuais (\textit{skip connections}), permitindo treinar redes com mais de 100 camadas de forma estável -- arquitetura utilizada neste trabalho e detalhada na Seção \ref{sec:resnet50} da Metodologia. Na sequência, surgiram arquiteturas como a DenseNet \cite{huang2017densenet}, que generaliza as conexões residuais por meio de conexões densas entre todas as camadas de um bloco, a EfficientNet \cite{tan2019efficientnet}, que propõe um escalonamento composto (profundidade, largura e resolução) para otimizar a relação entre desempenho e custo computacional, e mais recentemente a ConvNeXt \cite{liu2022convnext}, que reincorpora às CNNs clássicas escolhas de projeto popularizadas pelos \textit{Vision Transformers}.
+
+
+A Figura \ref{fig:evolucao_cnns} apresenta a evolução das principais arquiteturas de Redes Neurais Convolucionais (CNNs), destacando os marcos tecnológicos que culminaram na arquitetura ResNet50 utilizada neste trabalho.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/linha_tempo_cnns.png}
+\caption[Evolução das principais arquiteturas de CNNs, de 1998 a 2022]{Evolução das principais arquiteturas de Redes Neurais Convolucionais (CNNs), desde a LeNet (1998) até a ConvNeXt (2022), destacando os avanços que contribuíram para o desenvolvimento da ResNet50 empregada neste trabalho.}
+\label{fig:evolucao_cnns}
+\fonte{Elaborado pelos autores (2026).}
+\end{figure}
 
 Paralelamente à evolução das arquiteturas, consolidou-se o paradigma do \textit{Transfer Learning} \cite{panyang2010survey}, no qual uma rede pré-treinada em um dataset generalista de larga escala (como o ImageNet) é reaproveitada como ponto de partida para tarefas com volumes de dados rotulados muito menores -- exatamente o cenário enfrentado por bases médicas, em que a anotação de exames exige especialistas e é custosa em tempo e recursos. A revisão de \cite{litjens2017survey} demonstra que, a partir de 2015, CNNs pré-treinadas e ajustadas por \textit{Transfer Learning} tornaram-se o estado da arte em praticamente todos os subdomínios de imagem médica, incluindo radiografia, tomografia computadorizada, ressonância magnética e mamografia digital, motivando a escolha metodológica deste trabalho pela arquitetura ResNet50 pré-treinada.
 
