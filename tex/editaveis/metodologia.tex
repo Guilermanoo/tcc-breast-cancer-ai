@@ -30,10 +30,12 @@ A base apresenta as seguintes características:
 \begin{itemize}
     \item \textbf{Total de imagens:} 54.706;
     \item \textbf{Total de pacientes:} 11.913;
+    \item \textbf{Dimensões das imagens (versão PNG):} $512 \times 512$ pixels, 1 canal (escala de cinza);
     \item \textbf{Vistas por paciente:} 4 (incidências Crânio-Caudal -- CC -- e Médio-Lateral Oblíqua -- MLO -- para cada mama);
     \item \textbf{Classe negativa (ausência de câncer):} aproximadamente 97,9\% das amostras;
     \item \textbf{Classe positiva (presença de câncer):} aproximadamente 2,1\% das amostras;
-    \item \textbf{Ground truth:} confirmação patológica por biópsia.
+    \item \textbf{Ground truth:} confirmação patológica por biópsia;
+    \item \textbf{Metadados disponíveis por exame:} idade da paciente, lateralidade da mama (esquerda/direita), tipo de incidência (CC/MLO), presença de implante mamário (booleano) e densidade mamária segundo a classificação BI-RADS (categorias A, B, C e D, do menos ao mais denso).
 \end{itemize}
 
 Esse elevado desbalanceamento -- da ordem de 1 caso positivo para cada 46 casos negativos -- representa um dos principais desafios do treinamento, justificando a adoção de estratégias específicas de amostragem e de funções de perda ponderadas, detalhadas na Seção \ref{sec:loss}.
@@ -127,6 +129,7 @@ Pré-treino (\textit{backbone} congelado) & 3 & 0,6105 & 2.049 (apenas a cabeça
 \textit{Fine-tuning} (\textit{backbone} livre) & 5 & 0,7476 & 23,5 milhões (rede completa) \\
 \bottomrule
 \end{tabular}
+\fonte{Elaborado pelos autores (2026).}
 \end{table}
 
 A Figura \ref{fig:training-curves} apresenta a evolução da função de perda e da AUC-ROC ao longo das oito épocas de treinamento do protótipo piloto (três de pré-treino seguidas de cinco de \textit{fine-tuning}), tanto no conjunto de treino quanto no de validação.
@@ -136,6 +139,7 @@ A Figura \ref{fig:training-curves} apresenta a evolução da função de perda e
 \includegraphics[width=0.95\textwidth]{figuras/training_curves.png}
 \caption[Histórico de treinamento da ResNet50 no protótipo piloto]{Histórico de treinamento do protótipo piloto da ResNet50 sobre o dataset RSNA, ao longo de 8 épocas (3 de pré-treino seguidas de 5 de \textit{fine-tuning}, separadas pela linha vertical pontilhada). À esquerda, evolução da função de perda (\texttt{BCEWithLogitsLoss}) no conjunto de treino (azul) e de validação (laranja); à direita, evolução da métrica AUC-ROC nos mesmos conjuntos. Observa-se que, durante o pré-treino (épocas 1--3), a AUC-ROC de validação permanece praticamente estável em torno de 0,60, enquanto após o início do \textit{fine-tuning} (época 4 em diante) ela cresce de forma acentuada, atingindo 0,7476 na época 8 -- evidência visual do ganho discutido na Tabela \ref{tab:pretreino-finetuning}. Nota-se também um afastamento progressivo entre as curvas de treino e de validação a partir da época 5, tanto na perda quanto na AUC-ROC, sinal de início de \textit{overfitting} que poderá ser mitigado no TCC2 por meio de regularização adicional, \textit{early stopping} ou validação cruzada.}
 \label{fig:training-curves}
+\fonte{Elaborado pelos autores (2026).}
 \end{figure}
 
 \section{Função de Perda e Otimizador}
@@ -195,6 +199,7 @@ Nas duas imagens com diagnóstico positivo (Figuras \ref{fig:gradcam0} e \ref{fi
 \includegraphics[width=\textwidth]{figuras/gradcam_0.png}
 \caption[Grad-CAM --- mamografia positiva 1]{Grad-CAM gerado para a primeira mamografia com diagnóstico positivo de câncer do protótipo piloto. À esquerda, a imagem original (incidência Médio-Lateral Oblíqua); ao centro, o mapa de calor Grad-CAM bruto, calculado sobre a camada \texttt{layer4[-1].conv3} da ResNet50, em que as cores quentes (vermelho/amarelo) indicam as regiões que mais contribuíram para a classificação como ``câncer'' e as cores frias (azul) indicam baixa contribuição; à direita, a sobreposição do mapa de calor à imagem original. O modelo concentra sua atenção em duas regiões de alta densidade glandular no terço médio da mama.}
 \label{fig:gradcam0}
+\fonte{Elaborado pelos autores (2026).}
 \end{figure}
 
 \begin{figure}[htb]
@@ -202,6 +207,7 @@ Nas duas imagens com diagnóstico positivo (Figuras \ref{fig:gradcam0} e \ref{fi
 \includegraphics[width=\textwidth]{figuras/gradcam_1.png}
 \caption[Grad-CAM --- mamografia positiva 2]{Grad-CAM gerado para a segunda mamografia com diagnóstico positivo de câncer do protótipo piloto (incidência Crânio-Caudal). Painéis na mesma ordem e com a mesma escala de cores da Figura \ref{fig:gradcam0}. O modelo concentra sua atenção próximo à parede torácica/região axilar superior da mama, com uma região secundária de menor intensidade próxima à borda lateral.}
 \label{fig:gradcam1}
+\fonte{Elaborado pelos autores (2026).}
 \end{figure}
 
 Nas duas imagens com diagnóstico negativo (Figuras \ref{fig:gradcam2} e \ref{fig:gradcam3}), o mapa de calor também apresenta uma região de ativação concentrada e de alta intensidade, situada predominantemente próxima ao mamilo/aréola -- e não distribuída de forma difusa por toda a mama, como seria desejável em um exame sem achados suspeitos.
@@ -211,6 +217,7 @@ Nas duas imagens com diagnóstico negativo (Figuras \ref{fig:gradcam2} e \ref{fi
 \includegraphics[width=\textwidth]{figuras/gradcam_2.png}
 \caption[Grad-CAM --- mamografia negativa 1]{Grad-CAM gerado para a primeira mamografia com diagnóstico negativo (normal) do protótipo piloto. Painéis e escala de cores na mesma convenção da Figura \ref{fig:gradcam0}. Mesmo na ausência de achados suspeitos, o modelo concentra atenção de alta intensidade na região do complexo aréolo-mamilar, visível na parte central-direita da imagem original.}
 \label{fig:gradcam2}
+\fonte{Elaborado pelos autores (2026).}
 \end{figure}
 
 \begin{figure}[htb]
@@ -218,6 +225,7 @@ Nas duas imagens com diagnóstico negativo (Figuras \ref{fig:gradcam2} e \ref{fi
 \includegraphics[width=\textwidth]{figuras/gradcam_3.png}
 \caption[Grad-CAM --- mamografia negativa 2]{Grad-CAM gerado para a segunda mamografia com diagnóstico negativo (normal) do protótipo piloto. Painéis e escala de cores na mesma convenção da Figura \ref{fig:gradcam0}. Assim como na Figura \ref{fig:gradcam2}, a região de maior ativação coincide com o complexo aréolo-mamilar, padrão que se repete nas duas mamografias negativas analisadas.}
 \label{fig:gradcam3}
+\fonte{Elaborado pelos autores (2026).}
 \end{figure}
 
 Essa observação, repetida nas duas mamografias negativas analisadas, sugere a possibilidade de o modelo estar parcialmente ancorado em um marco anatômico genérico e de alto contraste (o complexo aréolo-mamilar), e não exclusivamente em padrões específicos de malignidade, o que constitui uma limitação a ser investigada com um número maior de exemplos qualitativos e, possivelmente, com métricas quantitativas de localização no TCC2.
@@ -262,7 +270,7 @@ No experimento realizado, com \textit{threshold} de decisão fixado em 0,3, o F1
 
 \subsection{AUC-ROC como métrica principal}
 
-A \textbf{Área Sob a Curva ROC} (AUC-ROC) mede a capacidade do modelo de ranquear corretamente exemplos positivos acima de exemplos negativos, integrando a relação entre Taxa de Verdadeiros Positivos e Taxa de Falsos Positivos ao longo de \emph{todos} os possíveis valores de \textit{threshold} de decisão. Por não depender de um único ponto de corte, a AUC-ROC é considerada uma métrica robusta ao desbalanceamento de classes \cite{hegarcia2009imbalanced}, sendo adotada neste trabalho como a \textbf{métrica principal} de avaliação.
+A \textbf{Área Sob a Curva ROC} (\textit{Receiver Operating Characteristic}, AUC-ROC) mede a capacidade do modelo de ranquear corretamente exemplos positivos acima de exemplos negativos, integrando a relação entre Taxa de Verdadeiros Positivos e Taxa de Falsos Positivos ao longo de \emph{todos} os possíveis valores de \textit{threshold} de decisão. Por não depender de um único ponto de corte, a AUC-ROC é considerada uma métrica robusta ao desbalanceamento de classes \cite{hegarcia2009imbalanced}, sendo adotada neste trabalho como a \textbf{métrica principal} de avaliação.
 
 O modelo proposto obteve \textbf{AUC-ROC de 0,7476}, indicando uma capacidade discriminativa moderada, superior a um classificador aleatório (AUC $=0,5$), mas ainda distante dos valores reportados por trabalhos com pipelines mais elaborados sobre o mesmo dataset, como o AUC de 94,33\% obtido por \cite{hasan2025deep} com a arquitetura ConvNeXt ou o AUC de 0,9051 obtido por \cite{abdikenov2025multiview} com uma abordagem \textit{multi-view}. Essa diferença é esperada, dado que este trabalho utiliza um pipeline de treinamento mais simples (sem extração de ROI, \textit{ensembles} ou validação cruzada) e um número reduzido de épocas de treinamento, mas demonstra a viabilidade da abordagem como \textit{baseline} e abre caminho para refinamentos metodológicos em etapas futuras do trabalho.
 
@@ -283,8 +291,22 @@ Média macro & 0,51 & 0,65 & 0,34 & 10.942 \\
 Média ponderada & 0,97 & 0,45 & 0,60 & 10.942 \\
 \bottomrule
 \end{tabular}
+\fonte{Elaborado pelos autores (2026).}
 \end{table}
 
 A Tabela \ref{tab:classification-report} ilustra com precisão o compromisso discutido ao longo desta seção: a precisão da classe positiva é baixíssima (0,03), pois a maior parte dos exemplos classificados como ``câncer'' pelo modelo são, na realidade, falsos positivos -- consequência esperada do deslocamento da fronteira de decisão promovido pelo \texttt{pos\_weight} em um cenário no qual a classe positiva representa apenas 2,1\% do conjunto de teste. Ainda assim, o recall de 0,86 para essa mesma classe indica que o modelo identifica corretamente a grande maioria dos casos reais de câncer, o que é o objetivo clínico prioritário em um cenário de triagem.
 
 Em síntese, a combinação entre AUC-ROC elevada relativa a um classificador aleatório, recall elevado na classe de interesse clínico (86\%) e acurácia e F1-score reduzidos ilustra de forma didática por que a escolha da métrica de avaliação é tão importante quanto a escolha da arquitetura em problemas de classificação fortemente desbalanceados, como é o caso da detecção de câncer de mama em mamografias de rastreamento.
+
+\subsection{Refinamentos Planejados para o TCC2}
+\label{sec:planejamento-tcc2}
+
+Os resultados apresentados nesta seção são provenientes de um protótipo piloto com treinamento reduzido, destinado a validar a viabilidade técnica do pipeline. O TCC2 conduzirá os experimentos definitivos com os seguintes refinamentos:
+
+\begin{enumerate}
+    \item \textbf{Validação cruzada estratificada:} substituição do \textit{split} único 80/20 por validação cruzada em $k$ \textit{folds} estratificados por paciente e classe, de modo a obter estimativas de desempenho com intervalos de confiança e reduzir a variância associada a uma única divisão aleatória;
+    \item \textbf{Ajuste de \textit{threshold} de decisão:} análise sistemática da curva precisão--recall para seleção do ponto de operação ótimo, equilibrando sensibilidade (recall) e especificidade de acordo com o critério clínico de triagem adotado;
+    \item \textbf{Análise de viés por subgrupo:} estratificação das métricas por faixa etária e densidade mamária (BI-RADS A--D), conforme discutido na Seção \ref{sec:vies-calibracao}, para verificar equidade de desempenho entre grupos de risco;
+    \item \textbf{Calibração de probabilidades:} avaliação do Brier score e das curvas de calibração do modelo definitivo; caso necessário, aplicação de \textit{temperature scaling} ou Platt scaling para alinhar as probabilidades estimadas à frequência real dos eventos (Seção \ref{sec:vies-calibracao}).
+    \item \textbf{Comparação com arquiteturas alternativas e/ou \textit{ensembles}:} avaliação comparativa do desempenho da ResNet50 frente a arquiteturas modernas como EfficientNet e ConvNeXt, e exploração de estratégias de \textit{ensemble}, conforme indicado pela literatura revisada (Seção \ref{sec:trabalhos-relacionados}) e previsto no Objetivo Específico 7 e no cronograma do TCC2.
+\end{enumerate}
