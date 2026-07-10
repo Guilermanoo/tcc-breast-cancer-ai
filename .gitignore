@@ -217,7 +217,23 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# LaTeX build artifacts
+# LaTeX build artifacts (global patterns)
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.synctex.gz
+*.toc
+*.out
+*.lof
+*.lot
+*.bbl
+*.blg
+*.idx
+*.ilg
+*.ind
+
+# LaTeX build artifacts (tex/ scoped)
 tex/*.aux
 tex/*.bbl
 tex/*.blg
