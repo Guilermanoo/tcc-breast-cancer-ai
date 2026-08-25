@@ -12,46 +12,43 @@
 \newcommand\BackgroundPic{%
 	\put(0,0){%
 		\parbox[b][\paperheight]{\paperwidth}{%
-			\vfill
 			\centering
-			\includegraphics[width=\paperwidth,height=\paperheight,%
-				keepaspectratio]{figuras/capa.jpg}%
-			\vfill
+			\includegraphics[width=\paperwidth,height=\paperheight]{figuras/capa_fundo.png}%
 		}
 	}
 }
 
+\definecolor{unbblue}{RGB}{31,56,100}
+
 \renewcommand{\imprimircapa}{%
   \begin{capa}%
-    \center
-	\AddToShipoutPicture*{\BackgroundPic}
-
-%	\begin{huge}
-%		\textbf{\textsc{Trabalho de Conclusão de Curso}}
-%	\end{huge}
+    \centering
+    \AddToShipoutPicture*{\BackgroundPic}
 
     \vspace*{2.7in}
-	{\textbf{\large\imprimirinstituicao}}
-	\par
-	{\textbf{\large\imprimircurso}}
 
-	\vspace{0.5in}
+    {\bfseries\large\color{unbblue} Universidade de Brasília -- UnB\par}
+    \vspace{0.05in}
+    {\bfseries\large\color{unbblue} Faculdade de Ciências e Tecnologias em Engenharia -- FCTE\par}
+    \vspace{0.05in}
+    {\bfseries\large\color{unbblue} \imprimircurso\par}
 
-    {\ABNTEXchapterfont\bfseries\LARGE\imprimirtitulo}
-    \vspace*{\fill}
-    
-	\begin{flushright}
-    	\textbf{{\large{Autor: \imprimirautor}}}
-		\par
-    	\textbf{{\large{Orientador: \imprimirorientador}}}
-	\end{flushright}
-		
-    \vspace*{0.2in}
-    \textbf{{\large\imprimirlocal}}
-    \par
-    \textbf{{\large\imprimirdata}}
-    
-    \vspace*{2.2in}
+    \vspace{0.7in}
+
+    {\ABNTEXchapterfont\bfseries\Large \imprimirtitulo\par}
+
+    \vspace{0.7in}
+
+    {\bfseries\large Autores: \imprimirautor\par}
+    \vspace{0.05in}
+    {\bfseries\large Orientador: \imprimirorientador\par}
+
+    \vspace{0.6in}
+
+    {\large \imprimirlocal\par}
+    \vspace{0.05in}
+    {\large \imprimirdata\par}
+
   \end{capa}
 }
 

@@ -133,13 +133,12 @@ Modelos treinados em bases populacionais heterogêneas podem apresentar desempen
 
 \subsection{Calibração de Probabilidades}
 
-Um modelo bem calibrado é aquele cujas probabilidades estimadas refletem corretamente a frequência real dos eventos. A calibração é especialmente relevante em contextos de apoio à decisão clínica, nos quais o radiologista utiliza a probabilidade estimada como critério de priorização ou encaminhamento. A principal métrica de calibração é o \textbf{Brier score}:
+Um modelo bem calibrado é aquele cujas probabilidades estimadas refletem corretamente a frequência real dos eventos. A calibração é especialmente relevante em contextos de apoio à decisão clínica, nos quais o radiologista utiliza a probabilidade estimada como critério de priorização ou encaminhamento. A principal métrica de calibração é o \textbf{Brier score}
 
 \begin{equation}
-\text{BS} = \frac{1}{N}\sum_{i=1}^{N}(\hat{p}_i - y_i)^2
+\text{BS} = \frac{1}{N}\sum_{i=1}^{N}(\hat{p}_i - y_i)^2,
 \label{eq:brier}
 \end{equation}
-
 em que $\hat{p}_i$ é a probabilidade estimada e $y_i \in \{0,1\}$ o rótulo verdadeiro. Valores próximos de zero indicam melhor calibração. Quando necessário, técnicas pós-treinamento como \textbf{Platt scaling} (regressão logística sobre os logits) ou \textbf{\textit{temperature scaling}} (divisão dos logits por um escalar $T>0$) podem corrigir desvios de calibração sem modificar os pesos da rede, e serão avaliadas no TCC2.
 
 \subsection{Validação Externa e Generalização}

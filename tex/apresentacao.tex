@@ -1,0 +1,418 @@
+\documentclass[10pt]{beamer}
+\usetheme[]{Feather}
+
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{colortbl}
+
+% ── Cores da UnB ─────────────────────────────────────────────────
+\definecolor{unbazul}{RGB}{29, 57, 110}
+\definecolor{unbverde}{RGB}{0, 133, 63}
+
+% Sobrescreve as cores do Feather com identidade UnB
+\setbeamercolor{Feather}{fg=white, bg=unbazul}
+\setbeamercolor{structure}{fg=unbazul}
+\setbeamercolor{section in toc}{fg=unbazul}
+\setbeamercolor{block title}{bg=unbazul, fg=white}
+\setbeamercolor{block body}{bg=unbazul!8, fg=black}
+\setbeamercolor{block title alerted}{bg=unbverde!80!black, fg=white}
+\setbeamercolor{block body alerted}{bg=unbverde!10, fg=black}
+\setbeamerfont{block title}{size=\small}
+\renewcommand{\familydefault}{\sfdefault}
+
+% ── Informações da apresentação ──────────────────────────────────
+\title[ResNet50 \& Grad-CAM]{%
+  Detecção de Câncer de Mama em\\
+  Mamografias com ResNet50 e Grad-CAM%
+}
+\subtitle[\;|\;TCC\,1]{Trabalho de Conclusão de Curso 1}
+\author[Meister \& Coelho]{%
+  Guilherme Meister Correa \and Guilherme Coelho Mendonça\\[4pt]
+  {\small Orientador: Prof.\ Dr.\ Fabiano Araujo Soares}%
+}
+\institute[UnB/FCTE]{%
+  Engenharia de Software --- Faculdade UnB Gama\\
+  Universidade de Brasília%
+}
+\date{2026}
+
+% ─────────────────────────────────────────────────────────────────
+\begin{document}
+
+% ── Capa ─────────────────────────────────────────────────────────
+{\1%
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}}
+
+% ── Agenda ───────────────────────────────────────────────────────
+\begin{frame}{Agenda}{}
+  \tableofcontents
+\end{frame}
+
+% =================================================================
+\section{Contextualização}
+% =================================================================
+
+\begin{frame}{Contextualização}{Por que este trabalho importa?}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+      \begin{block}{O problema}
+        \begin{itemize}
+          \item Câncer de mama: neoplasia mais incidente em mulheres no mundo \\ {\tiny (SUNG et al., 2021)}
+          \item Brasil: milhares de casos novos por ano \\ {\tiny (INCA, 2022)}
+          \item Diagnóstico precoce $\Rightarrow$ maior sobrevida \\ {\tiny (OEFFINGER et al., 2015)}
+        \end{itemize}
+      \end{block}
+    \column{0.5\textwidth}
+      \begin{block}{A proposta}
+        \begin{itemize}
+          \item Mamografia: principal método de rastreamento
+          \item Limitação humana: falsos positivos e negativos
+          \item \textbf{CNN}: segunda leitura computacional
+          \item \textbf{Grad-CAM}: transparência para o radiologista
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% =================================================================
+\section{Revisão Bibliográfica}
+% =================================================================
+
+\subsection{Câncer de Mama e Mamografia}
+
+\begin{frame}{Revisão Bibliográfica}{Câncer de Mama e Mamografia de Rastreamento}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+      \begin{itemize}
+        \item Proliferação celular em ductos e lóbulos mamários
+        \item Mamografia detecta \textbf{microcalcificações} e assimetrias antes de sintomas
+        \item Desafio: sobreposição glandular $\Rightarrow$ alterações sutis podem passar despercebidas
+        \item IA como apoio: não substitui, \textbf{auxilia} o radiologista
+      \end{itemize}
+    \column{0.45\textwidth}
+      \includegraphics[width=\textwidth]{Feathergraphics/pipeline_mamografia.png}\\[2pt]
+      {\tiny Elaborado pelos autores (2026).}
+  \end{columns}
+\end{frame}
+
+\subsection{Deep Learning e CNNs}
+
+\begin{frame}{Revisão Bibliográfica}{Evolução das Redes Neurais Convolucionais}
+  \begin{center}
+    \includegraphics[height=0.42\textheight]{Feathergraphics/linha_tempo_cnns.png}\\[-4pt]
+    {\tiny Elaborado pelos autores (2026).}
+  \end{center}
+  \vspace{1pt}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+      \begin{block}{Por que ResNet50? {\tiny (HE et al., 2016)}}
+        \begin{itemize}
+          \item Conexões residuais: resolve \textit{vanishing gradient}
+          \item Treina redes com 50+ camadas de forma estável
+        \end{itemize}
+      \end{block}
+    \column{0.5\textwidth}
+      \begin{block}{Transfer Learning {\tiny (PAN \& YANG, 2010)}}
+        \begin{itemize}
+          \item Apenas 1.158 exames positivos no dataset
+          \item Pesos ImageNet aproveitados como ponto de partida
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\subsection{Explicabilidade em IA (XAI)}
+
+\begin{frame}{Revisão Bibliográfica}{Grad-CAM e Técnicas de XAI}
+  {\footnotesize CNN ``caixa-preta'' $\Rightarrow$ sem explicabilidade, o radiologista não consegue auditar a decisão.}
+  \vspace{4pt}
+  \begin{columns}[T]
+    \column{0.33\textwidth}
+      \footnotesize
+      \begin{tabular}{lcc}
+        \toprule
+        \textbf{Método} & \textbf{Grad.} & \textbf{Agn.} \\
+        \midrule
+        CAM        & Não     & Não \\
+        \textbf{Grad-CAM}   & \textbf{Sim}     & \textbf{CNN} \\
+        Grad-CAM++ & Sim     & CNN \\
+        LIME       & Não     & Sim \\
+        SHAP       & Parcial & Sim \\
+        \bottomrule
+      \end{tabular}\\[3pt]
+      {\tiny SELVARAJU et al. (2017);\\CHATTOPADHAY et al. (2018);\\RIBEIRO et al. (2016);\\LUNDBERG \& LEE (2017).}\\[6pt]
+      {\footnotesize $\Rightarrow$ \textbf{Grad-CAM}: gradiente direto na ResNet50, sem retraining.}
+    \column{0.67\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{Feathergraphics/gradcam_fluxo.png}\\[2pt]
+      {\tiny Adaptado de Selvaraju et al.\ (2017).}
+  \end{columns}
+\end{frame}
+
+% =================================================================
+\section{Metodologia}
+% =================================================================
+
+\subsection{Dataset}
+
+\begin{frame}{Metodologia}{Dataset RSNA Screening Mammography}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+      \begin{block}{Características {\tiny (TRIVEDI et al., 2026)}}
+        \begin{itemize}
+          \item \textbf{54.706} imagens / \textbf{11.913} pacientes
+          \item $512 \times 512$ px, 1 canal (escala de cinza)
+          \item Confirmação: biópsia patológica
+          \item Metadados: idade, lateralidade, incidência, implante, densidade BI-RADS A--D
+        \end{itemize}
+      \end{block}
+    \column{0.5\textwidth}
+      \begin{alertblock}{Desbalanceamento 1:46}
+        \begin{itemize}
+          \item \textbf{97,9\%} negativo (sem câncer)
+          \item \textbf{2,1\%} positivo (câncer)
+        \end{itemize}
+        \vspace{4pt}
+        \textit{Classificador trivial acerta 97{,}9\% dizendo sempre ``não''.}
+      \end{alertblock}
+      \vspace{6pt}
+      \textbf{Solução:}\\
+      \texttt{pos\_weight} $\approx 46{,}3$\\ + \texttt{WeightedRandomSampler}
+  \end{columns}
+\end{frame}
+
+\subsection{Pipeline e Arquitetura}
+
+\begin{frame}{Metodologia}{Pipeline de Pré-processamento e Data Augmentation}
+  \begin{block}{Pré-processamento (treino + teste)}
+    \begin{columns}
+      \column{0.58\textwidth}
+        \begin{enumerate}
+          \item PNG cinza $\rightarrow$ RGB (3 canais)
+          \item Resize: $224 \times 224$ px
+          \item Normalização ImageNet ($\mu$, $\sigma$)
+        \end{enumerate}
+      \column{0.42\textwidth}
+        Normalização adotada por \textbf{todos} os trabalhos analisados com o dataset RSNA.\\[2pt]
+        {\tiny CHEN et al. (2025); NGUYEN et al. (2023); GARZA-ABDALA et al. (2026).}
+    \end{columns}
+  \end{block}
+  \vspace{6pt}
+  \begin{block}{Data Augmentation (apenas treino)}
+    \centering
+    \textit{Flip} H e V \quad $|$ \quad Rotação $\pm 10^{\circ}$ \quad $|$ \quad \textit{Color jitter}
+  \end{block}
+  \vspace{6pt}
+  \begin{block}{Divisão do Dataset}
+    \centering
+    \textbf{80\%} treino (43.764) $\;|\;$ \textbf{20\%} teste (10.942)\\
+    {\small estratificado por imagem {\tiny (limitação: possível leakage por paciente --- validação cruzada por paciente planejada no TCC2)}}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Metodologia}{Transfer Learning em 2 Fases}
+  {\footnotesize\centering
+    Partimos de uma rede que já ``enxergava'' milhões de imagens (ImageNet)\\
+    e a adaptamos ao problema de mamografia em duas etapas:}
+  \vspace{8pt}
+
+  \begin{block}{Fase 1 \normalfont--- Aquecimento \normalfont\small(3 épocas)}
+    \begin{columns}[c]
+      \column{0.62\textwidth}
+        {\small Backbone \textbf{congelado} --- a parte que enxerga fica parada}\\
+        {\small Só a cabeça classificadora aprende a dar o veredito}
+      \column{0.38\textwidth}
+        \centering
+        {\scriptsize Resultado:}\\[2pt]
+        {\large\textbf{AUC\;=\;0{,}61}}\\
+        {\scriptsize acima do chute, mas fraco}
+    \end{columns}
+  \end{block}
+
+  \vspace{2pt}
+  \begin{center}
+    {\small $\downarrow$\quad libera toda a rede\quad $\downarrow$}
+  \end{center}
+  \vspace{2pt}
+
+  \begin{alertblock}{Fase 2 \normalfont--- Ajuste Fino \normalfont\small(5 épocas)}
+    \begin{columns}[c]
+      \column{0.62\textwidth}
+        {\small Toda a rede se ajusta ao problema de mamografia}\\
+        {\small Backbone aprende devagar; cabeça, mais rápido}
+      \column{0.38\textwidth}
+        \centering
+        {\scriptsize Resultado:}\\[2pt]
+        {\large\textbf{AUC\;=\;0{,}7476\;$\uparrow$}}\\
+        {\scriptsize salto significativo}
+    \end{columns}
+  \end{alertblock}
+
+  \vspace{6pt}
+  {\tiny\centering
+    ResNet50 {\tiny (HE et al., 2016)} $\cdot$
+    Otimizador: AdamW {\tiny (LOSHCHILOV \& HUTTER, 2019)} $\cdot$
+    Perda: BCEWithLogitsLoss + \texttt{pos\_weight}}
+\end{frame}
+
+\subsection{Resultados do Protótipo Piloto}
+
+\begin{frame}{Metodologia}{Resultados do Protótipo Piloto --- Métricas}
+  \begin{columns}[T]
+    \column{0.60\textwidth}
+      \includegraphics[width=\textwidth]{Feathergraphics/training_curves.png}\\[2pt]
+      {\tiny Elaborado pelos autores (2026).}
+    \column{0.40\textwidth}
+      \begin{block}{Métricas (threshold $= 0{,}3$)}
+        \small
+        \begin{tabular}{@{}ll@{}}
+          \toprule
+          \textbf{Métrica} & \textbf{Valor} \\
+          \midrule
+          AUC-ROC & \textbf{0,7476} \\
+          Recall (câncer) & \textbf{86\%} \\
+          Precisão (câncer) & $\approx$3\%$^*$ \\
+          F1 (câncer) & $\approx$0,06$^*$ \\
+          Acurácia global & 45\% \\
+          \bottomrule
+        \end{tabular}\\[2pt]
+        {\tiny $^*$Esperado: pos\_weight desloca limiar para máxima sensibilidade.}
+      \end{block}
+      \vspace{4pt}
+      \small
+      Literatura (RSNA): AUC $\approx$0,85--0,88\\{\tiny NGUYEN et al.\ (2023); CHEN et al.\ (2025)}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Metodologia}{Resultados do Protótipo Piloto --- Grad-CAM}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+      \begin{block}{Diagnóstico Positivo}
+        \includegraphics[width=\textwidth]{Feathergraphics/gradcam_0.png}\\[2pt]
+        {\tiny Atenção em tecido glandular denso --- coerente com suspeita clínica.}
+      \end{block}
+    \column{0.5\textwidth}
+      \begin{alertblock}{Diagnóstico Negativo}
+        \includegraphics[width=\textwidth]{Feathergraphics/gradcam_2.png}\\[2pt]
+        {\tiny Atenção concentrada no mamilo --- possível ancoragem espúria a investigar no TCC2.}
+      \end{alertblock}
+  \end{columns}
+  \vspace{4pt}
+  {\tiny Elaborado pelos autores (2026).}
+\end{frame}
+
+% =================================================================
+\section{Cronograma}
+% =================================================================
+
+\begin{frame}{Cronograma}{Plano para o TCC2 --- 20 Semanas}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+      \begin{block}{Experimentação (Sem.\ 1--14)}
+        \begin{itemize}
+          \item Split por paciente e pipeline
+          \item Ajuste de hiperparâmetros
+          \item Treinamento final
+          \item Avaliação estatística
+          \item Análise de viés por subgrupo
+          \item Comparação com EfficientNet
+          \item Análise Grad-CAM qualitativa
+        \end{itemize}
+      \end{block}
+    \column{0.5\textwidth}
+      \begin{block}{Redação e Entrega (Sem.\ 14--20)}
+        \begin{itemize}
+          \item Resultados e Discussão
+          \item Conclusão e Introdução
+          \item Revisão final e submissão
+        \end{itemize}
+      \end{block}
+      \vspace{8pt}
+      \begin{alertblock}{Esforço total}
+        $\approx$ 20 semanas com execução paralela nas semanas de transição.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% =================================================================
+\section{Considerações Finais}
+% =================================================================
+
+\begin{frame}{Considerações Finais}{O que foi realizado no TCC1}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+      \begin{block}{Realizado {\small $\checkmark$}}
+        \begin{itemize}
+          \item Revisão bibliográfica completa
+          \item Pipeline de pré-processamento
+          \item ResNet50 + Transfer Learning 2 fases
+          \item Grad-CAM integrado ao modelo
+          \item Protótipo piloto treinado e avaliado
+          \item \textbf{AUC-ROC 0,7476} como baseline
+          \item Recall de \textbf{86\%} na classe positiva
+        \end{itemize}
+      \end{block}
+    \column{0.5\textwidth}
+      \begin{block}{Planejado para o TCC2}
+        \begin{enumerate}
+          \item \textbf{Split por paciente} (corrige leakage do piloto)
+          \item Ajuste de threshold via curva P--R
+          \item Análise de viés por subgrupo (idade, BI-RADS)
+          \item Calibração de probabilidades (Brier score)
+          \item Comparação com EfficientNet / \textit{ensembles}
+        \end{enumerate}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=5]{Considerações Finais}{Pergunta de Pesquisa}
+  \begin{block}{Pergunta de Pesquisa}
+    \small\itshape
+    Em que medida um modelo baseado na arquitetura ResNet50, adaptado por Transfer Learning ao dataset RSNA --- fortemente desbalanceado ---, é capaz de atingir desempenho clinicamente relevante na detecção de câncer de mama em mamografias digitais, e de que forma a técnica Grad-CAM pode fornecer explicações visuais interpretáveis que subsidiem a avaliação das decisões do modelo por radiologistas?
+  \end{block}
+  \vspace{8pt}
+  \begin{block}{Resposta parcial (TCC1)}
+    \begin{itemize}
+      \item Pipeline \textbf{viável}: AUC-ROC 0,7476 e Recall 86\% no protótipo piloto
+      \item Grad-CAM \textbf{promissor}: atenção em tecido glandular denso nos casos positivos
+      \item \textbf{Limitação identificada}: ancoragem no mamilo nos casos negativos --- a investigar no TCC2
+      \item TCC2 conduzirá os experimentos \textbf{definitivos} com validação cruzada e análise completa
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% ── Página final ─────────────────────────────────────────────────
+{\1
+\begin{frame}[plain,noframenumbering]
+  \finalpage{Obrigado!\\\vspace{6pt}{\normalsize Perguntas?}\\\vspace{12pt}{\small Guilherme Meister \& Guilherme Coelho\\Orientador: Prof.\ Dr.\ Fabiano Araujo Soares\\FGA/UnB --- 2026}}
+\end{frame}}
+
+% ── Referências (backup slides) ───────────────────────────────────
+\begin{frame}[allowframebreaks]{Referências}
+  \tiny
+  \begin{itemize}
+    \item SUNG, H. et al. Global Cancer Statistics 2020: GLOBOCAN. \textit{CA: A Cancer Journal for Clinicians}, 2021.
+    \item INCA. \textit{Estimativa 2022: incidência de câncer no Brasil}. Rio de Janeiro: INCA, 2022.
+    \item OEFFINGER, K. C. et al. Breast cancer screening for women at average risk. \textit{JAMA}, 2015.
+    \item HE, K. et al. Deep Residual Learning for Image Recognition. \textit{CVPR}, 2016.
+    \item PAN, S. J.; YANG, Q. A Survey on Transfer Learning. \textit{IEEE TKDE}, 2010.
+    \item SELVARAJU, R. R. et al. Grad-CAM: Visual Explanations from Deep Networks. \textit{ICCV}, 2017.
+    \item CHATTOPADHAY, A. et al. Grad-CAM++. \textit{WACV}, 2018.
+    \item RIBEIRO, M. T. et al. ``Why Should I Trust You?'': LIME. \textit{KDD}, 2016.
+    \item LUNDBERG, S. M.; LEE, S.-I. A Unified Approach to Interpreting Model Predictions: SHAP. \textit{NeurIPS}, 2017.
+    \item LOSHCHILOV, I.; HUTTER, F. Decoupled Weight Decay Regularization: AdamW. \textit{ICLR}, 2019.
+    \item TRIVEDI, R. et al. RSNA Screening Mammography Breast Cancer Detection Dataset. 2026.
+    \item CHEN, H. et al. Performance of AI in Mammography Screening. 2025.
+    \item NGUYEN, T. et al. First-place solution, RSNA Competition. Kaggle, 2023.
+    \item GARZA-ABDALA, R. et al. Ensemble for Breast Cancer Detection. 2026.
+    \item KUNDU, R. et al. Bias Analysis in AI Mammography Models. 2025.
+  \end{itemize}
+\end{frame}
+
+\end{document}

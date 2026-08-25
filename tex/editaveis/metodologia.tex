@@ -52,12 +52,12 @@ Antes do treinamento, as imagens passam por uma etapa de pré-processamento resp
 \end{enumerate}
 
 \begin{equation}
-\mu = [0,485,\ 0,456,\ 0,406]
+\mu = [0,485,\ 0,456,\ 0,406],
 \label{eq:mean}
 \end{equation}
 
 \begin{equation}
-\sigma = [0,228,\ 0,224,\ 0,225]
+\sigma = [0,228,\ 0,224,\ 0,225].
 \label{eq:std}
 \end{equation}
 
@@ -78,13 +78,12 @@ Por fim, o dataset é dividido em 80\% para treinamento (43.764 imagens) e 20\% 
 
 O aumento da profundidade das redes neurais convolucionais trouxe ganhos significativos de desempenho, mas também introduziu problemas como o desaparecimento (\textit{vanishing gradient}) e a explosão (\textit{exploding gradient}) do gradiente durante a retropropagação, dificultando o treinamento de modelos muito profundos. Para mitigar essa limitação, \cite{he2016deep} propuseram a arquitetura \textbf{ResNet} (\textit{Residual Network}), que introduz o conceito de \textbf{conexões residuais} (\textit{skip connections} ou \textit{shortcut connections}), permitindo que o sinal de entrada de um bloco seja somado diretamente à sua saída.
 
-Formalmente, em vez de forçar o aprendizado direto de um mapeamento $H(x)$, cada bloco residual aprende apenas uma função residual $F(x)$, de modo que a saída do bloco é dada por:
+Formalmente, em vez de forçar o aprendizado direto de um mapeamento $H(x)$, cada bloco residual aprende apenas uma função residual $F(x)$, de modo que a saída do bloco é dada por
 
 \begin{equation}
-y = F(x, \{W_i\}) + x
+y = F(x, \{W_i\}) + x,
 \label{eq:residual}
 \end{equation}
-
 em que $x$ é a entrada do bloco, $F(x, \{W_i\})$ é o mapeamento residual aprendido pelas camadas convolucionais internas (parametrizadas pelos pesos $W_i$) e $y$ é a saída, obtida pela soma elemento a elemento entre $x$ e $F(x,\{W_i\})$. Esse mecanismo permite que o gradiente seja propagado diretamente até as camadas iniciais da rede durante a retropropagação, tornando o treinamento de arquiteturas profundas mais estável e eficiente.
 
 A variante \textbf{ResNet50}, utilizada neste trabalho, organiza-se em um total de 50 camadas com peso, estruturadas em uma camada convolucional inicial seguida por quatro estágios de blocos do tipo \textbf{Bottleneck} (com 3, 4, 6 e 3 blocos, respectivamente, e profundidades de canal de 256, 512, 1024 e 2048). Cada bloco \textit{Bottleneck} é composto por três convoluções em sequência -- $1\times1$, $3\times3$ e novamente $1\times1$ -- em que as convoluções $1\times1$ reduzem e depois restauram a dimensionalidade dos canais, concentrando o custo computacional na convolução $3\times3$ central. Essa estratégia reduz substancialmente o número de parâmetros e o custo computacional em relação a um bloco puramente sequencial, mantendo elevada capacidade de representação.
@@ -145,10 +144,10 @@ A Figura \ref{fig:training-curves} apresenta a evolução da função de perda e
 \section{Função de Perda e Otimizador}
 \label{sec:loss}
 
-Para lidar com o forte desbalanceamento entre as classes (Seção \ref{sec:dataset}), utiliza-se a função de perda \textbf{BCEWithLogitsLoss} -- uma combinação numericamente estável entre uma camada \textit{sigmoid} e a entropia cruzada binária (\textit{Binary Cross-Entropy}) \cite{goodfellow2016deep} -- associada ao hiperparâmetro \texttt{pos\_weight}, que penaliza de forma diferenciada os erros cometidos sobre a classe minoritária. O valor utilizado é dado pela razão entre o número de amostras negativas e positivas:
+Para lidar com o forte desbalanceamento entre as classes (Seção \ref{sec:dataset}), utiliza-se a função de perda \textbf{BCEWithLogitsLoss} -- uma combinação numericamente estável entre uma camada \textit{sigmoid} e a entropia cruzada binária (\textit{Binary Cross-Entropy}) \cite{goodfellow2016deep} -- associada ao hiperparâmetro \texttt{pos\_weight}, que penaliza de forma diferenciada os erros cometidos sobre a classe minoritária. O valor utilizado é dado pela razão entre o número de amostras negativas e positivas
 
 \begin{equation}
-\text{pos\_weight} = \frac{N_{\text{negativos}}}{N_{\text{positivos}}} \approx 46,3
+\text{pos\_weight} = \frac{N_{\text{negativos}}}{N_{\text{positivos}}} \approx 46,3.
 \label{eq:posweight}
 \end{equation}
 
@@ -172,21 +171,64 @@ A Figura \ref{fig:gradcam_fluxo} apresenta o fluxo de funcionamento do método G
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{figuras/gradcam_fluxo.png}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[
+    >={Stealth[length=2.5mm]},
+    font=\footnotesize,
+    fwd/.style={draw, rounded corners, minimum height=11mm, minimum width=22mm, align=center, fill=blue!6},
+    cnnbox/.style={draw, rounded corners, minimum height=11mm, minimum width=22mm, align=center, fill=green!10},
+    opbox/.style={draw, rounded corners, minimum height=11mm, minimum width=24mm, align=center, fill=orange!14},
+    heatbox/.style={draw, rounded corners, minimum height=11mm, minimum width=26mm, align=center, fill=red!14},
+    act/.style={->, thick},
+    grad/.style={->, thick, blue, dashed}
+]
+    % --- linha superior: passagem direta (ativações) ---
+    \node[fwd] (img) {Imagem de\\entrada};
+    \node[cnnbox, right=9mm of img] (cnn) {CNN\\(convoluções)};
+    \node[cnnbox, right=9mm of cnn] (feat) {Mapas de\\ativação $A^k$};
+    \node[fwd, right=9mm of feat] (task) {Rede da\\tarefa};
+    \node[fwd, right=9mm of task] (score) {Pontuação $y^c$\\(classe ``câncer'')};
+
+    \draw[act] (img) -- (cnn);
+    \draw[act] (cnn) -- (feat);
+    \draw[act] (feat) -- (task);
+    \draw[act] (task) -- (score);
+
+    % --- retropropagação dos gradientes ---
+    \draw[grad] (score.north) to[out=90,in=90]
+        node[above, midway, black]{gradientes $\dfrac{\partial y^c}{\partial A^k}$} (feat.north);
+
+    % --- linha inferior: cálculo do Grad-CAM ---
+    \node[opbox, below=16mm of feat] (pool) {Média global\\(pesos $\alpha_k^c$)};
+    \node[opbox, right=9mm of pool] (comb) {Combinação linear\\$\sum_k \alpha_k^c A^k$};
+    \node[opbox, right=9mm of comb] (relu) {ReLU};
+    \node[heatbox, right=9mm of relu] (heat) {Mapa de calor\\Grad-CAM};
+
+    \draw[act] (feat) -- (pool);
+    \draw[act] (pool) -- (comb);
+    \draw[act] (comb) -- (relu);
+    \draw[act] (relu) -- (heat);
+
+    % --- legenda ---
+    \coordinate (lg) at ([yshift=13mm]img.north west);
+    \draw[grad] (lg) -- ++(8mm,0) node[right, black, font=\scriptsize]{Gradientes};
+    \draw[act] ([yshift=-4.5mm]lg) -- ++(8mm,0) node[right, black, font=\scriptsize]{Ativações};
+\end{tikzpicture}
+\end{adjustbox}
 \caption[Fluxo de funcionamento do método Grad-CAM para geração de mapas de ativação]{Fluxo de funcionamento do método Grad-CAM para geração de mapas de ativação, ilustrando a utilização das ativações das camadas convolucionais e dos gradientes retropropagados para produzir mapas de calor interpretáveis sobre imagens de entrada.}
 \label{fig:gradcam_fluxo}
 \fonte{Adaptado de Selvaraju et al. (2017).}
 \end{figure}
 
 \begin{equation}
-\alpha_k^c = \frac{1}{Z}\sum_{i}\sum_{j}\frac{\partial y^c}{\partial A^k_{ij}}
+\alpha_k^c = \frac{1}{Z}\sum_{i}\sum_{j}\frac{\partial y^c}{\partial A^k_{ij}}.
 \label{eq:gradcam-weights}
 \end{equation}
 
 O mapa de calor final é obtido pela combinação linear dos mapas de ativação ponderados por $\alpha_k^c$, seguida de uma função ReLU, que retém apenas as contribuições positivas para a classe de interesse:
 
 \begin{equation}
-L^c_{\text{Grad-CAM}} = \text{ReLU}\left(\sum_k \alpha_k^c A^k\right)
+L^c_{\text{Grad-CAM}} = \text{ReLU}\left(\sum_k \alpha_k^c A^k\right).
 \label{eq:gradcam-heatmap}
 \end{equation}
 
@@ -237,13 +279,12 @@ A avaliação de modelos de classificação binária aplicados a datasets fortem
 
 \subsection{Acurácia}
 
-A \textbf{acurácia} mede a proporção de predições corretas sobre o total de amostras:
+A \textbf{acurácia} mede a proporção de predições corretas sobre o total de amostras
 
 \begin{equation}
-\text{Acurácia} = \frac{VP + VN}{VP + VN + FP + FN}
+\text{Acurácia} = \frac{VP + VN}{VP + VN + FP + FN},
 \label{eq:accuracy}
 \end{equation}
-
 em que $VP$, $VN$, $FP$ e $FN$ são, respectivamente, verdadeiros positivos, verdadeiros negativos, falsos positivos e falsos negativos. Em um dataset com 97,9\% de amostras negativas, um classificador trivial que sempre prevê ``ausência de câncer'' atingiria aproximadamente 97,9\% de acurácia sem identificar corretamente nenhum caso real de câncer -- evidenciando que essa métrica, isoladamente, não é adequada para avaliar o desempenho clínico do modelo neste cenário.
 
 No experimento realizado, o modelo obteve apenas 45\% de acurácia. Esse valor, aparentemente baixo, é uma consequência direta e esperada do uso do \texttt{pos\_weight} (Seção \ref{sec:loss}) e do \texttt{WeightedRandomSampler}: ao deslocar a fronteira de decisão para favorecer a sensibilidade à classe minoritária, o modelo passa a classificar erroneamente uma fração maior de exames negativos (que representam a grande maioria da base) como positivos, reduzindo a acurácia global mesmo com ganhos relevantes de sensibilidade na classe de interesse clínico.
@@ -253,7 +294,7 @@ No experimento realizado, o modelo obteve apenas 45\% de acurácia. Esse valor, 
 O \textbf{recall} (sensibilidade) mede a proporção de casos positivos corretamente identificados, sendo a métrica mais relevante em um contexto de triagem oncológica, no qual deixar de identificar um caso real de câncer (falso negativo) tem custo clínico muito superior ao de um falso alarme:
 
 \begin{equation}
-\text{Recall} = \frac{VP}{VP + FN}
+\text{Recall} = \frac{VP}{VP + FN}.
 \label{eq:recall}
 \end{equation}
 
@@ -262,7 +303,7 @@ No experimento, o modelo obteve \textbf{recall de 86\%} para a classe positiva (
 O \textbf{F1-score} é a média harmônica entre precisão e recall:
 
 \begin{equation}
-F_1 = 2 \cdot \frac{\text{Precisão} \cdot \text{Recall}}{\text{Precisão} + \text{Recall}}
+F_1 = 2 \cdot \frac{\text{Precisão} \cdot \text{Recall}}{\text{Precisão} + \text{Recall}}.
 \label{eq:f1}
 \end{equation}
 
