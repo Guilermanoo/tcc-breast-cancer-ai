@@ -20,6 +20,12 @@
 
 \definecolor{unbblue}{RGB}{31,56,100}
 
+% Marcador de valor ainda não medido. Fica visível no PDF de propósito,
+% para que nenhuma lacuna passe despercebida na revisão final.
+% Ao fechar o trabalho, nenhuma ocorrência de \pendente deve restar:
+%     grep -rn "pendente" tex/editaveis/
+\newcommand{\pendente}[1][]{{\bfseries\color{red}[PENDENTE#1]}}
+
 \renewcommand{\imprimircapa}{%
   \begin{capa}%
     \centering

@@ -23,21 +23,24 @@
 
 \textual
 
+% Estrutura do TCC2: Introdução, Revisão Bibliográfica, Metodologia,
+% Resultados, Discussão, Conclusão e Apêndices. O capítulo de Cronograma
+% é exclusivo do TCC1 e por isso não é mais incluído (o arquivo
+% editaveis/cronograma.tex foi mantido em disco apenas para consulta).
 \input{editaveis/introducao}
 \input{editaveis/referencial}
 \input{editaveis/metodologia}
-\input{editaveis/cronograma}
-
-% TCC2: descomentar os capítulos abaixo quando os experimentos definitivos,
-% a discussão e a conclusão forem desenvolvidos.
-%\input{editaveis/resultados}
-%\input{editaveis/conclusao}
+\input{editaveis/resultados}
+\input{editaveis/discussao}
+\input{editaveis/conclusao}
 
 \bookmarksetup{startatroot}
 \postextual
 \bibliography{bibliografia}
-% TCC2: descomentar quando houver apêndices/anexos a incluir.
-%\input{editaveis/anexos}
+% Apêndice = produção própria (algoritmos, dados). Anexo = material de
+% terceiros. Como o que há a incluir é o código do próprio trabalho,
+% usa-se Apêndice.
+\input{editaveis/apendices}
 \printindex
 
 \end{document}

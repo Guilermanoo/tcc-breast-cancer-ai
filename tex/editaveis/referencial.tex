@@ -23,7 +23,6 @@ Dessa forma, existe um fluxo de investigação entre a realização da mamografi
 \includegraphics[width=0.9\textwidth]{figuras/pipeline_mamografia.png}
 \caption[Fluxo simplificado do processo de detecção de câncer de mama por mamografia]{Fluxo simplificado do processo de detecção de câncer de mama por mamografia, desde a realização do exame até a classificação pelo modelo de Inteligência Artificial.}
 \label{fig:pipeline_mamografia}
-\fonte{Elaborado pelos autores (2026).}
 \end{figure}
 
 É importante distinguir as categorias de \textit{avaliação} BI-RADS das categorias de \textit{densidade mamária} utilizadas pelo mesmo sistema. Enquanto as categorias numéricas de 0 a 6 representam a avaliação radiológica e estão associadas à conduta, a composição mamária é descrita em quatro categorias identificadas pelas letras A, B, C e D. A categoria A corresponde a mamas predominantemente adiposas; a categoria B, à presença de áreas dispersas de tecido fibroglandular; a categoria C, a mamas heterogeneamente densas; e a categoria D, a mamas extremamente densas. As categorias C e D são consideradas mamas densas \cite{nci2025densebreasts}. Essas classificações não representam níveis crescentes de suspeita de câncer e, portanto, não devem ser confundidas com as categorias numéricas de avaliação BI-RADS.
@@ -51,7 +50,6 @@ A Figura \ref{fig:evolucao_cnns} apresenta a evolução das principais arquitetu
 \includegraphics[width=0.95\textwidth]{figuras/linha_tempo_cnns.png}
 \caption[Evolução das principais arquiteturas de CNNs, de 1998 a 2022]{Evolução das principais arquiteturas de Redes Neurais Convolucionais (CNNs), desde a LeNet (1998) até a ConvNeXt (2022), destacando os avanços que contribuíram para o desenvolvimento da ResNet50 empregada neste trabalho.}
 \label{fig:evolucao_cnns}
-\fonte{Elaborado pelos autores (2026).}
 \end{figure}
 
 Paralelamente à evolução das arquiteturas, consolidou-se o paradigma do \textit{Transfer Learning} \cite{panyang2010survey}, no qual uma rede pré-treinada em um dataset generalista de larga escala (como o ImageNet) é reaproveitada como ponto de partida para tarefas com volumes de dados rotulados muito menores -- exatamente o cenário enfrentado por bases médicas, em que a anotação de exames exige especialistas e é custosa em tempo e recursos. A revisão de \citeonline{litjens2017survey} demonstra que, a partir de 2015, CNNs pré-treinadas e ajustadas por \textit{Transfer Learning} tornaram-se o estado da arte em praticamente todos os subdomínios de imagem médica, incluindo radiografia, tomografia computadorizada, ressonância magnética e mamografia digital, motivando a escolha metodológica deste trabalho pela arquitetura ResNet50 pré-treinada.
@@ -96,7 +94,6 @@ A Tabela \ref{tab:comparativo-artigos} sintetiza as escolhas de função de perd
 \citeonline{garzaabdala2026ensemble} & BCE ponderada + calibração do \textit{ensemble} & AdamW (LR do \textit{backbone} menor que o da cabeça) & Normalização ImageNet; ConvNeXtV1-small AUC$=0,83$ + radiômicas AUC$=0,80$ $\rightarrow$ \textit{ensemble} AUC$=0,87$; validação externa no dataset TecSalud (19.400 pacientes) \\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores (2026).}
 \end{table}
 
 De maneira geral, os trabalhos analisados demonstram que o desempenho de modelos aplicados à classificação de mamografias depende da combinação de diferentes fatores, incluindo a qualidade do pré-processamento, o tratamento do desbalanceamento de classes, o uso de aprendizado por transferência, a escolha da arquitetura e, em abordagens mais complexas, a integração de múltiplas vistas ou \textit{ensembles}. Resultados obtidos em trabalhos recentes sobre o dataset RSNA mostram que arquiteturas e pipelines mais elaborados podem alcançar desempenho elevado, inclusive próximo ao de radiologistas especialistas em determinados cenários experimentais \cite{chen2025performance}.
@@ -141,7 +138,6 @@ SHAP \cite{lundberg2017shap} & Valores de Shapley & Parcial & Sim & Consistênci
 Integrated Gradients \cite{sundararajan2017axiomatic} & Integração de gradientes & Sim & Parcial (CNN) & Satisfaz axiomas de sensibilidade \\
 \bottomrule
 \end{tabularx}
-\fonte{Elaborado pelos autores (2026).}
 \end{table}
 
 A escolha pelo Grad-CAM neste trabalho justifica-se pela sua ampla adoção na literatura de diagnóstico por imagem médica, pela facilidade de integração a arquiteturas ResNet já treinadas e pela geração de mapas de calor espacialmente interpretáveis em resolução compatível com a análise clínica das mamografias. Extensões como o Grad-CAM++ poderão ser avaliadas como comparativo no TCC2.

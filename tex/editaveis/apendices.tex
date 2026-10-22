@@ -1,0 +1,88 @@
+% ============================================================
+% APÊNDICES
+%
+% Apêndice = produção própria (algoritmos, provas, dados, repositórios).
+% Anexo    = material de terceiros.
+% Por orientação do professor, algoritmos vão sempre no Apêndice e nunca
+% no capítulo de Resultados. Um apêndice para cada tópico (A, B, C, ...).
+%
+% O arquivo editaveis/anexos.tex foi mantido em disco, mas não é mais
+% incluído em tcc.tex: não há material de terceiros a anexar.
+% ============================================================
+
+% Estilo de listagem para o código-fonte. As entradas 'literate' são
+% necessárias porque o pacote listings não processa caracteres acentuados
+% em UTF-8 diretamente; sem elas, os comentários em português quebram a
+% compilação.
+\lstdefinestyle{pythontcc}{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{green!35!black}\itshape,
+  stringstyle=\color{red!55!black},
+  numbers=left,
+  numberstyle=\ttfamily\tiny\color{gray},
+  numbersep=8pt,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=4,
+  frame=single,
+  rulecolor=\color{gray!40},
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  extendedchars=true,
+  inputencoding=utf8,
+  literate=%
+    {á}{{\'a}}1 {à}{{\`a}}1 {ã}{{\~a}}1 {â}{{\^a}}1
+    {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1
+    {ó}{{\'o}}1 {ô}{{\^o}}1 {õ}{{\~o}}1
+    {ú}{{\'u}}1 {ü}{{\"u}}1 {ç}{{\c c}}1
+    {Á}{{\'A}}1 {À}{{\`A}}1 {Ã}{{\~A}}1 {Â}{{\^A}}1
+    {É}{{\'E}}1 {Ê}{{\^E}}1 {Í}{{\'I}}1
+    {Ó}{{\'O}}1 {Ô}{{\^O}}1 {Õ}{{\~O}}1
+    {Ú}{{\'U}}1 {Ç}{{\c C}}1
+    {°}{{$^{\circ}$}}1 {º}{{$^{\mathrm{o}}$}}1 {ª}{{$^{\mathrm{a}}$}}1
+    {–}{{--}}1 {—}{{---}}1
+    {“}{{``}}1 {”}{{''}}1 {‘}{{`}}1 {’}{{'}}1
+}
+
+\begin{apendicesenv}
+
+\partapendices
+
+\chapter{Código-Fonte do Pipeline de Treinamento e Avaliação}
+\label{ape:codigo}
+
+Este apêndice reúne o código que implementa o pipeline descrito no Capítulo \ref{cap:metodologia} e que produziu os resultados do Capítulo \ref{cap:resultados}. O script está organizado nas seguintes etapas, correspondentes às seções daquele capítulo:
+
+\begin{itemize}
+    \item carregamento dos metadados e divisão do dataset em treino, validação e teste por \texttt{StratifiedGroupKFold}, com agrupamento por paciente (Seção \ref{sec:particionamento});
+    \item classe de \texttt{Dataset} e transformações de pré-processamento, normalização e \textit{data augmentation} (Seção \ref{sec:preprocessamento});
+    \item definição da ResNet50 com substituição da camada de classificação por \texttt{nn.Linear(\hspace{0pt}2048,\hspace{0pt} 1)} (Seção \ref{sec:resnet50});
+    \item laço de treinamento em duas etapas, com o \textit{backbone} congelado e em seguida liberado, com \textit{early stopping}, média móvel exponencial dos pesos e precisão mista (Seção \ref{sec:transfer});
+    \item função de perda \texttt{BCEWithLogitsLoss} com \texttt{pos\_weight}, otimizador \texttt{AdamW} com taxas de aprendizado diferenciadas e \textit{scheduler} \texttt{CosineAnnealingLR} (Seção \ref{sec:loss});
+    \item agregação das predições por mama e calibração dos dois pontos de operação sobre o conjunto de validação (Seção \ref{sec:agregacao});
+    \item cálculo das métricas de avaliação (Seção \ref{sec:metricas});
+    \item geração dos mapas de calor pelos métodos Grad-CAM e Grad-CAM++, com os ganchos (\textit{hooks}) de ativação e de gradiente sobre a camada \texttt{layer4[-1].conv3} (Seções \ref{sec:gradcam-metodologia} e \ref{sec:gradcampp-metodologia});
+    \item avaliação objetiva das explicações pelas métricas de Queda Média, Aumento de Confiança e Taxa de Vitória (Seção \ref{sec:xai-objetiva});
+    \item estratificação do desempenho por densidade mamária, faixa etária e implante, com os indicadores de equidade (Seção \ref{sec:vies-metodologia}).
+\end{itemize}
+
+O script foi executado em \textit{notebook} Kaggle com GPU NVIDIA Tesla T4 (Seção \ref{sec:tecnologias}) e está disponível no repositório indicado no Apêndice \ref{ape:repositorio}. A listagem a seguir corresponde exatamente à versão que produziu os resultados reportados.
+
+\lstinputlisting[style=pythontcc]{../notebooks/treino_v4.py}
+
+\chapter{Repositório do Trabalho}
+\label{ape:repositorio}
+
+O código-fonte completo, incluindo as fontes \LaTeX{} deste documento e o \textit{notebook} de treinamento, está disponível no repositório:
+
+\begin{center}
+\url{https://github.com/Guilermanoo/tcc-breast-cancer-ai}
+\end{center}
+
+O dataset não é redistribuído no repositório. Ele está disponível publicamente na plataforma Kaggle, conforme indicado na Seção \ref{sec:dataset}.
+
+\end{apendicesenv}

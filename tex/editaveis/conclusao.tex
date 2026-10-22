@@ -1,7 +1,98 @@
 \chapter{Conclusão}
 \label{cap:conclusao}
 
-% NOTA: capítulo ainda não solicitado pelo orientador nesta etapa.
-% Mantido como placeholder para o documento compilar como um TCC completo.
+% ============================================================
+% A seção de Trabalhos Futuros reaproveita a lista de refinamentos
+% que estava na subseção "Refinamentos Planejados para o TCC2" do
+% Capítulo de Metodologia do TCC1; o rótulo original
+% \label{sec:planejamento-tcc2} foi preservado para não quebrar as
+% referências cruzadas que apontavam para ela. Os itens que foram
+% efetivamente executados neste trabalho saíram da lista e passaram
+% a ser reportados na Seção \ref{sec:concl-resultados}.
+%
+% Regras do orientador para este capítulo -- responder:
+%  - O que foi feito de forma resumida? (aproximadamente um parágrafo)
+%  - Quais foram os principais resultados encontrados?
+%  - Quais são as limitações do trabalho?
+%  - Quais outros trabalhos devem ser feitos para completar o
+%    conhecimento levantado aqui, e como contribuiriam com a área?
+% ============================================================
 
-Este capítulo será desenvolvido após a consolidação dos resultados experimentais finais, sintetizando as contribuições do trabalho, suas limitações e propostas de trabalhos futuros.
+\section{Síntese do Trabalho Realizado}
+\label{sec:concl-sintese}
+
+Este trabalho desenvolveu e avaliou um modelo de classificação binária para detecção de câncer de mama em mamografias de rastreamento, baseado na arquitetura ResNet50 com aprendizado por transferência a partir do ImageNet, sobre o dataset público RSNA Screening Mammography Breast Cancer Detection (54.706 imagens de 11.913 pacientes, com 2,1\% de casos positivos confirmados por biópsia). As imagens foram processadas em resolução de $512 \times 512$ pixels e o dataset foi dividido em treino, validação e teste com agrupamento por paciente, de modo que nenhuma paciente aparece em mais de uma partição. O treinamento foi conduzido em duas etapas -- pré-treino da cabeça classificadora com o \textit{backbone} congelado, seguido de \textit{fine-tuning} da rede completa com taxas de aprendizado diferenciadas e interrupção por \textit{early stopping} --, utilizando a função de perda \texttt{BCEWithLogitsLoss} com ponderação moderada da classe positiva. A avaliação foi realizada na unidade à qual o rótulo do dataset se refere, a mama, e os pontos de operação foram calibrados sobre o conjunto de validação. Ao modelo foram acopladas as técnicas de explicabilidade Grad-CAM e Grad-CAM++, aplicadas sobre a camada \texttt{layer4[-1].conv3} e comparadas por métricas objetivas de fidelidade, e o desempenho foi estratificado por densidade mamária, faixa etária e presença de implante.
+
+\section{Principais Resultados}
+\label{sec:concl-resultados}
+
+O modelo obteve \textbf{AUC-ROC de 0,8086} no conjunto de teste, no nível da mama, cumprindo a meta de 0,80 estabelecida para o trabalho. A métrica foi medida sobre um conjunto que não participou de nenhuma decisão de treinamento, seleção de \textit{checkpoint} ou calibração de \textit{threshold}, o que a caracteriza como estimativa não enviesada. A avaliação por imagem, sem agregação, rendeu 0,7803.
+
+Esse valor permanece abaixo dos melhores resultados publicados sobre o mesmo dataset -- 0,9051 de \citeonline{abdikenov2025multiview} com abordagem \textit{multi-view} e 0,9433 de \citeonline{hasan2025deep} com ConvNeXt --, diferença atribuível aos recursos metodológicos ausentes deste pipeline, que é de modelo único, sem extração de região de interesse, sem \textit{ensemble} e sem validação cruzada.
+
+Nos dois pontos de operação calibrados, o modelo apresenta compromissos nitidamente distintos. No ponto de máximo F1, alcança precisão de 0,477 e \textit{recall} de 0,21, identificando 21 dos 100 cânceres presentes. No ponto de \textit{recall} alvo de 80\%, recupera 83 desses cânceres, ao custo de sinalizar 41\% das mamas saudáveis e de uma precisão de 0,041 -- aproximadamente 23 encaminhamentos desnecessários para cada câncer encontrado. Nenhum corte único entrega simultaneamente sensibilidade e precisão compatíveis com uso autônomo em triagem.
+
+A comparação com o protótipo piloto do TCC1 merece registro cuidadoso. Aquele modelo reportou AUC-ROC de 0,7476, mas sob um protocolo que dividia o dataset por imagem -- distribuindo incidências de uma mesma paciente entre treino e teste -- e que selecionava o \textit{checkpoint} no mesmo conjunto em que reportava a métrica. Ambos os procedimentos inflam a estimativa, de modo que a diferença aparente entre 0,7476 e 0,8086 não mede a melhoria obtida. A afirmação defensável é dupla: o modelo atual é melhor, e, diferentemente do anterior, sua estimativa é confiável. Registra-se ainda que a precisão da classe positiva passou de 0,03 para 0,477 sem qualquer alteração de arquitetura, apenas pela correção do tratamento dado ao desbalanceamento e pela calibração do \textit{threshold}.
+
+\textbf{O resultado mais relevante do trabalho, contudo, é qualitativo.} Nas quatro imagens analisadas por Grad-CAM, a região de ativação máxima situa-se \emph{fora da mama}, sobre o fundo preto da radiografia, formando uma faixa cuja borda interna acompanha o contorno cutâneo sem tocá-lo. O padrão se repete nas duas classes, nas duas incidências da mesma mama e com probabilidades preditas que diferem por um fator de quatro. Duas leituras foram propostas na Seção \ref{sec:disc-gradcam} -- artefato de resolução do método, dado o campo receptivo das unidades da camada-alvo, ou aprendizado por atalho a partir da fronteira entre tecido e fundo --, e os dados disponíveis não permitem decidir entre elas. Independentemente dessa escolha, uma conclusão está estabelecida: o mapa de calor \textbf{falha como instrumento de localização}, não indicando a um radiologista onde olhar.
+
+Esse achado implica a retratação de uma conjectura do TCC1. Aquele trabalho havia sugerido, a partir de duas mamografias em resolução de 224 pixels, que o modelo estaria ancorado no complexo aréolo-mamilar. O padrão observado agora não coincide com essa estrutura nem com qualquer outra, por situar-se fora da mama.
+
+A comparação objetiva entre as técnicas de explicabilidade produziu dois resultados. O Grad-CAM superou o Grad-CAM++ nos dois subconjuntos avaliados e nas duas métricas, com Taxa de Vitória do Grad-CAM++ de apenas 19,3\% sobre as imagens positivas -- resultado contrário ao reportado por \citeonline{chattopadhay2018grad} sobre imagens naturais. Mais importante, verificou-se que as métricas de fidelidade adotadas pressupõem uma estrutura de imagem que a mamografia não possui: como a região destacada pelo mapa é composta por pixels pretos, o mascaramento produz uma entrada quase inteiramente preta, e os valores absolutos obtidos não são interpretáveis nem comparáveis aos publicados sobre imagens naturais.
+
+A estratificação por subgrupo revelou desempenho não homogêneo. A AUC-ROC cai de 0,8768 em mamas não densas (BI-RADS A/B) para 0,7435 em mamas densas (C/D), e a sensibilidade no ponto de máximo F1 cai de 0,294 para 0,111 -- de modo que uma mama densa com câncer tem menos de metade da chance de ser sinalizada. O modelo reproduz, e possivelmente amplifica, a limitação clínica conhecida da mamografia, desfavorecendo justamente o grupo de maior risco basal. Por faixa etária, a AUC-ROC decresce monotonicamente com a idade, de 0,8339 abaixo dos 50 anos para 0,7471 acima dos 70.
+
+\section{Limitações}
+\label{sec:concl-limitacoes}
+
+O trabalho apresenta as seguintes limitações, que delimitam o alcance de suas conclusões.
+
+\textbf{Estimativa a partir de uma única divisão.} As métricas provêm de uma única divisão em treino, validação e teste. Ainda que agrupada por paciente e estratificada por classe, uma divisão única não fornece medida de dispersão, de modo que não é possível distinguir diferenças reais de desempenho de variação amostral. Essa limitação afeta particularmente as comparações entre subgrupos, cujos tamanhos são menores.
+
+\textbf{Ausência de anotações de localização.} O dataset fornece o rótulo de malignidade confirmado por biópsia, mas não a localização da lesão na imagem. É essa ausência que impede decidir entre as duas leituras propostas para o achado do Grad-CAM: sem saber onde está a lesão, não há como medir se o mapa de calor a encontra.
+
+\textbf{Métricas de fidelidade inadequadas ao domínio.} As três métricas objetivas adotadas para avaliar as explicações foram desenvolvidas e validadas sobre imagens naturais e pressupõem um fundo texturizado e um objeto que ocupa fração considerável do quadro. A mamografia viola ambas as premissas, e a tentativa de substituir a inspeção visual por medição objetiva foi, por isso, apenas parcialmente bem-sucedida.
+
+\textbf{Número reduzido de exemplos qualitativos.} A análise visual de explicabilidade apoiou-se em quatro imagens, correspondentes a apenas duas mamas. Esse número é suficiente para levantar a questão, mas não para caracterizar o comportamento do modelo -- como o destino da conjectura do TCC1 sobre o complexo aréolo-mamilar demonstra concretamente.
+
+\textbf{Cobertura parcial da análise de densidade.} O rótulo de densidade mamária está ausente em 52,1\% das mamas do conjunto de teste, e essa ausência não é aleatória: decorre de práticas de registro distintas entre os serviços de origem. A disparidade medida é válida dentro da metade coberta, mas sua generalização ao conjunto completo não foi verificada.
+
+\textbf{Subgrupos pequenos não analisáveis.} As categorias extremas de densidade (A e D) e o subgrupo com implante mamário reúnem poucos casos positivos -- cinco e um, respectivamente --, o que impede qualquer estimativa confiável para essas pacientes.
+
+\textbf{Modelo de incidência única.} Cada imagem é classificada isoladamente. A agregação por mama ocorre apenas após a predição, de modo que o modelo nunca compara as incidências CC e MLO entre si, nem com a mama contralateral -- comparação que a prática radiológica utiliza para distinguir achados reais de superposições de tecido.
+
+\textbf{Generalização não verificada.} Todas as imagens provêm de uma única base, com distribuição específica de equipamentos, protocolos de aquisição e população. Não houve validação externa, e portanto não há garantia de que o desempenho se mantenha sobre mamografias de outras instituições. Essa limitação é agravada pela conjectura de atalho discutida na Seção \ref{sec:disc-gradcam}: se parte do sinal provém de características de aquisição, a queda em validação externa pode ser maior do que a usualmente esperada.
+
+\section{Trabalhos Futuros}
+\label{sec:planejamento-tcc2}
+
+Cabe registrar, antes da lista, que dois dos refinamentos previstos no Objetivo Específico 7 não foram executados: a \textbf{validação cruzada estratificada}, substituída por uma divisão única em três partições agrupada por paciente, e a \textbf{comparação com arquiteturas alternativas e \textit{ensembles}}. O esforço foi redirecionado para a correção do protocolo de avaliação e para a análise de explicabilidade, cujo achado (Seção \ref{sec:disc-gradcam}) tornou prioritário esclarecer \emph{o que} o modelo utiliza antes de buscar modelos que utilizem o mesmo sinal com mais eficiência. Ambos os itens permanecem na lista a seguir.
+
+Os seguintes trabalhos completariam o conhecimento levantado aqui. Os três primeiros decorrem diretamente do achado do Grad-CAM e são, por isso, os de maior prioridade.
+
+\begin{enumerate}
+    \item \textbf{Decidir entre as duas leituras do achado do Grad-CAM.} As leituras propostas na Seção \ref{sec:disc-gradcam} fazem previsões distintas e testáveis. Um experimento de oclusão -- medir a predição do modelo sobre imagens em que a região de fundo destacada é substituída por preto uniforme -- determinaria se a predição efetivamente depende daquela região. Complementarmente, treinar o mesmo modelo sobre imagens com a mama segmentada e o fundo removido isolaria a contribuição da fronteira tecido--ar. Esse é o trabalho mais importante entre os aqui listados: dele depende saber se o desempenho reportado mede capacidade diagnóstica ou exploração de artefato;
+    \item \textbf{Avaliar a localização contra anotações de lesão.} Datasets mamográficos que fornecem a localização das lesões, como o CBIS-DDSM, permitiriam medir objetivamente se a região destacada corresponde ao achado, substituindo a inspeção visual por métricas de sobreposição. É o caminho direto para converter a conjectura deste trabalho em afirmação verificável;
+    \item \textbf{Desenvolver métricas de fidelidade adequadas a imagens médicas.} A inadequação documentada na Seção \ref{sec:disc-xai} é uma lacuna da literatura, e não apenas deste trabalho. Métricas que operem por substituição controlada de regiões, em vez de mascaramento multiplicativo, não sofreriam do problema de produzir entradas quase inteiramente pretas em imagens com fundo uniforme;
+    \item \textbf{Validação cruzada estratificada e agrupada por paciente:} substituição da divisão única por validação cruzada em $k$ \textit{folds}, de modo a obter estimativas com intervalos de confiança e permitir que as diferenças entre subgrupos sejam avaliadas quanto à significância;
+    \item \textbf{Mitigação da disparidade por densidade mamária:} investigação de estratégias que reduzam a diferença de 0,133 de AUC-ROC entre mamas densas e não densas -- entre elas, a ponderação de amostras por densidade durante o treinamento e o treinamento de modelos especializados por categoria. A disparidade documentada na Seção \ref{sec:disc-vies} é, em magnitude, comparável ao ganho que uma mudança de arquitetura traria, e tem consequência clínica mais direta;
+    \item \textbf{Calibração de probabilidades:} avaliação do Brier score e das curvas de calibração; caso necessário, aplicação de \textit{temperature scaling} ou Platt scaling para alinhar as probabilidades estimadas à frequência real dos eventos (Seção \ref{sec:vies-calibracao}). As probabilidades observadas nos casos positivos ilustrados na Seção \ref{sec:res-gradcam} são baixas em termos absolutos, o que sugere que o modelo é subconfiante;
+    \item \textbf{Arquiteturas \textit{multi-view} e \textit{ensembles}:} avaliação comparativa frente a arquiteturas modernas como EfficientNet e ConvNeXt, e exploração de modelos que recebam as duas incidências simultaneamente, conforme indicado pela literatura revisada (Seção \ref{sec:trabalhos-relacionados}). A agregação por mama adotada aqui ocorre após a predição e captura apenas parte do ganho que a comparação entre vistas pode oferecer;
+    \item \textbf{Extração da região de interesse:} segmentação da mama e recorte da região relevante antes do treinamento, recurso presente em todos os trabalhos de melhor desempenho sobre este dataset e ausente deste pipeline. Além do ganho de desempenho esperado, essa etapa removeria o fundo da imagem e, com ele, a própria possibilidade do atalho conjecturado na Seção \ref{sec:disc-gradcam};
+    \item \textbf{Validação externa:} avaliação do modelo treinado sobre mamografias de outra instituição, única forma de verificar se o desempenho se mantém fora da distribuição de equipamentos e protocolos da base utilizada.
+\end{enumerate}
+
+\section{Resposta à Pergunta de Pesquisa}
+\label{sec:concl-resposta}
+
+A pergunta de pesquisa formulada na Seção \ref{sec:pergunta} é composta por duas partes, respondidas a seguir à luz dos resultados obtidos e das limitações reconhecidas.
+
+\textbf{Quanto ao desempenho clinicamente relevante.} Em medida limitada. O modelo atingiu AUC-ROC de 0,8086 sob um protocolo de avaliação sem vazamento, valor que caracteriza capacidade discriminativa real e cumpre a meta estabelecida, mas que permanece abaixo dos 0,9051 obtidos por \citeonline{abdikenov2025multiview} sobre o mesmo dataset. A limitação decisiva, contudo, não é a distância em relação à literatura, e sim a ausência de um ponto de operação utilizável: em um extremo o modelo encontra apenas um em cada cinco cânceres; no outro, encaminha 41\% das mamas saudáveis. Soma-se a isso o fato de a proteção oferecida não ser homogênea, sendo substancialmente menor nas mamas densas.
+
+A resposta é, portanto, que a arquitetura ResNet50 adaptada por \textit{Transfer Learning} extrai sinal diagnóstico real de mamografias digitais mesmo sob desbalanceamento de 1:46, mas que o pipeline avaliado não alcança o patamar necessário para relevância clínica direta. É igualmente parte da resposta reconhecer o que não foi medido: sem validação externa, não há evidência de que o desempenho se mantenha fora desta base; e, enquanto a origem do sinal captado pelo modelo não for esclarecida, não é possível afirmar que o desempenho reportado corresponda a capacidade diagnóstica no sentido radiológico do termo.
+
+\textbf{Quanto ao papel do Grad-CAM.} O Grad-CAM mostrou-se capaz de tornar a decisão do modelo inspecionável, mas não de validá-la -- e, neste trabalho, o que ele tornou visível foi um problema, não uma confirmação. Os mapas de calor não indicam região anatômica alguma: sua ativação máxima situa-se fora da mama, em todas as imagens analisadas, independentemente da classe e da incidência. Como explicação visual destinada a um radiologista, a técnica falhou: ela não responde onde olhar.
+
+Esse fracasso é, paradoxalmente, a contribuição mais clara da explicabilidade neste trabalho. Foi precisamente o Grad-CAM que expôs um possível modo de falha que nenhuma das métricas agregadas revelaria -- uma AUC-ROC de 0,8086 é compatível tanto com um modelo que reconhece achados de malignidade quanto com um que se apoia em um artefato de aquisição. A técnica subsidia a avaliação do modelo, portanto, como \emph{instrumento de levantamento de hipóteses} sobre o seu comportamento, e não como instrumento de verificação da sua correção. Converter a hipótese em conclusão exigiria anotações de localização das lesões, ausentes no dataset, e métricas de fidelidade adequadas ao domínio, que a Seção \ref{sec:disc-xai} mostrou não existirem ainda entre as mais adotadas.
+
+O deslocamento que a explicabilidade permite -- do ``quanto o modelo acerta'' para o ``em que ele se apoia'' -- é, em si, condição necessária para que um sistema de apoio à decisão possa ser submetido ao escrutínio de um especialista. Este trabalho fornece um caso concreto de por que esse deslocamento importa: as métricas de classificação, isoladamente, teriam aprovado um modelo cujo comportamento permanece, ao final, não explicado.

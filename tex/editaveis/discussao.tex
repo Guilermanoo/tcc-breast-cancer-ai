@@ -1,0 +1,157 @@
+\chapter{Discussão}
+\label{cap:discussao}
+
+% ============================================================
+% Regras do orientador para este capítulo:
+%  - Discutir TODOS os resultados, com interpretação e comparações.
+%  - A discussão é, quase sempre, APENAS TEXTUAL: todas as tabelas e
+%    figuras ficam no Capítulo \ref{cap:resultados}.
+%  - Um tópico específico para cada parte dos resultados, discutido
+%    exaustivamente.
+%  - Depois, a discussão CONJUNTA; por último, a discussão GERAL.
+%  - Conjecturas são permitidas, mas o caráter especulativo deve ser
+%    explícito no texto.
+% ============================================================
+
+Este capítulo interpreta os resultados apresentados no Capítulo \ref{cap:resultados}. Cada bloco de resultados é discutido em um tópico próprio nas Seções \ref{sec:disc-etapas} a \ref{sec:disc-vies}; a Seção \ref{sec:disc-conjunta} discute os resultados de forma articulada e a Seção \ref{sec:disc-geral} apresenta a leitura geral do conjunto.
+
+\section{Desempenho por Etapa do Transfer Learning}
+\label{sec:disc-etapas}
+
+O contraste entre as duas etapas do \textit{Transfer Learning} (Tabela \ref{tab:pretreino-finetuning}) é inequívoco: com o \textit{backbone} congelado, a rede estaciona em AUC-ROC de 0,6052, e é apenas após o descongelamento das camadas convolucionais que o desempenho cresce até 0,7917. A leitura direta é que as características visuais aprendidas no ImageNet, isoladamente, quase não resolvem a tarefa. Isso é coerente com a natureza do domínio: bordas, texturas e formas genéricas de fotografias naturais não codificam as diferenças de atenuação radiográfica que distinguem tecido fibroglandular normal de uma lesão. O valor do pré-treinamento não está, portanto, nas representações prontas, mas no ponto de partida que elas oferecem para o ajuste -- o que justifica a estratégia em duas etapas, e não a dispensa.
+
+O histórico de treinamento (Figura \ref{fig:training-curves}) acrescenta um segundo elemento. A partir da época 12, a AUC-ROC de validação declina de forma consistente enquanto a perda de treino continua caindo de forma monótona. Esse descolamento é a assinatura clássica do \textit{overfitting}: a rede segue melhorando sobre os exemplos que viu e piorando sobre os que não viu. O protótipo piloto do TCC1 encerrava o treinamento em um número fixo de épocas e reportava o modelo da última; aqui, o \textit{early stopping} e a preservação do \textit{checkpoint} de melhor validação interceptam exatamente esse trecho da curva. A diferença entre reportar a época 12 e reportar a época 16 não é um detalhe de implementação: são 0,0305 de AUC-ROC de validação, e o segundo número seria uma medida do modelo já degradado.
+
+Vale registrar ainda que a curva medida por mama situa-se acima da curva medida por imagem em toda a extensão do treinamento, e não apenas ao final. A vantagem da agregação não é, portanto, um efeito do modelo treinado, mas uma propriedade da própria unidade de avaliação -- ponto retomado na Seção \ref{sec:disc-metricas}.
+
+\section{Desempenho Discriminativo e Pontos de Operação}
+\label{sec:disc-metricas}
+
+\subsection{AUC-ROC e o efeito da agregação por mama}
+
+A AUC-ROC de 0,8086 obtida no nível da mama (Tabela \ref{tab:auc}) atende à meta de 0,80 estabelecida para o trabalho e supera em 0,0283 a AUC-ROC medida por imagem, 0,7803. O ganho tem explicação direta: as incidências CC e MLO de uma mesma mama são duas projeções independentes do mesmo tecido, sujeitas a superposições diferentes. Promediar suas probabilidades reduz a variância do escore sem alterar o sinal subjacente, da mesma forma que a média de duas medidas ruidosas do mesmo objeto é mais precisa que qualquer uma delas. A agregação por máximo rendeu 0,8078, praticamente idêntica, o que indica que o ganho vem da redundância entre as vistas e não da escolha específica do operador de agregação.
+
+Esse resultado também justifica a decisão metodológica de avaliar por mama. Não se trata de uma escolha que favorece o número reportado, mas da unidade à qual o rótulo do dataset efetivamente se refere (Seção \ref{sec:dataset}): avaliar por imagem atribui a uma projeção isolada um diagnóstico que foi estabelecido para a mama inteira, e penaliza o modelo por não encontrar, em uma incidência específica, um achado que pode estar visível apenas na outra.
+
+\subsection{Comparação com o protótipo piloto}
+
+A comparação com o resultado do TCC1 exige cuidado, e é mais informativa pelo que impede de concluir do que pelo que permite. O protótipo piloto reportou AUC-ROC de 0,7476; o modelo atual reporta 0,8086. A diferença aparente de 0,0610, no entanto, não mede a melhoria obtida, por duas razões independentes.
+
+A primeira é que os dois números foram medidos sobre protocolos distintos. O protótipo dividia o dataset por imagem, o que distribuía incidências de uma mesma paciente entre treino e teste; e selecionava o \textit{checkpoint} pelo desempenho no mesmo conjunto em que depois reportava a métrica. Ambos os procedimentos inflam a estimativa. O valor de 0,7476 é, portanto, um limite superior otimista do desempenho real daquele modelo, de magnitude desconhecida.
+
+A segunda é que as unidades diferem: 0,7476 foi medido por imagem e 0,8086 por mama. A comparação homogênea possível é entre 0,7476 e os 0,7803 medidos por imagem neste trabalho, e mesmo essa favorece o modelo atual apenas na medida em que o número antigo esteja inflado -- o que é certo em direção, mas não em grandeza.
+
+A conclusão defensável é mais modesta e mais útil: o modelo atual é melhor que o anterior \emph{e} sua estimativa é confiável, ao passo que a do anterior não era. Uma parte do trabalho realizado entre as duas versões não produziu aumento de métrica nenhum; produziu a possibilidade de acreditar nela.
+
+\subsection{Comparação com a literatura}
+
+O valor de 0,8086 permanece distante dos melhores resultados publicados sobre o mesmo dataset -- 0,9051 obtido por \citeonline{abdikenov2025multiview} com abordagem \textit{multi-view} e 0,9433 obtido por \citeonline{hasan2025deep} com a arquitetura ConvNeXt. Essa distância é esperada e sua natureza é identificável. O pipeline aqui avaliado é de modelo único, sem extração da região de interesse, sem \textit{ensemble}, sem validação cruzada e sem arquitetura especializada em comparar incidências. Cada um desses recursos está presente nos trabalhos citados e ausente deste. A diferença, portanto, não indica um limite da abordagem, mas a soma dos recursos metodológicos que ela ainda não incorpora -- detalhados no Capítulo \ref{cap:conclusao}.
+
+\subsection{Os dois pontos de operação}
+
+As métricas da Tabela \ref{tab:pontos-operacao} descrevem o mesmo modelo sob duas políticas de decisão diferentes, e a distância entre elas é instrutiva.
+
+No ponto de máximo F1, o modelo acerta quase metade dos alarmes que dispara (precisão de 0,477), mas identifica apenas 21 dos 100 cânceres presentes. É um ponto de operação de alta confiabilidade e baixa cobertura: quando o modelo afirma, costuma estar certo; o problema é que ele raramente afirma. Em triagem oncológica, 79 falsos negativos é um custo clínico inaceitável, por melhor que seja a precisão que o acompanha.
+
+No ponto de \textit{recall} alvo, o modelo recupera 83 dos 100 cânceres, mas sinaliza 1.922 das 4.666 mamas saudáveis -- 41\% delas. A precisão cai para 0,041, o que significa aproximadamente 23 exames complementares desnecessários para cada câncer efetivamente encontrado. Esse volume é incompatível com o uso autônomo em um programa de rastreamento.
+
+A comparação entre os dois pontos revela o que a AUC-ROC de 0,8086 significa na prática: é uma capacidade de ordenação real, suficiente para separar bem os casos em média, mas insuficiente para que exista algum corte único que entregue simultaneamente sensibilidade e precisão aceitáveis. Toda a discussão sobre \textit{threshold} é, nesse sentido, uma discussão sobre como distribuir uma quantidade fixa e insuficiente de informação discriminativa entre dois tipos de erro.
+
+Cabe registrar uma mudança relevante em relação ao protótipo piloto. Aquele modelo reportava precisão de 0,03 e acurácia de 45\%, valores que foram então atribuídos ao desbalanceamento da base. A explicação estava incompleta: aqueles números decorriam da aplicação simultânea de \texttt{pos\_weight} integral e reamostragem balanceada -- a mesma correção aplicada duas vezes (Seção \ref{sec:loss}) -- somada a um \textit{threshold} arbitrado em 0,3 sem calibração. Corrigidos esses dois pontos, e sem qualquer mudança de arquitetura, o modelo passa a oferecer um ponto de operação com precisão de 0,477 e acurácia de 0,979. O desbalanceamento da base não havia mudado; o que havia mudado era o tratamento dado a ele.
+
+\section{Mapas de Calor Grad-CAM}
+\label{sec:disc-gradcam}
+
+O resultado qualitativo desta seção é o mais inesperado do trabalho e exige ser enunciado sem atenuação: nas quatro imagens analisadas (Figuras \ref{fig:gradcam0} a \ref{fig:gradcam3}), a região de ativação máxima do Grad-CAM situa-se \textbf{fora da mama}, sobre o fundo preto da radiografia. O máximo do mapa não incide sobre tecido mamário em nenhum dos quatro casos.
+
+Três características tornam a observação mais difícil de descartar como acaso. A primeira é que o padrão se repete entre as duas classes: aparece tanto na mama com carcinoma invasivo confirmado quanto na mama sem achados, apesar de o modelo atribuir a elas probabilidades que diferem por um fator de quatro. A segunda é que ele sobrevive à mudança de projeção: as Figuras \ref{fig:gradcam0} e \ref{fig:gradcam1} são a mesma mama em CC e MLO, com contornos anatômicos distintos, e a faixa de ativação ocupa posição horizontal equivalente em ambas. A terceira é a morfologia: a faixa não é difusa, mas uma banda contínua cuja borda interna acompanha a curvatura do contorno cutâneo sem tocá-lo -- isto é, ela está relacionada à fronteira entre tecido e ar, e não a uma posição arbitrária da imagem.
+
+Duas leituras explicam a observação. Ambas são conjecturas: os dados disponíveis não permitem decidir entre elas, e é possível que ambas contribuam.
+
+\begin{sloppypar}
+\textbf{Primeira leitura: artefato de resolução do método.} A camada \texttt{layer4[-1].conv3} produz, para uma entrada de 512 pixels, um mapa de apenas $16 \times 16$ posições (Seção \ref{sec:resnet50}). Mais relevante que a granularidade, porém, é o campo receptivo: uma unidade do quarto estágio da ResNet50 integra informação de uma vizinhança que cobre a maior parte da imagem de entrada. Uma posição do mapa situada sobre o fundo preto \emph{enxerga} o tecido mamário, e sua ativação pode codificar evidência extraída desse tecido ainda que esteja espacialmente posicionada sobre o ar. Sob essa leitura, a posição do máximo simplesmente não pode ser lida como a posição da evidência, e o que o resultado revela é uma limitação do Grad-CAM aplicado à última camada de uma rede profunda -- não um defeito do modelo.
+\end{sloppypar}
+
+\textbf{Segunda leitura: aprendizado por atalho.} A faixa acompanha o contorno da mama, ou seja, marca precisamente a fronteira entre tecido e fundo. A extensão e a forma dessa fronteira codificam o tamanho da mama e seu posicionamento no detector, que por sua vez se correlacionam com a densidade mamária, com o equipamento utilizado e com o serviço de origem do exame. Como a prevalência de casos positivos não é uniforme entre os serviços que compõem o dataset RSNA, um modelo pode obter capacidade discriminativa real explorando essa cadeia de correlações sem jamais examinar uma lesão. Sob essa leitura, parte do desempenho reportado na Seção \ref{sec:disc-metricas} proviria de um artefato de aquisição, e não de achado radiológico.
+
+O que distingue empiricamente as duas leituras é se a predição do modelo \emph{depende} da região destacada. A primeira prevê que não -- a região é apenas onde a atribuição se acumulou; a segunda prevê que sim. As métricas objetivas da Seção \ref{sec:disc-xai} foram calculadas justamente para responder a isso, embora, como se verá, respondam de forma menos conclusiva do que se esperava.
+
+Independentemente de qual leitura prevaleça, uma conclusão já está estabelecida e não depende da escolha entre elas: \textbf{o mapa de calor falha como instrumento de localização}. Um radiologista que recebesse essas imagens como justificativa da decisão do modelo não encontraria nelas indicação alguma de onde olhar. Essa é uma afirmação sobre o que foi observado, não uma conjectura.
+
+Por fim, registra-se uma correção. O TCC1 havia conjecturado, a partir de duas mamografias negativas em resolução de 224 pixels, que o modelo estaria ancorado no complexo aréolo-mamilar -- um marco anatômico genérico e de alto contraste. Essa conjectura \textbf{não se sustenta} nas imagens produzidas pelo modelo atual: o padrão observado agora não coincide com o complexo aréolo-mamilar nem com qualquer outra estrutura anatômica, por situar-se fora da mama. Como o modelo, a resolução e o protocolo de divisão mudaram simultaneamente entre as duas versões, não é possível atribuir a diferença a nenhum desses fatores isoladamente. O registro que cabe é o de que a conjectura anterior foi formulada sobre dois casos e não sobreviveu ao primeiro teste independente -- o que ilustra, de forma concreta, o alcance limitado de conclusões extraídas da inspeção visual de poucos exemplos.
+
+\section{Avaliação Objetiva das Explicações}
+\label{sec:disc-xai}
+
+A Tabela \ref{tab:xai-objetiva} contém dois resultados que merecem discussão separada.
+
+\subsection{O desempenho inferior do Grad-CAM++}
+
+O Grad-CAM++ produziu explicações piores que as do Grad-CAM nos dois subconjuntos e nas duas métricas. Entre as imagens positivas, sua Queda Média foi de 69,5\% contra 30,9\%, e seu Aumento de Confiança de 11,2\% contra 41,2\%; sua Taxa de Vitória foi de apenas 19,3\%. O resultado contraria o relatado por \citeonline{chattopadhay2018grad}, que reportam superioridade consistente do método proposto sobre o Grad-CAM original.
+
+A explicação mais provável está nas premissas do domínio de validação. As métricas e o método foram desenvolvidos e avaliados sobre imagens naturais do ImageNet, em que o objeto de interesse ocupa fração considerável do quadro e o fundo é texturizado. A motivação declarada do Grad-CAM++ -- recuperar contribuições de múltiplas instâncias pequenas que a média simples do Grad-CAM dilui -- pressupõe exatamente esse cenário. Uma mamografia tem estrutura oposta: um objeto único, contíguo, ocupando cerca de metade do quadro, contra um fundo uniformemente preto. A ponderação por posição, nesse contexto, espalha a atribuição sem ter instâncias adicionais a recuperar.
+
+\subsection{A transferência das métricas para o domínio mamográfico}
+
+O segundo resultado é metodológico e condiciona a leitura do primeiro. As três métricas operam mascarando a imagem pelo mapa de calor normalizado, conforme a Equação \ref{eq:explanation-map}, e medindo o que acontece com a confiança do modelo. Ocorre que, neste caso, a região destacada pelo mapa é composta por pixels pretos da radiografia (Seção \ref{sec:disc-gradcam}). Como o mascaramento é um produto elemento a elemento, multiplicar o mapa pela imagem produz uma entrada aproximadamente preta em toda a sua extensão: a região de alto peso é preta na imagem original, e a região de tecido, que é clara, recebe peso próximo de zero.
+
+As métricas estão, portanto, medindo em boa parte quanto a confiança do modelo muda quando ele recebe uma imagem quase inteiramente preta -- pergunta legítima, porém distinta daquela que as métricas foram projetadas para responder. Isso explica por que os valores absolutos são difíceis de interpretar e por que não devem ser comparados com os publicados sobre imagens naturais. A ordenação relativa entre as duas técnicas, consistente nos dois subconjuntos e nas duas métricas, é a parte do resultado que resiste a essa ressalva; os valores absolutos não são.
+
+Há ainda uma segunda limitação, de natureza diferente. A Queda Média é uma razão cujo denominador é a confiança do modelo na imagem completa. Como as probabilidades atribuídas às imagens positivas são baixas -- 0,124 e 0,046 nos dois casos ilustrados na Seção \ref{sec:res-gradcam} --, o denominador é pequeno e a métrica torna-se sensível a variações absolutas mínimas. Métricas de fidelidade construídas como razões pressupõem um modelo confiante, condição que não se verifica aqui.
+
+A conclusão desta seção é, assim, de duas camadas. No plano do resultado, o Grad-CAM superou o Grad-CAM++ neste domínio. No plano do método, a tentativa de substituir a inspeção visual por medição objetiva foi apenas parcialmente bem-sucedida: as métricas escolhidas, embora sejam as mais citadas da literatura, carregam premissas sobre a estrutura da imagem que a mamografia não satisfaz. Avaliar objetivamente explicações em imagens médicas exige métricas construídas para o domínio -- lacuna que este trabalho identifica, mas não preenche.
+
+\section{Equidade de Desempenho entre Subgrupos}
+\label{sec:disc-vies}
+
+\subsection{Densidade mamária}
+
+O resultado mais relevante da análise de viés é a diferença de desempenho entre mamas densas e não densas (Tabela \ref{tab:vies-densidade}). A AUC-ROC cai de 0,8768 nas mamas A/B para 0,7435 nas mamas C/D, uma diferença de 0,133 -- maior, portanto, que a diferença entre o desempenho global do modelo e o de um pipeline que incorporasse todos os refinamentos discutidos na Seção \ref{sec:disc-metricas}. No ponto de operação de máximo F1, a disparidade é ainda mais acentuada: a sensibilidade cai de 0,294 para 0,111, de modo que uma mama densa com câncer tem menos de metade da chance de ser sinalizada.
+
+A direção dessa assimetria coincide com a limitação clínica conhecida da mamografia, cuja sensibilidade é reconhecidamente menor em mamas densas, nas quais o tecido fibroglandular e a lesão apresentam atenuação radiográfica semelhante. O modelo, portanto, não corrige a limitação do exame: ele a reproduz, e possivelmente a amplifica. Isso é particularmente desfavorável porque a densidade mamária é, ela própria, um fator de risco -- de modo que o grupo menos protegido pelo modelo é também o de maior risco basal.
+
+Esse resultado exige, contudo, uma ressalva de peso. O rótulo de densidade está ausente em 2.482 das 4.766 mamas do conjunto de teste, e a análise cobre apenas 47,9\% da amostra. Essa ausência não é aleatória: a densidade é registrada por alguns serviços e não por outros, de modo que o subconjunto rotulado difere do não rotulado também quanto a equipamento, protocolo e população atendida. A AUC-ROC de 0,8048 observada no grupo sem rótulo situa-se entre as dos dois grupos rotulados, o que é consistente com uma mistura das duas populações, mas não constitui verificação. A disparidade medida é real dentro da metade coberta; sua generalização para o conjunto completo é conjectura.
+
+Registre-se também que, na forma original de quatro categorias, apenas B e C reuniram casos positivos suficientes para análise. As categorias extremas A e D somam cinco mamas positivas entre as duas, e as taxas de verdadeiros positivos aparentemente altas que exibem (0,500 e 0,667) derivam de um e dois acertos, respectivamente. Não são resultados; são ruído amostral, e foram excluídos do cálculo de disparidade por essa razão.
+
+\subsection{Faixa etária}
+
+Entre as faixas etárias (Tabela \ref{tab:vies-idade}), a AUC-ROC decresce de forma monótona com a idade, de 0,8339 abaixo dos 50 anos para 0,7471 acima dos 70 -- diferença de 0,087, menor que a observada por densidade. Dois fatores plausíveis atuam na mesma direção: a prevalência cresce com a idade, e a densidade mamária decresce, de modo que os grupos mais velhos concentram simultaneamente mais casos e mamas tecnicamente mais fáceis. A queda de AUC-ROC não é, assim, explicável pela dificuldade intrínseca do exame, e permanece sem explicação identificada neste trabalho.
+
+A taxa de seleção move-se no sentido oposto, de 0,0023 abaixo dos 50 anos para 0,0233 acima dos 70 -- o modelo sinaliza as pacientes mais velhas dez vezes mais frequentemente. A taxa de verdadeiros positivos acompanha esse movimento, de 0,200 para 0,292. O modelo é, portanto, mais sensível e menos preciso nas faixas de maior idade.
+
+\subsection{Sobre a interpretação dos indicadores de equidade}
+
+A regra dos 80\% não é satisfeita para nenhum dos três atributos (Tabela \ref{tab:vies-disparidade}), e esse resultado precisa ser lido com cuidado para não produzir a conclusão errada.
+
+A regra dos 80\% compara taxas de seleção e é, portanto, um critério de \textbf{paridade demográfica}: ele considera equitativo um sistema que sinaliza a mesma fração de indivíduos em cada subgrupo. Esse critério é inadequado a um problema de rastreamento, em que os subgrupos têm prevalências reais genuinamente distintas. Uma paciente de 75 anos tem risco basal maior que uma de 45; um modelo que as sinalizasse na mesma proporção estaria \emph{errado}, não justo. A falha na regra dos 80\% por faixa etária -- razão de 0,100 -- reflete em boa medida a diferença real de prevalência, e seria esperada mesmo de um classificador perfeito.
+
+Os indicadores informativos aqui são os outros dois. A disparidade de AUC-ROC mede qualidade de ordenação e independe de prevalência: um modelo igualmente competente em todos os subgrupos teria diferença próxima de zero, e a diferença de 0,133 por densidade não é explicável por prevalência alguma. A violação de \textit{odds} equalizados mede a diferença de sensibilidade efetivamente entregue a cada grupo no mesmo ponto de operação, e os 0,183 observados por densidade significam que a proteção oferecida pelo sistema depende de uma característica da paciente que não é o seu diagnóstico.
+
+Quanto ao implante mamário, nada pode ser afirmado. O subgrupo reúne 58 mamas, das quais uma é positiva. Essa amostra não sustenta estimativa de AUC-ROC nem comparação de qualquer natureza, e o resultado correto a reportar é a impossibilidade da análise -- não um número calculado sobre um único caso.
+
+\section{Discussão Conjunta}
+\label{sec:disc-conjunta}
+
+Discutidos separadamente, os blocos de resultados permitem três leituras que nenhum deles sustenta isoladamente.
+
+\textbf{Primeira: desempenho real, localização ausente.} A AUC-ROC de 0,8086 indica que o modelo captura sinal genuíno -- um classificador sem capacidade discriminativa permaneceria em 0,5. Os mapas de calor, por sua vez, não localizam esse sinal em estrutura anatômica alguma. As duas observações não se contradizem: um modelo pode discriminar bem apoiando-se em propriedades globais da imagem, sem nunca examinar um achado focal. O que elas estabelecem, em conjunto, é que o valor de AUC-ROC não atesta que o modelo aprendeu a tarefa pretendida. A análise de explicabilidade cumpre aqui função de verificação, e não de ilustração -- e foi essa função que produziu o achado mais importante do trabalho.
+
+\textbf{Segunda: a disparidade por densidade e o achado do Grad-CAM apontam na mesma direção.} Se o modelo reconhecesse lesões focais, a densidade do tecido circundante deveria dificultar a tarefa, mas dificilmente provocaria queda de 0,133 de AUC-ROC e redução de sensibilidade à metade. Esse grau de dependência é mais compatível com um modelo que lê propriedades globais do tecido -- entre as quais a própria densidade está -- do que com um que localiza achados. Trata-se de convergência entre duas evidências independentes, uma quantitativa e outra qualitativa, e não de prova: a conjectura permanece conjectura, mas deixa de apoiar-se em uma única observação.
+
+\textbf{Terceira: a mudança que mais alterou os resultados foi de protocolo, não de arquitetura.} Entre o protótipo piloto e o modelo atual, a arquitetura permaneceu idêntica -- a mesma ResNet50, a mesma camada de classificação, o mesmo \textit{Transfer Learning} em duas etapas. O que mudou foi a divisão por paciente, a separação entre validação e teste, a resolução de entrada, a correção única do desbalanceamento, a calibração do \textit{threshold} e a avaliação na unidade correta. Essas mudanças produziram, simultaneamente, um valor de métrica melhor, uma estimativa confiável dessa métrica e um ponto de operação clinicamente descritível -- enquanto a precisão da classe positiva passava de 0,03 para 0,477. Nenhuma troca de arquitetura foi necessária para isso.
+
+\section{Discussão Geral}
+\label{sec:disc-geral}
+
+O conjunto dos resultados sustenta três afirmações, com graus de confiança diferentes entre si.
+
+A primeira, e mais segura, é que o pipeline proposto extrai sinal diagnóstico real de mamografias de rastreamento sob desbalanceamento de 1:46, atingindo AUC-ROC de 0,8086 no nível da mama sob um protocolo de avaliação sem vazamento. A meta estabelecida para o trabalho foi cumprida, e a estimativa é não enviesada no sentido preciso de que o conjunto de teste não participou de decisão alguma.
+
+A segunda é que esse desempenho não se traduz, hoje, em utilidade clínica direta. Nenhum ponto de operação entrega simultaneamente sensibilidade e precisão aceitáveis: ou o modelo encontra um em cada cinco cânceres, ou encaminha 41\% das mamas saudáveis. Além disso, a proteção que oferece não é homogênea, sendo substancialmente menor nas mamas densas -- justamente o grupo de maior risco.
+
+A terceira, e mais importante em termos do que o trabalho acrescenta, é de natureza metodológica. A explicabilidade, quando empregada como etapa de verificação e não de apresentação, produziu neste trabalho uma informação que nenhuma métrica agregada revelaria: a de que o modelo, com AUC-ROC de 0,8086, não indica onde está o achado. Um sistema de apoio à decisão avaliado apenas por métricas de classificação teria passado por esse exame sem que a questão fosse levantada. Esse é o deslocamento que a análise de explicabilidade permite -- do ``quanto o modelo acerta'' para o ``em que ele se apoia'' --, e ele é condição necessária para que um sistema possa ser submetido ao escrutínio de um especialista.
+
+Cabe acrescentar que a tentativa de tornar esse exame objetivo encontrou um obstáculo próprio. As métricas de fidelidade adotadas, embora sejam as mais citadas da literatura de XAI, pressupõem uma estrutura de imagem que a mamografia não possui, e seus valores absolutos não são interpretáveis neste domínio (Seção \ref{sec:disc-xai}). A verificação das explicações permanece, assim, parcialmente ancorada em inspeção qualitativa -- o que, como o episódio da conjectura sobre o complexo aréolo-mamilar demonstra, é um fundamento frágil.
+
+O conjunto dos resultados permite afirmar, em síntese, que o pipeline é tecnicamente viável e que a abordagem funciona como \textit{baseline} honesto, mas não que esteja pronta para uso clínico. A distância em relação aos valores da literatura sobre o mesmo dataset indica margem substancial de melhoria, e a natureza dessa margem está identificada: trata-se de recursos metodológicos conhecidos e ausentes deste pipeline -- extração da região de interesse, arquiteturas \textit{multi-view}, \textit{ensembles} e validação cruzada --, e não de uma limitação intrínseca da abordagem. Os caminhos correspondentes são detalhados no Capítulo \ref{cap:conclusao}.
