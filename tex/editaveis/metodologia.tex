@@ -341,7 +341,7 @@ As métricas agregadas sobre todo o conjunto de teste descrevem o desempenho mé
 
 O desempenho foi, portanto, estratificado segundo três atributos disponíveis nos metadados do dataset: densidade mamária BI-RADS (categorias A--D, e também na forma binarizada entre mamas não densas, A e B, e densas, C e D), faixa etária (menos de 50, 50--59, 60--69 e 70 anos ou mais) e presença de implante mamário. Para cada subgrupo são reportados o número de mamas, o número de mamas positivas, a AUC-ROC, a taxa de verdadeiros positivos (TPR) e a taxa de falsos positivos (FPR), estas últimas medidas no ponto de operação de máximo F1.
 
-Subgrupos com menos de dez mamas positivas são excluídos do cálculo de disparidade e assinalados como tal nas tabelas. Essa exclusão é necessária porque a AUC-ROC estimada sobre dois ou três casos positivos tem variância tão alta que a comparação não distingue diferença real de ruído amostral.
+Subgrupos com menos de cinco exemplos em qualquer uma das classes são excluídos do cálculo de disparidade e assinalados como não analisáveis nas tabelas. Essa restrição busca evitar a interpretação de estimativas de AUC-ROC obtidas a partir de amostras excessivamente pequenas, nas quais poucos casos podem produzir grande variação nas métricas.
 
 Sobre os subgrupos restantes, computam-se três indicadores de equidade:
 

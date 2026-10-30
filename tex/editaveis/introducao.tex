@@ -32,18 +32,18 @@ A partir do exposto, este trabalho busca responder à seguinte pergunta de pesqu
 
 \subsection{Objetivo Geral}
 
-Desenvolver, treinar e avaliar um modelo de \textit{Deep Learning} baseado na arquitetura ResNet50 com \textit{Transfer Learning}, aplicado ao dataset RSNA Screening Mammography Breast Cancer Detection, para detecção binária de câncer de mama em mamografias digitais, integrando Grad-CAM como mecanismo de Inteligência Artificial Explicável para interpretação visual das decisões do modelo.
+Desenvolver, treinar e avaliar uma abordagem baseada em Deep Learning para classificação binária de mamografias digitais quanto à presença de câncer, investigando tanto seu desempenho preditivo quanto os padrões visuais que influenciam suas decisões por meio de técnicas de Inteligência Artificial Explicável.
 
 \subsection{Objetivos Específicos}
 
 \begin{enumerate}
-    \item Realizar uma revisão bibliográfica abrangente sobre câncer de mama, mamografia de rastreamento, arquiteturas modernas de CNNs aplicadas a imagens médicas, o dataset RSNA Screening Mammography e técnicas de explicabilidade em Inteligência Artificial, como o Grad-CAM, de modo a fundamentar as escolhas metodológicas deste trabalho;
+    \item Realizar uma revisão bibliográfica abrangente sobre câncer de mama, mamografia de rastreamento, fluxo de avaliação dos achados mamográficos e BI-RADS, arquiteturas modernas de CNNs aplicadas a imagens médicas, o dataset RSNA Screening Mammography Breast Cancer Detection e técnicas de explicabilidade em Inteligência Artificial, como o Grad-CAM, de modo a fundamentar as escolhas metodológicas deste trabalho;
     \item Construir e consolidar o pipeline de pré-processamento e \textit{data augmentation} para mamografias digitais -- incluindo conversão para RGB, redimensionamento para $512 \times 512$ pixels, normalização pelos parâmetros do ImageNet e transformações geométricas e fotométricas estocásticas adequadas à anatomia mamográfica -- de modo compatível com a ResNet50 pré-treinada;
     \item Implementar o modelo \textit{baseline} baseado na arquitetura ResNet50 com \textit{Transfer Learning} em duas etapas (pré-treino da cabeça classificadora e \textit{fine-tuning} do \textit{backbone} completo), utilizando a função de perda \textit{BCEWithLogitsLoss} ponderada e o otimizador AdamW;
-    \item Definir e aplicar estratégias de tratamento do desbalanceamento extremo de classes (da ordem de 1:46), incluindo a ponderação por \textit{pos\_weight} e a reamostragem por \textit{WeightedRandomSampler}, avaliando seu impacto nas métricas de desempenho e deixando a comparação com a \textit{Focal Loss} para trabalhos futuros;
-    \item Integrar a técnica Grad-CAM ao modelo treinado, gerando mapas de calor sobre a camada convolucional de mais alto nível semântico da ResNet50, de modo a interpretar visualmente as regiões mamográficas que mais influenciam cada classificação;
+    \item Definir e avaliar estratégias de tratamento do desbalanceamento extremo de classes, incluindo ponderação por \textit{pos\_weight} e reamostragem por \textit{WeightedRandomSampler}, selecionando para o pipeline final a estratégia mais adequada e deixando a comparação com a Focal Loss para trabalhos futuros;
+    \item Integrar a técnica Grad-CAM ao modelo treinado, gerando mapas de calor sobre a camada convolucional de mais alto nível semântico da ResNet50, de modo a investigar as regiões da imagem que mais influenciam cada classificação e identificar padrões recorrentes ou comportamentos potencialmente indesejados nas explicações geradas;
     \item Definir e aplicar métricas de avaliação adequadas ao cenário fortemente desbalanceado -- tendo a AUC-ROC como métrica principal, complementada por \textit{recall}, precisão, F1-score e matriz de confusão --, comparando o desempenho do modelo desenvolvido com os resultados reportados pela literatura sobre o mesmo dataset;
-    \item Executar os refinamentos metodológicos necessários à obtenção de estimativas confiáveis -- incluindo validação cruzada estratificada, ajuste de \textit{threshold}, análise de viés por subgrupo e comparação com arquiteturas alternativas e/ou \textit{ensembles} -- e redigir os capítulos de Resultados, Discussão e Conclusão.
+    \item Executar os refinamentos metodológicos necessários à obtenção de estimativas mais confiáveis -- incluindo separação dos dados por paciente, calibração do \textit{threshold} no conjunto de validação e análise de viés por subgrupo -- e redigir os capítulos de Resultados, Discussão e Conclusão.
 \end{enumerate}
 
 \section{Organização do Documento}
