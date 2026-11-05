@@ -1,0 +1,172 @@
+{
+  "B_amostra": {
+    "conv3": {
+      "L_0": {
+        "n": 50,
+        "pico_na_mama_pct": 20.0,
+        "massa_na_mama_pct": 40.06400426663458,
+        "area_mama_pct": 35.118988037109375
+      },
+      "L_1": {
+        "n": 50,
+        "pico_na_mama_pct": 57.99999999999999,
+        "massa_na_mama_pct": 61.86554983258248,
+        "area_mama_pct": 39.63121795654297
+      },
+      "R_0": {
+        "n": 50,
+        "pico_na_mama_pct": 22.0,
+        "massa_na_mama_pct": 43.9629096025601,
+        "area_mama_pct": 37.09757995605469
+      },
+      "R_1": {
+        "n": 50,
+        "pico_na_mama_pct": 36.0,
+        "massa_na_mama_pct": 52.41141794994474,
+        "area_mama_pct": 36.61858367919922
+      }
+    },
+    "layer4": {
+      "L_0": {
+        "n": 50,
+        "pico_na_mama_pct": 62.0,
+        "massa_na_mama_pct": 57.806678221561015,
+        "area_mama_pct": 35.118988037109375
+      },
+      "L_1": {
+        "n": 50,
+        "pico_na_mama_pct": 88.0,
+        "massa_na_mama_pct": 85.30578789114952,
+        "area_mama_pct": 39.63121795654297
+      },
+      "R_0": {
+        "n": 50,
+        "pico_na_mama_pct": 72.0,
+        "massa_na_mama_pct": 65.7981729672174,
+        "area_mama_pct": 37.09757995605469
+      },
+      "R_1": {
+        "n": 50,
+        "pico_na_mama_pct": 88.0,
+        "massa_na_mama_pct": 82.78812131285667,
+        "area_mama_pct": 36.61858367919922
+      }
+    }
+  },
+  "B_amostra_total": {
+    "conv3": {
+      "n": 200,
+      "pico_na_mama_pct": 34.0,
+      "massa_na_mama_pct": 49.575970412930474,
+      "area_mama_pct": 37.11659240722656
+    },
+    "layer4": {
+      "n": 200,
+      "pico_na_mama_pct": 77.5,
+      "massa_na_mama_pct": 72.92469009819615,
+      "area_mama_pct": 37.11659240722656
+    }
+  },
+  "A_mapa_logit": [
+    {
+      "imagem": 129,
+      "cancer": 1,
+      "logit": -2.067849636077881,
+      "contribuicao_media_mama": -1.9754209518432617,
+      "contribuicao_media_fundo": -1.8874191045761108,
+      "conv3": {
+        "pico_na_mama": false,
+        "massa_na_mama": 0.09586888551712036,
+        "area_mama": 0.2347564697265625
+      },
+      "layer4": {
+        "pico_na_mama": true,
+        "massa_na_mama": 0.9428057074546814,
+        "area_mama": 0.2347564697265625
+      }
+    },
+    {
+      "imagem": 130,
+      "cancer": 1,
+      "logit": -2.5876502990722656,
+      "contribuicao_media_mama": -3.4000768661499023,
+      "contribuicao_media_fundo": -2.069549322128296,
+      "conv3": {
+        "pico_na_mama": false,
+        "massa_na_mama": 0.12430604547262192,
+        "area_mama": 0.2693138122558594
+      },
+      "layer4": {
+        "pico_na_mama": true,
+        "massa_na_mama": 0.9971369504928589,
+        "area_mama": 0.2693138122558594
+      }
+    },
+    {
+      "imagem": 0,
+      "cancer": 0,
+      "logit": -4.169865131378174,
+      "contribuicao_media_mama": -7.492305755615234,
+      "contribuicao_media_fundo": -2.786139488220215,
+      "conv3": {
+        "pico_na_mama": false,
+        "massa_na_mama": 0.1399701088666916,
+        "area_mama": 0.2600746154785156
+      },
+      "layer4": {
+        "pico_na_mama": false,
+        "massa_na_mama": 0.0,
+        "area_mama": 0.2600746154785156
+      }
+    },
+    {
+      "imagem": 1,
+      "cancer": 0,
+      "logit": -4.335622310638428,
+      "contribuicao_media_mama": -8.375710487365723,
+      "contribuicao_media_fundo": -2.2480554580688477,
+      "conv3": {
+        "pico_na_mama": false,
+        "massa_na_mama": 0.2047794610261917,
+        "area_mama": 0.314605712890625
+      },
+      "layer4": {
+        "pico_na_mama": false,
+        "massa_na_mama": 0.030705712735652924,
+        "area_mama": 0.314605712890625
+      }
+    }
+  ],
+  "C_flip": {
+    "conv3": {
+      "corr_acompanha_imagem": 0.3936511930871712,
+      "corr_presa_a_posicao": 0.0923851669470276
+    },
+    "layer4": {
+      "corr_acompanha_imagem": 0.4464657300647996,
+      "corr_presa_a_posicao": -0.003511636105545217
+    }
+  },
+  "D_preto": {
+    "conv3": {
+      "logit": -2.3178205490112305,
+      "prob": 0.08965778350830078,
+      "mapa_vazio": false,
+      "corr_com_mapa_medio_real": 0.19979896456346988
+    },
+    "layer4": {
+      "logit": -2.3178205490112305,
+      "prob": 0.08965778350830078,
+      "mapa_vazio": false,
+      "corr_com_mapa_medio_real": 0.04388516806433138
+    }
+  },
+  "E_pesos_aleatorios": {
+    "conv3": {
+      "corr_com_modelo_treinado": 0.16364365692066002
+    },
+    "layer4": {
+      "corr_com_modelo_treinado": 0.14328001466420093
+    }
+  }
+}

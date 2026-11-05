@@ -65,12 +65,12 @@ Este apêndice reúne o código que implementa o pipeline descrito no Capítulo 
     \item função de perda \texttt{BCEWithLogitsLoss} com \texttt{pos\_weight}, otimizador \texttt{AdamW} com taxas de aprendizado diferenciadas e \textit{scheduler} \texttt{CosineAnnealingLR} (Seção \ref{sec:loss});
     \item agregação das predições por mama e calibração dos dois pontos de operação sobre o conjunto de validação (Seção \ref{sec:agregacao});
     \item cálculo das métricas de avaliação (Seção \ref{sec:metricas});
-    \item geração dos mapas de calor pelos métodos Grad-CAM e Grad-CAM++, com os ganchos (\textit{hooks}) de ativação e de gradiente sobre a camada \texttt{layer4[-1].conv3} (Seções \ref{sec:gradcam-metodologia} e \ref{sec:gradcampp-metodologia});
+    \item geração dos mapas de calor pelos métodos Grad-CAM e Grad-CAM++, com os ganchos (\textit{hooks}) de ativação e de gradiente sobre a camada \texttt{layer4[-1]} (Seções \ref{sec:gradcam-metodologia} e \ref{sec:gradcampp-metodologia});
     \item avaliação objetiva das explicações pelas métricas de Queda Média, Aumento de Confiança e Taxa de Vitória (Seção \ref{sec:xai-objetiva});
     \item estratificação do desempenho por densidade mamária, faixa etária e implante, com os indicadores de equidade (Seção \ref{sec:vies-metodologia}).
 \end{itemize}
 
-O script foi executado em \textit{notebook} Kaggle com GPU NVIDIA Tesla T4 (Seção \ref{sec:tecnologias}) e está disponível no repositório indicado no Apêndice \ref{ape:repositorio}. A listagem a seguir corresponde exatamente à versão que produziu os resultados reportados.
+O script foi executado em \textit{notebook} Kaggle com GPU NVIDIA Tesla T4 (Seção \ref{sec:tecnologias}) e está disponível no repositório indicado no Apêndice \ref{ape:repositorio}. A execução registrada que produziu os resultados de desempenho utilizou a camada \texttt{layer4[-1].conv3} para os mapas. A listagem a seguir já incorpora a troca para \texttt{layer4[-1]} descrita na Seção \ref{sec:camada-alvo}, sem alteração do treinamento. Os resultados da comparação entre as camadas foram gerados, a partir do mesmo \textit{checkpoint}, pelos scripts \texttt{diagnostico\_gradcam.py} e \texttt{xai\_layer4.py}, disponíveis no repositório indicado no Apêndice \ref{ape:repositorio}, assim como os arquivos de resultado em \texttt{resultados\_v4}.
 
 \lstinputlisting[style=pythontcc]{../notebooks/treino_v4.py}
 

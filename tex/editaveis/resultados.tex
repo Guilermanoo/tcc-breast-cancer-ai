@@ -18,11 +18,11 @@ Este capítulo apresenta os resultados obtidos pelo modelo descrito no Capítulo
 \section{Histórico de Treinamento}
 \label{sec:res-etapas}
 
-O treinamento executou 16 épocas no total: 2 de pré-treino com o \textit{backbone} congelado e 14 de \textit{fine-tuning}, interrompidas por \textit{early stopping}. A melhor AUC-ROC de validação ocorreu na \textbf{época 12}, e é o \textit{checkpoint} dessa época que foi preservado e utilizado em todas as avaliações subsequentes. A Tabela \ref{tab:pretreino-finetuning} compara as duas etapas.
+O treinamento executou 16 épocas no total: 2 de pré-treino com o \textit{backbone} congelado e 14 de \textit{fine-tuning}. O critério de \textit{early stopping} foi atingido apenas na última época configurada. A melhor AUC-ROC de validação ocorreu na \textbf{época 12}, e é o \textit{checkpoint} dessa época que foi preservado e utilizado em todas as avaliações subsequentes. A Tabela \ref{tab:pretreino-finetuning} compara as duas etapas.
 
 \begin{table}[htb]
 \centering
-\caption[Comparação da AUC-ROC entre pré-treino e fine-tuning]{Comparação da melhor AUC-ROC de validação obtida em cada etapa do \textit{Transfer Learning} descrito na Seção \ref{sec:transfer}. Na etapa de pré-treino, apenas a cabeça classificadora (\texttt{nn.Linear(2048, 1)}) é atualizada, com o restante da rede (\textit{backbone}) congelado; na etapa de \textit{fine-tuning}, todas as camadas da ResNet50 são atualizadas, com taxas de aprendizado diferenciadas (Seção \ref{sec:loss}). A coluna ``Melhor época'' indica em qual época do treinamento completo o valor foi atingido. As 14 épocas da segunda etapa correspondem ao limite configurado; o treinamento foi interrompido por \textit{early stopping} ao completar 4 épocas consecutivas sem ganho.}
+\caption[Comparação da AUC-ROC entre pré-treino e fine-tuning]{Comparação da melhor AUC-ROC de validação obtida em cada etapa do \textit{Transfer Learning} descrito na Seção \ref{sec:transfer}. Na etapa de pré-treino, apenas a cabeça classificadora (\texttt{nn.Linear(2048, 1)}) é atualizada, com o restante da rede (\textit{backbone}) congelado; na etapa de \textit{fine-tuning}, todas as camadas da ResNet50 são atualizadas, com taxas de aprendizado diferenciadas (Seção \ref{sec:loss}). A coluna ``Melhor época'' indica em qual época do treinamento completo o valor foi atingido. As 14 épocas da segunda etapa correspondem ao limite configurado, e o critério de \textit{early stopping} (4 épocas consecutivas sem ganho) foi atingido na última delas.}
 \label{tab:pretreino-finetuning}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lccll@{}}
@@ -41,7 +41,7 @@ A Figura \ref{fig:training-curves} apresenta a evolução da perda de treino e d
 \begin{figure}[htb]
 \centering
 \includegraphics[width=0.95\textwidth]{figuras/training_curves.png}
-\caption[Histórico de treinamento da ResNet50 a 512 pixels]{Histórico de treinamento da ResNet50 sobre o dataset RSNA em resolução de $512 \times 512$ pixels, ao longo de 16 épocas (2 de pré-treino seguidas de 14 de \textit{fine-tuning}, separadas pela linha vertical tracejada). À esquerda, evolução da função de perda (\texttt{BCEWithLogitsLoss} ponderada) no conjunto de treino; à direita, evolução da AUC-ROC no conjunto de validação, medida tanto por imagem (azul) quanto por mama (laranja), com a linha pontilhada indicando o alvo de 0,80 estabelecido para o trabalho. Durante o pré-treino (épocas 1--2), a AUC-ROC por mama permanece em torno de 0,60; após o descongelamento do \textit{backbone} ela cresce de forma acentuada até a época 7, estabiliza em um platô entre as épocas 7 e 11 e atinge o máximo de 0,7917 na época 12, declinando a partir daí. A perda de treino decresce de forma monótona durante todo o \textit{fine-tuning}, inclusive nas quatro épocas finais em que a AUC-ROC de validação já estava em queda. A curva por mama situa-se sistematicamente acima da curva por imagem, em toda a extensão do treinamento.}
+\caption[Histórico de treinamento da ResNet50 a 512 pixels]{Histórico de treinamento da ResNet50 sobre o dataset RSNA em resolução de $512 \times 512$ pixels, ao longo de 16 épocas (2 de pré-treino seguidas de 14 de \textit{fine-tuning}, separadas pela linha vertical tracejada). À esquerda, evolução da função de perda (\texttt{BCEWithLogitsLoss} ponderada) no conjunto de treino; à direita, evolução da AUC-ROC no conjunto de validação, medida tanto por imagem (azul) quanto por mama (laranja), com a linha pontilhada indicando o valor de referência de 0,80 adotado no trabalho. Durante o pré-treino (épocas 1--2), a AUC-ROC por mama permanece em torno de 0,60; após o descongelamento do \textit{backbone} ela cresce de forma acentuada até a época 7, estabiliza em um platô entre as épocas 7 e 11 e atinge o máximo de 0,7917 na época 12, declinando a partir daí. A perda de treino decresce de forma monótona durante todo o \textit{fine-tuning}, inclusive nas quatro épocas finais em que a AUC-ROC de validação já estava em queda. A curva por mama situa-se sistematicamente acima da curva por imagem, em toda a extensão do treinamento.}
 \label{fig:training-curves}
 \end{figure}
 
@@ -70,11 +70,11 @@ Teste     & Mama   & Máximo  & 0,8078 \\
 \section{Pontos de Operação e Matrizes de Confusão}
 \label{sec:res-operacao}
 
-As métricas dependentes do \textit{threshold} foram medidas nos dois pontos de operação definidos na Seção \ref{sec:agregacao}, ambos calibrados exclusivamente sobre o conjunto de validação. A Tabela \ref{tab:pontos-operacao} reúne os valores obtidos.
+As métricas dependentes do \textit{threshold} foram medidas nos dois pontos de operação definidos na Seção \ref{sec:agregacao}, ambos calibrados exclusivamente sobre o conjunto de validação. O F1-score máximo na validação, que determinou o primeiro ponto, foi de 0,2192. A Tabela \ref{tab:pontos-operacao} reúne os valores obtidos.
 
 \begin{table}[htb]
 \centering
-\caption[Métricas do modelo nos dois pontos de operação]{Métricas do modelo nos dois pontos de operação, medidas sobre as 4.766 mamas do conjunto de teste (100 positivas e 4.666 negativas). O \textit{threshold} de cada ponto foi determinado no conjunto de validação -- no primeiro caso, maximizando o F1-score da classe positiva; no segundo, como o menor corte que atinge \textit{recall} de 80\% -- e aplicado sem reajuste ao conjunto de teste. Todas as métricas desta tabela referem-se à classe positiva (câncer), exceto a acurácia e a especificidade, que são globais.}
+\caption[Métricas do modelo nos dois pontos de operação]{Métricas do modelo nos dois pontos de operação, medidas sobre as 4.766 mamas do conjunto de teste (100 positivas e 4.666 negativas). O \textit{threshold} de cada ponto foi determinado no conjunto de validação -- no primeiro caso, maximizando o F1-score da classe positiva; no segundo, como o maior corte que ainda atinge \textit{recall} de 80\% -- e aplicado sem reajuste ao conjunto de teste. Todas as métricas desta tabela referem-se à classe positiva (câncer), exceto a acurácia e a especificidade, que são globais.}
 \label{tab:pontos-operacao}
 \begin{tabular}{@{}lcc@{}}
 \toprule
@@ -100,7 +100,7 @@ A Tabela \ref{tab:matriz-confusao} apresenta as mesmas contagens na forma de mat
 
 \begin{table}[htb]
 \centering
-\caption[Matrizes de confusão nos dois pontos de operação]{Matrizes de confusão do modelo sobre as 4.766 mamas do conjunto de teste, nos dois pontos de operação da Tabela \ref{tab:pontos-operacao}. As linhas indicam a classe real, confirmada por biópsia; as colunas, a classe predita pelo modelo após a agregação por mama e a aplicação do \textit{threshold}. A diagonal principal de cada bloco reúne os acertos.}
+\caption[Matrizes de confusão nos dois pontos de operação]{Matrizes de confusão do modelo sobre as 4.766 mamas do conjunto de teste, nos dois pontos de operação da Tabela \ref{tab:pontos-operacao}. As linhas indicam a classe real, segundo o rótulo do dataset; as colunas, a classe predita pelo modelo após a agregação por mama e a aplicação do \textit{threshold}. A diagonal principal de cada bloco reúne os acertos.}
 \label{tab:matriz-confusao}
 \begin{tabular}{@{}llcc@{}}
 \toprule
@@ -122,60 +122,128 @@ A Tabela \ref{tab:matriz-confusao} apresenta as mesmas contagens na forma de mat
 \section{Mapas de Calor Grad-CAM}
 \label{sec:res-gradcam}
 
-Os mapas de calor Grad-CAM foram gerados pelo procedimento descrito na Seção \ref{sec:gradcam-metodologia} e sobrepostos às quatro primeiras mamografias do conjunto de teste pertencentes a cada classe. Essas quatro imagens correspondem a \textbf{duas mamas}, cada uma representada por suas duas incidências: uma mama positiva (Figuras \ref{fig:gradcam0} e \ref{fig:gradcam1}) e uma mama negativa (Figuras \ref{fig:gradcam2} e \ref{fig:gradcam3}).
+Os mapas de calor foram gerados pelo procedimento descrito na Seção \ref{sec:gradcam-metodologia} e sobrepostos às duas primeiras imagens positivas e às duas primeiras imagens negativas do conjunto de teste. Essas quatro imagens correspondem a \textbf{duas mamas}, cada uma representada por suas duas incidências. A Figura \ref{fig:gradcam-camadas} compara as duas camadas descritas na Seção \ref{sec:camada-alvo}, e as Figuras \ref{fig:gradcam0} a \ref{fig:gradcam3} apresentam os mapas na camada adotada.
 
-Em todas as quatro imagens, a região de ativação máxima do mapa de calor situa-se \textbf{fora da mama}, sobre o fundo preto da radiografia, à direita do contorno cutâneo. As legendas individuais detalham cada caso.
+Em \texttt{layer4[-1].conv3}, a região de ativação máxima situa-se fora da mama nas quatro imagens, em uma faixa sobre o fundo preto. Em \texttt{layer4[-1]}, essa faixa não aparece: nas duas imagens positivas o pico situa-se na mama, e nas duas negativas situa-se sobre o fundo, junto da anotação gravada na imagem.
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=\textwidth]{figuras/gradcam_0.png}
-\caption[Grad-CAM --- mama positiva, incidência CC]{Grad-CAM gerado para a incidência Crânio-Caudal da mama esquerda de uma paciente de 68 anos, com carcinoma invasivo confirmado por biópsia (conjunto de teste). À esquerda, a imagem original; ao centro, o mapa de calor Grad-CAM calculado sobre a camada \texttt{layer4[-1].conv3} da ResNet50, em que as cores quentes (vermelho/amarelo) indicam as regiões que mais contribuíram para a classificação como ``câncer'' e as cores frias (azul) indicam baixa contribuição; à direita, a sobreposição do mapa de calor à imagem original. A probabilidade atribuída pelo modelo a esta imagem foi de 0,124. A região de ativação máxima é uma faixa vertical contínua situada integralmente sobre o fundo preto da radiografia, à direita do contorno cutâneo, cuja borda interna acompanha a curvatura da mama sem tocá-la. O tecido mamário recebe ativação de intensidade baixa a intermediária, concentrada em uma região de maior densidade glandular no terço médio; o máximo do mapa não incide sobre tecido algum.}
+\includegraphics[width=0.95\textwidth]{figuras/gradcam_comparacao_camadas.png}
+\caption[Grad-CAM nas duas camadas avaliadas]{Comparação dos mapas nas duas camadas, sobre o mesmo \textit{checkpoint}. As linhas apresentam, nesta ordem, as duas incidências da mama positiva (\textit{logits} de $-2{,}07$ e $-2{,}59$) e as duas da mama negativa ($-4{,}17$ e $-4{,}34$). As colunas apresentam a imagem original, o Grad-CAM em \texttt{layer4[-1].conv3}, o Grad-CAM em \texttt{layer4[-1]} e o mapa de logit da Equação \ref{eq:mapa-logit}, em que vermelho aumenta e azul reduz a pontuação da classe ``câncer'', em escala simétrica própria de cada imagem. Os dois mapas de Grad-CAM são normalizados individualmente.}
+\label{fig:gradcam-camadas}
+\end{figure}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\textwidth]{figuras/gradcam_layer4_0.png}
+\caption[Grad-CAM em layer4 --- mama positiva, incidência CC]{Incidência Crânio-Caudal da mama esquerda de uma paciente de 68 anos, com carcinoma invasivo confirmado por biópsia. Da esquerda para a direita: imagem original, Grad-CAM em \texttt{layer4[-1]}, sobreposição e mapa de logit. A probabilidade atribuída pelo modelo a esta imagem foi de 0,122. O pico do Grad-CAM situa-se no tecido, na região de maior densidade glandular. O mapa de logit apresenta valores positivos de baixa intensidade nessa região e valores predominantemente negativos no restante da imagem.}
 \label{fig:gradcam0}
 \end{figure}
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=\textwidth]{figuras/gradcam_1.png}
-\caption[Grad-CAM --- mama positiva, incidência MLO]{Grad-CAM gerado para a incidência Médio-Lateral Oblíqua da \textbf{mesma mama} da Figura \ref{fig:gradcam0} (mesma paciente, mesmo exame, projeção diferente). Painéis na mesma ordem e com a mesma escala de cores. A probabilidade atribuída pelo modelo a esta imagem foi de 0,046; o escore agregado da mama, média das duas incidências, é de 0,085. O padrão observado na Figura \ref{fig:gradcam0} se repete: a ativação máxima é novamente uma faixa sobre o fundo preto, à direita do contorno da mama, em posição horizontal equivalente, apesar da mudança de projeção e do contorno anatômico distinto. Observa-se ainda um foco secundário de alta intensidade no canto superior esquerdo, sobre a região do músculo peitoral.}
+\includegraphics[width=\textwidth]{figuras/gradcam_layer4_1.png}
+\caption[Grad-CAM em layer4 --- mama positiva, incidência MLO]{Incidência Médio-Lateral Oblíqua da \textbf{mesma mama} da Figura \ref{fig:gradcam0}. Painéis na mesma ordem. A probabilidade atribuída pelo modelo a esta imagem foi de 0,045; o escore agregado da mama é de 0,084. O pico situa-se no tecido, em posição diferente da incidência anterior, e coincide com a principal região positiva do mapa de logit.}
 \label{fig:gradcam1}
 \end{figure}
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=\textwidth]{figuras/gradcam_2.png}
-\caption[Grad-CAM --- mama negativa, incidência CC]{Grad-CAM gerado para a incidência Crânio-Caudal da mama esquerda de uma paciente de 55 anos, sem diagnóstico de câncer (conjunto de teste); a anotação ``L-CC'' no canto superior direito pertence à radiografia original. Painéis e escala de cores na mesma convenção da Figura \ref{fig:gradcam0}. A probabilidade atribuída pelo modelo a esta imagem foi de 0,019. A ativação máxima ocupa novamente uma faixa sobre o fundo preto, à direita do contorno cutâneo, com a mesma morfologia observada nas duas mamografias positivas -- apesar de esta mama não apresentar achado algum e de o modelo lhe atribuir probabilidade seis vezes menor.}
+\includegraphics[width=\textwidth]{figuras/gradcam_layer4_2.png}
+\caption[Grad-CAM em layer4 --- mama negativa, incidência CC]{Incidência Crânio-Caudal da mama esquerda de uma paciente de 55 anos, sem diagnóstico de câncer. Painéis na mesma ordem da Figura \ref{fig:gradcam0}. A probabilidade atribuída pelo modelo a esta imagem foi de 0,019. O pico situa-se sobre o fundo, junto da anotação ``L-CC'' gravada na imagem; a intensidade positiva correspondente no mapa de logit é baixa, e o tecido apresenta valores negativos.}
 \label{fig:gradcam2}
 \end{figure}
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=\textwidth]{figuras/gradcam_3.png}
-\caption[Grad-CAM --- mama negativa, incidência MLO]{Grad-CAM gerado para a incidência Médio-Lateral Oblíqua da \textbf{mesma mama} da Figura \ref{fig:gradcam2}. Painéis e escala de cores na mesma convenção da Figura \ref{fig:gradcam0}. A probabilidade atribuída pelo modelo a esta imagem foi de 0,026; o escore agregado da mama é de 0,023. A faixa de ativação máxima mantém-se sobre o fundo preto, à direita do contorno da mama. Nas quatro figuras desta seção -- duas classes, duas projeções, duas pacientes --, o máximo do mapa de calor nunca incide sobre tecido mamário.}
+\includegraphics[width=\textwidth]{figuras/gradcam_layer4_3.png}
+\caption[Grad-CAM em layer4 --- mama negativa, incidência MLO]{Incidência Médio-Lateral Oblíqua da \textbf{mesma mama} da Figura \ref{fig:gradcam2}. Painéis na mesma ordem. A probabilidade atribuída pelo modelo a esta imagem foi de 0,025; o escore agregado da mama é de 0,022. O pico situa-se sobre o fundo, junto da anotação ``L-MLO'', e o tecido apresenta valores negativos no mapa de logit.}
 \label{fig:gradcam3}
 \end{figure}
+
+\section{Comparação entre as Camadas}
+\label{sec:res-camadas}
+
+A Tabela \ref{tab:camadas} reúne a posição do pico em uma amostra de 200 imagens, e a Figura \ref{fig:gradcam-medios} apresenta os mapas médios e os mapas de uma imagem sem tecido.
+
+\begin{table}[htb]
+\centering
+\caption[Posição do pico do Grad-CAM nas duas camadas]{Posição do pico do Grad-CAM em 200 imagens do conjunto de teste (100 de cada classe), nas duas camadas. ``Pico na mama'' é a porcentagem de imagens cujo máximo do mapa cai na mama; ``Ativação na mama'' é a fração média do mapa contida nela; ``Área da mama'' é a fração média da imagem ocupada pela mama, apresentada como referência.}
+\label{tab:camadas}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Camada} & \textbf{Classe} & \textbf{Pico na mama (\%)} & \textbf{Ativação na mama (\%)} & \textbf{Área da mama (\%)} \\
+\midrule
+\multirow{3}{*}{\texttt{conv3}}
+  & Negativa & 21,0 & 42,0 & 36,1 \\
+  & Positiva & 47,0 & 57,1 & 38,1 \\
+  & Total    & 34,0 & 49,6 & 37,1 \\
+\midrule
+\multirow{3}{*}{\texttt{layer4[-1]}}
+  & Negativa & 67,0 & 61,8 & 36,1 \\
+  & Positiva & 88,0 & 84,0 & 38,1 \\
+  & Total    & 77,5 & 72,9 & 37,1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.9\textwidth]{figuras/gradcam_mapas_medios.png}
+\caption[Mapas médios e mapas de imagem sem tecido]{Na linha superior, resultados em \texttt{conv3}; na inferior, em \texttt{layer4[-1]}. As colunas apresentam o mapa médio das mamas esquerdas, o mapa médio das mamas direitas e o mapa de uma imagem inteiramente preta. A probabilidade atribuída a essa imagem preta foi de 0,090. Como cada mapa é normalizado individualmente, a imagem preta exibe um máximo mesmo sem conter tecido.}
+\label{fig:gradcam-medios}
+\end{figure}
+
+No teste de espelhamento (40 imagens), a correlação média entre o mapa da imagem espelhada e o mapa original espelhado foi de 0,39 em \texttt{conv3} e 0,45 em \texttt{layer4[-1]}; sem espelhar o mapa original, foi de 0,09 e 0,00, respectivamente. A correlação entre o mapa da imagem preta e o mapa médio das imagens reais foi de 0,20 e 0,04. A correlação entre os mapas do modelo treinado e os de uma cópia com pesos reinicializados em \texttt{layer4} e na camada linear (20 imagens) foi de 0,16 e 0,14.
+
+Nas duas imagens positivas das figuras anteriores, a contribuição média da mama no mapa de logit foi de $-1{,}98$ e $-3{,}40$; nas duas negativas, de $-7{,}49$ e $-8{,}38$. Na região de fundo, os valores foram de $-1{,}89$ e $-2{,}07$ nas positivas e de $-2{,}79$ e $-2{,}25$ nas negativas.
+
+\section{Marcações e Origem das Imagens}
+\label{sec:res-marcacoes}
+
+Em outra amostra de 100 imagens por classe, o pico em \texttt{layer4[-1]} caiu na mama em 87 imagens positivas e 69 negativas; a até 48 pixels de uma marcação em 11 e 17; e no restante do fundo em 2 e 13. Uma imagem negativa teve mapa vazio.
+
+O detector identificou marcação em 72,7\% das 10.979 imagens de teste. A prevalência de imagens positivas foi de 2,43\% com marcação e 1,30\% sem marcação. Usada sozinha como preditor, a marcação obteve AUC-ROC de 0,554 e o \texttt{site\_id}, de 0,562. O modelo obteve AUC-ROC por imagem de 0,781 com marcação e 0,759 sem marcação, com probabilidade média de 0,092 e 0,066, respectivamente. A Tabela \ref{tab:site} apresenta os valores por serviço.
+
+\begin{table}[htb]
+\centering
+\caption[Desempenho por serviço de origem]{Valores por serviço de origem (\texttt{site\_id}) no conjunto de teste, no nível da imagem.}
+\label{tab:site}
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+\textbf{Serviço} & \textbf{Imagens} & \textbf{Prevalência (\%)} & \textbf{Com marcação (\%)} & \textbf{Prob. média} & \textbf{AUC-ROC} \\
+\midrule
+1 & 5.835 & 2,60 & 89,4 & 0,085 & 0,802 \\
+2 & 5.144 & 1,57 & 53,7 & 0,085 & 0,749 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Avaliação Objetiva das Explicações}
 \label{sec:res-xai}
 
-As três métricas objetivas definidas na Seção \ref{sec:xai-objetiva} foram calculadas sobre dois subconjuntos do conjunto de teste e são apresentadas na Tabela \ref{tab:xai-objetiva}.
+As três métricas objetivas definidas na Seção \ref{sec:xai-objetiva} foram calculadas sobre dois subconjuntos do conjunto de teste e nas duas camadas, e são apresentadas na Tabela \ref{tab:xai-objetiva}. Os valores em \texttt{conv3}, recalculados, reproduziram os da primeira execução.
 
 \begin{table}[htb]
 \centering
-\caption[Avaliação objetiva das explicações: Grad-CAM e Grad-CAM++]{Avaliação objetiva das explicações produzidas pelo Grad-CAM e pelo Grad-CAM++, segundo as métricas propostas por \citeonline{chattopadhay2018grad} e definidas na Seção \ref{sec:xai-objetiva}. O subconjunto ``positivos'' reúne a totalidade das 233 imagens positivas do conjunto de teste; ``amostra geral'' é uma amostra aleatória de 400 imagens do mesmo conjunto, independentemente da classe. Na \textbf{Queda Média}, valores \emph{menores} indicam explicações mais fiéis; no \textbf{Aumento de Confiança} e na \textbf{Taxa de Vitória}, valores \emph{maiores} são melhores. A Taxa de Vitória mede a fração de imagens em que o Grad-CAM++ produziu queda de confiança menor que a do Grad-CAM, e por isso não se aplica ao Grad-CAM.}
+\caption[Avaliação objetiva das explicações: Grad-CAM e Grad-CAM++]{Avaliação objetiva das explicações produzidas pelo Grad-CAM e pelo Grad-CAM++ nas duas camadas, segundo as métricas propostas por \citeonline{chattopadhay2018grad} e definidas na Seção \ref{sec:xai-objetiva}. O subconjunto ``positivos'' reúne as 233 imagens positivas do conjunto de teste; ``amostra geral'' é uma amostra aleatória de 400 imagens do mesmo conjunto. Na \textbf{Queda Média}, valores \emph{menores} são melhores; no \textbf{Aumento de Confiança} e na \textbf{Taxa de Vitória}, valores \emph{maiores} são melhores. A Taxa de Vitória mede a fração de imagens em que o Grad-CAM++ produziu queda de confiança menor que a do Grad-CAM, e por isso não se aplica ao Grad-CAM.}
 \label{tab:xai-objetiva}
 \begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}llccc@{}}
+\begin{tabular}{@{}lllccc@{}}
 \toprule
-\textbf{Subconjunto} & \textbf{Técnica} & \textbf{Queda Média (\%)} & \textbf{Aum. de Confiança (\%)} & \textbf{Taxa de Vitória (\%)} \\
- & & \footnotesize menor é melhor & \footnotesize maior é melhor & \footnotesize maior é melhor \\
+\textbf{Subconjunto} & \textbf{Camada} & \textbf{Técnica} & \textbf{Queda Média (\%)} & \textbf{Aum. de Confiança (\%)} & \textbf{Taxa de Vitória (\%)} \\
 \midrule
-\multirow{2}{*}{Positivos ($n = 233$)}
-  & Grad-CAM   & \textbf{30,9} & \textbf{41,2} & --- \\
-  & Grad-CAM++ & 69,5          & 11,2          & 19,3 \\
+\multirow{4}{*}{Positivos ($n = 233$)}
+  & \multirow{2}{*}{\texttt{conv3}} & Grad-CAM   & 30,9 & 41,2 & --- \\
+  &                                 & Grad-CAM++ & 69,5 & 11,2 & 19,3 \\
+  & \multirow{2}{*}{\texttt{layer4[-1]}} & Grad-CAM   & 7,4  & 76,0 & --- \\
+  &                                      & Grad-CAM++ & 10,0 & 70,4 & 7,7 \\
 \midrule
-\multirow{2}{*}{Amostra geral ($n = 400$)}
-  & Grad-CAM   & \textbf{29,8} & \textbf{45,2} & --- \\
-  & Grad-CAM++ & 40,5          & 36,3          & 27,8 \\
+\multirow{4}{*}{Amostra geral ($n = 400$)}
+  & \multirow{2}{*}{\texttt{conv3}} & Grad-CAM   & 29,8 & 45,3 & --- \\
+  &                                 & Grad-CAM++ & 40,5 & 36,3 & 27,8 \\
+  & \multirow{2}{*}{\texttt{layer4[-1]}} & Grad-CAM   & 3,1 & 91,5 & --- \\
+  &                                      & Grad-CAM++ & 5,2 & 85,5 & 3,8 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -190,7 +258,7 @@ O atributo densidade mamária está ausente em 2.482 das 4.766 mamas do conjunto
 
 \begin{table}[htb]
 \centering
-\caption[Desempenho estratificado por densidade mamária]{Desempenho estratificado por densidade mamária BI-RADS, na forma original (categorias A--D) e binarizada entre mamas não densas (A e B) e densas (C e D). A coluna ``Mamas'' indica o total de mamas do subgrupo no conjunto de teste e ``Pos.'' o número delas que são positivas. A \textbf{taxa de seleção} é a proporção de mamas do subgrupo que o modelo classificou como positivas, e as colunas TPR e FPR são medidas no ponto de operação de máximo F1 (Tabela \ref{tab:pontos-operacao}); a AUC-ROC independe do ponto de operação. Subgrupos com menos de dez mamas positivas têm a AUC-ROC assinalada com ``---'' e são excluídos do cálculo de disparidade, por insuficiência amostral (Seção \ref{sec:vies-metodologia}).}
+\caption[Desempenho estratificado por densidade mamária]{Desempenho estratificado por densidade mamária BI-RADS, na forma original (categorias A--D) e binarizada entre mamas não densas (A e B) e densas (C e D). A coluna ``Mamas'' indica o total de mamas do subgrupo no conjunto de teste e ``Pos.'' o número delas que são positivas. A \textbf{taxa de seleção} é a proporção de mamas do subgrupo que o modelo classificou como positivas, e as colunas TPR e FPR são medidas no ponto de operação de máximo F1 (Tabela \ref{tab:pontos-operacao}); a AUC-ROC independe do ponto de operação. Subgrupos com menos de cinco exemplos em qualquer uma das classes têm a AUC-ROC assinalada com ``---'' e são excluídos do cálculo de disparidade, por insuficiência amostral (Seção \ref{sec:vies-metodologia}).}
 \label{tab:vies-densidade}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lrrcccl@{}}
@@ -236,7 +304,7 @@ Com implante      & 58    & 1  & ---    & 0,000 & 0,0000 & 0,0000 \\
 
 \begin{table}[htb]
 \centering
-\caption[Indicadores de equidade por atributo]{Indicadores de equidade calculados sobre os subgrupos analisáveis de cada atributo, conforme definidos na Seção \ref{sec:vies-metodologia}. A \textbf{**disparidade de AUC-ROC**} é a diferença e a razão entre a maior e a menor AUC-ROC observadas; a \textbf{**violação de \textit{*odds*} equalizados**} é a maior diferença de TPR entre subgrupos no ponto de operação de máximo F1; a \textbf{**razão de taxas de seleção**} compara a menor e a maior proporção de mamas classificadas como positivas, e a regra dos 80\% é satisfeita quando essa razão é de ao menos $0{,}8$. A coluna “Subg.” indica quantos subgrupos atenderam ao critério mínimo definido na Seção \ref{sec:vies-metodologia}, segundo o qual subgrupos com menos de cinco exemplos em qualquer uma das classes são excluídos do cálculo de disparidade.}
+\caption[Indicadores de equidade por atributo]{Indicadores de equidade calculados sobre os subgrupos analisáveis de cada atributo, conforme definidos na Seção \ref{sec:vies-metodologia}. A \textbf{disparidade de AUC-ROC} é a diferença e a razão entre a maior e a menor AUC-ROC observadas; a \textbf{violação de \textit{odds} equalizados} é o maior valor entre as diferenças de TPR e de FPR no ponto de operação de máximo F1; a \textbf{razão de taxas de seleção} compara a menor e a maior proporção de mamas classificadas como positivas, e a regra dos 80\% é satisfeita quando essa razão é de ao menos $0{,}8$. A coluna ``Subg.'' indica quantos subgrupos atenderam ao critério mínimo definido na Seção \ref{sec:vies-metodologia}, segundo o qual subgrupos com menos de cinco exemplos em qualquer uma das classes são excluídos do cálculo de disparidade.}
 \label{tab:vies-disparidade}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lcccccc@{}}

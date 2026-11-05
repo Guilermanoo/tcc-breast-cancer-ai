@@ -14,7 +14,7 @@
             o checkpoint pelo AUC do próprio conjunto de teste
             e reportava a métrica no mesmo conjunto.
   [AUC]     IMG_SIZE 224 -> 512. O dataset de origem já é 512px;
-            a v3 reduzia para 224 e descartava 77% dos pixels.
+            a v3 reduzia para 224 e descartava 81% dos pixels.
   [AUC]     Agregação por mama (patient_id, laterality) — o rótulo
             'cancer' do RSNA é definido por mama, não por imagem.
   [AUC]     AMP + channels_last (viabiliza 512px na T4).
@@ -230,7 +230,7 @@ def split_off(frame, n_splits, seed=SEED):
     return frame.iloc[rest_idx].reset_index(drop=True), frame.iloc[hold_idx].reset_index(drop=True)
 
 trainval_df, test_df = split_off(df, n_splits=5)          # teste  = 20%
-train_df,    val_df  = split_off(trainval_df, n_splits=4) # val    = 20% de 80% = 16%
+train_df,    val_df  = split_off(trainval_df, n_splits=4) # val    = 25% de 80% = 20%
 
 for name, part in [("Treino", train_df), ("Validação", val_df), ("Teste", test_df)]:
     print(f"{name:10s}: {len(part):6d} imgs | {part['patient_id'].nunique():5d} pacientes "
@@ -682,7 +682,7 @@ class GradCAM:
 
 def visualize_gradcam(net, dataset, idx, prob=None, save_path=None):
     img_t, label, _ = dataset[idx]
-    with GradCAM(net, net.backbone.layer4[-1].conv3) as gc:
+    with GradCAM(net, net.backbone.layer4[-1]) as gc:
         cam = gc.generate(img_t)
     img = (img_t.permute(1, 2, 0).numpy() * np.array(IMAGENET_STD)
            + np.array(IMAGENET_MEAN)).clip(0, 1)
@@ -715,7 +715,7 @@ for i, idx in enumerate(pos_idx + neg_idx):
 # 12. GRAD-CAM++ E AVALIAÇÃO OBJETIVA DAS EXPLICAÇÕES
 # ============================================================
 # Grad-CAM++ (CHATTOPADHAY et al., 2018) e as três métricas objetivas
-# propostas no mesmo artigo (Seção 5.1). Até aqui o Grad-CAM era avaliado
+# propostas no mesmo artigo (Seção 4.1). Até aqui o Grad-CAM era avaliado
 # só por inspeção visual; estas métricas tornam a explicabilidade
 # mensurável, o que é o que permite reportá-la numa tabela.
 import torch.nn.functional as F
@@ -802,7 +802,7 @@ _MEAN_T = torch.tensor(IMAGENET_MEAN, device=DEVICE).view(1, 3, 1, 1)
 _STD_T  = torch.tensor(IMAGENET_STD,  device=DEVICE).view(1, 3, 1, 1)
 
 def explanation_map(x_norm, cam):
-    """E = L o I — produto de Hadamard do mapa com a imagem (Eq. 1 do artigo).
+    """E = L o I — produto de Hadamard do mapa com a imagem (Eq. 25 do artigo).
 
     O mascaramento é feito na imagem em [0,1] e só depois renormalizado.
     Multiplicar direto o tensor já normalizado levaria o pixel a 0 no espaço
@@ -817,7 +817,7 @@ def _confidence(net, x):
     return torch.sigmoid(net(x).reshape(-1))
 
 def eval_explanations(net, layer, indices, methods=("gradcam", "gradcam++")):
-    """Average Drop %, % Increase in Confidence e Win % (Seção 5.1 do artigo).
+    """Average Drop %, % Increase in Confidence e Win % (Seção 4.1 do artigo).
 
       Average Drop % = 100 * mean( max(0, Y - O) / Y )     -> menor é melhor
       % Increase     = 100 * mean( 1[Y < O] )              -> maior é melhor
@@ -855,7 +855,7 @@ def eval_explanations(net, layer, indices, methods=("gradcam", "gradcam++")):
 
 xai_results = {}
 if RUN_XAI_EVAL:
-    target_layer = final.backbone.layer4[-1].conv3
+    target_layer = final.backbone.layer4[-1]
     rng = np.random.default_rng(SEED)
 
     # Casos positivos: é onde existe uma lesão para localizar, logo é a

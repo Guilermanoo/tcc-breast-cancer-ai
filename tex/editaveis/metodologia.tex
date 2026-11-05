@@ -10,13 +10,13 @@ O desenvolvimento deste trabalho apoiou-se em um conjunto de tecnologias amplame
 
 \textbf{Python.} Linguagem de programação interpretada, multiparadigma e de tipagem dinâmica, escolhida por sua simplicidade sintática e pelo amplo ecossistema de bibliotecas científicas, sendo hoje a linguagem predominante em pesquisa e desenvolvimento de Inteligência Artificial.
 
-\textbf{PyTorch.} \textit{Framework} de \textit{Deep Learning} de código aberto, desenvolvido originalmente pelo Facebook AI Research e descrito formalmente por \citeonline{paszke2019pytorch}. O PyTorch foi utilizado para a implementação completa do pipeline deste trabalho, incluindo a classe customizada de \texttt{Dataset}, o \texttt{DataLoader}, a definição e o treinamento da rede neural, a função de perda \texttt{BCEWithLogitsLoss}, o otimizador \texttt{AdamW} e o mecanismo de precisão mista automática (\textit{Automatic Mixed Precision}), sem o qual o treinamento em resolução de $512 \times 512$ pixels não caberia na memória da GPU disponível. Sua API baseada em diferenciação automática (\textit{autograd}) e em grafos de computação dinâmicos facilita tanto a prototipação quanto a extração dos gradientes necessários à implementação do Grad-CAM.
+\textbf{PyTorch.} \textit{Framework} de \textit{Deep Learning} de código aberto, desenvolvido originalmente pelo Facebook AI Research e descrito formalmente por \citeonline{paszke2019pytorch}. O PyTorch foi utilizado para a implementação completa do pipeline deste trabalho, incluindo a classe customizada de \texttt{Dataset}, o \texttt{DataLoader}, a definição e o treinamento da rede neural, a função de perda \texttt{BCEWithLogitsLoss}, o otimizador \texttt{AdamW} e o mecanismo de precisão mista automática (\textit{Automatic Mixed Precision}), empregado para reduzir o consumo de memória da GPU no treinamento em resolução de $512 \times 512$ pixels. Sua API baseada em diferenciação automática (\textit{autograd}) e em grafos de computação dinâmicos facilita tanto a prototipação quanto a extração dos gradientes necessários à implementação do Grad-CAM.
 
-\textbf{ResNet50.} Arquitetura de rede neural convolucional profunda proposta por \citeonline{he2016deep}, utilizada neste trabalho como extratora de características visuais, pré-treinada no ImageNet. Sua descrição detalhada é apresentada na Seção \ref{sec:resnet50}.
+\textbf{ResNet50.} Arquitetura de rede neural convolucional profunda proposta por \citeonline{he2016deep}, utilizada neste trabalho como extratora de características visuais, pré-treinada no ImageNet (pesos \texttt{IMAGENET1K\_V2} do \textit{torchvision}). Sua descrição detalhada é apresentada na Seção \ref{sec:resnet50}.
 
 \textbf{Grad-CAM.} Técnica de Inteligência Artificial Explicável proposta por \citeonline{selvaraju2017grad}, empregada para gerar mapas de calor que destacam as regiões da mamografia mais relevantes para a classificação realizada pela rede, detalhada na Seção \ref{sec:gradcam-metodologia}. Sua extensão \textbf{Grad-CAM++} \cite{chattopadhay2018grad} foi implementada em paralelo, de modo a permitir a comparação objetiva entre as duas técnicas descrita na Seção \ref{sec:xai-objetiva}.
 
-\textbf{Kaggle (GPU T4).} Plataforma \textit{on-line} de ciência de dados que disponibiliza \textit{notebooks} executados em ambiente Jupyter com aceleração por GPU de forma gratuita. Os experimentos deste trabalho foram executados em \textit{notebooks} Kaggle equipados com GPU \textbf{NVIDIA Tesla T4} (arquitetura Turing, 16 GB de memória VRAM, com núcleos \textit{Tensor Core} dedicados à aceleração de operações de ponto flutuante de precisão mista). O treinamento utiliza uma única GPU, e cada época sobre as mais de 54 mil imagens do dataset em resolução de 512 pixels consumiu aproximadamente 36 minutos.
+\textbf{Kaggle (GPU T4).} Plataforma \textit{on-line} de ciência de dados que disponibiliza \textit{notebooks} executados em ambiente Jupyter com aceleração por GPU de forma gratuita. Os experimentos deste trabalho foram executados em \textit{notebooks} Kaggle equipados com GPU \textbf{NVIDIA Tesla T4} (arquitetura Turing, 16 GB de memória VRAM, com núcleos \textit{Tensor Core} dedicados à aceleração de operações de ponto flutuante de precisão mista). O treinamento utiliza uma única GPU, e cada época de \textit{fine-tuning}, com as 32.762 imagens de treino e a avaliação das 10.965 imagens de validação, consumiu cerca de 11 minutos. A execução completa, incluindo as avaliações finais, levou cerca de 3,5 horas.
 
 \textbf{scikit-learn.} Biblioteca de \textit{Machine Learning} em Python, descrita por \citeonline{pedregosa2011scikit}, utilizada neste trabalho para o cálculo das métricas de avaliação (AUC-ROC, F1-score, matriz de confusão, curva precisão--\textit{recall}) e para a divisão do dataset por meio do \texttt{StratifiedGroupKFold}, que estratifica por classe mantendo todas as imagens de uma mesma paciente em uma única partição (Seção \ref{sec:particionamento}).
 
@@ -34,7 +34,7 @@ A base apresenta as seguintes características:
     \item \textbf{Vistas por paciente:} 4 (incidências Crânio-Caudal -- CC -- e Médio-Lateral Oblíqua -- MLO -- para cada mama);
     \item \textbf{Classe negativa (ausência de câncer):} aproximadamente 97,9\% das amostras;
     \item \textbf{Classe positiva (presença de câncer):} aproximadamente 2,1\% das amostras;
-    \item \textbf{Ground truth:} confirmação patológica por biópsia;
+    \item \textbf{Ground truth:} rótulo \texttt{cancer} do dataset, cujos casos positivos têm confirmação patológica por biópsia; nem todas as mamas negativas foram submetidas a biópsia;
     \item \textbf{Unidade de rotulagem:} o rótulo \texttt{cancer} é atribuído a uma \textbf{mama}, identificada pelo par (\texttt{patient\_id}, \texttt{laterality}), e não a uma imagem isolada: todas as incidências de uma mesma mama compartilham o mesmo rótulo;
     \item \textbf{Metadados disponíveis por exame:} idade da paciente, lateralidade da mama (esquerda/direita), tipo de incidência (CC/MLO), presença de implante mamário (booleano) e densidade mamária segundo a classificação BI-RADS (categorias A, B, C e D, do menos ao mais denso).
 \end{itemize}
@@ -71,7 +71,7 @@ Duas decisões dessa etapa merecem registro explícito, por determinarem a valid
 
 \textbf{Agrupamento por paciente.} Uma divisão aleatória por imagem colocaria incidências diferentes de uma mesma mama em partições distintas. Como essas incidências retratam o mesmo tecido no mesmo exame e compartilham o mesmo rótulo, o modelo poderia reconhecer a paciente em vez de reconhecer o achado, e a métrica de teste mediria memorização, não generalização. O agrupamento por \texttt{patient\_id} elimina essa via de vazamento.
 
-\textbf{Separação entre validação e teste.} O conjunto de validação é utilizado para três decisões: interromper o treinamento (\textit{early stopping}), escolher a época cujo \textit{checkpoint} é preservado e calibrar o \textit{threshold} de decisão (Seção \ref{sec:agregacao}). O conjunto de teste não participa de nenhuma dessas decisões e é consultado uma única vez, ao final. Essa separação é o que permite interpretar a métrica de teste como estimativa não enviesada: um protocolo em que o mesmo conjunto seleciona o modelo e mede o seu desempenho reporta o máximo de uma amostra, e não o desempenho esperado.
+\textbf{Separação entre validação e teste.} O conjunto de validação é utilizado para três decisões: interromper o treinamento (\textit{early stopping}), escolher a época cujo \textit{checkpoint} é preservado e calibrar o \textit{threshold} de decisão (Seção \ref{sec:agregacao}). O conjunto de teste não participa de nenhuma dessas decisões, e as métricas de desempenho reportadas provêm da avaliação do modelo final sobre esse conjunto. Essa separação é o que permite interpretar a métrica de teste como estimativa independente dessas decisões: um protocolo em que o mesmo conjunto seleciona o modelo e mede o seu desempenho reporta o máximo de uma amostra, e não o desempenho esperado.
 
 \section{Pré-processamento e Normalização}
 \label{sec:preprocessamento}
@@ -136,14 +136,14 @@ A Figura \ref{fig:bottleneck_resnet} apresenta o bloco Bottleneck utilizado na R
 \fonte{Adaptado de He et al. (2016).}
 \end{figure}
 
-Ao final dos quatro estágios convolucionais, a rede original aplica uma camada de \textit{Global Average Pooling} seguida de uma camada totalmente conectada com 1000 saídas, correspondente às classes do ImageNet. Neste trabalho, essa camada final é substituída por uma nova camada linear, \texttt{nn.Linear(2048, 1)}, adaptando a rede para a tarefa de classificação binária (presença ou ausência de câncer). A camada convolucional \texttt{layer4[-1].conv3} -- última convolução do último bloco \textit{Bottleneck} do quarto estágio -- é utilizada como camada-alvo para a geração dos mapas de ativação do Grad-CAM (Seção \ref{sec:gradcam-metodologia}), por concentrar as representações espaciais de mais alto nível semântico antes do \textit{pooling} global.
+Ao final dos quatro estágios convolucionais, a rede original aplica uma camada de \textit{Global Average Pooling} seguida de uma camada totalmente conectada com 1000 saídas, correspondente às classes do ImageNet. Neste trabalho, essa camada final é substituída por uma nova camada linear, \texttt{nn.Linear(2048, 1)}, precedida de \textit{dropout} com taxa de $0{,}4$, adaptando a rede para a tarefa de classificação binária (presença ou ausência de câncer). A saída completa do último bloco \textit{Bottleneck} do quarto estágio, \texttt{layer4[-1]}, é utilizada como camada-alvo para a geração dos mapas de ativação do Grad-CAM (Seção \ref{sec:camada-alvo}), por ser a representação espacial que alimenta diretamente o \textit{pooling} global e a camada de classificação.
 
 Como a rede reduz as dimensões espaciais da entrada por um fator de 32 ao longo dos quatro estágios, uma entrada de $512 \times 512$ pixels produz nessa camada um mapa de ativação de $16 \times 16$ posições. Cada posição desse mapa corresponde, portanto, a um bloco de $32 \times 32$ pixels da imagem original -- granularidade que condiciona a resolução máxima dos mapas de calor analisados na Seção \ref{sec:res-gradcam} e cuja implicação é discutida na Seção \ref{sec:disc-gradcam}.
 
 \section{Transfer Learning e Fine-tuning}
 \label{sec:transfer}
 
-O aprendizado por transferência (\textit{Transfer Learning}) consiste no reaproveitamento de um modelo previamente treinado em uma tarefa de origem como ponto de partida para a resolução de um novo problema relacionado \cite{panyang2010survey}. No contexto do diagnóstico por imagem, treinar uma rede neural profunda completamente do zero exigiria volumes de dados rotulados muito superiores aos 1.158 exames positivos disponíveis no dataset RSNA, tornando essa abordagem pouco viável. Por isso, optou-se por reaproveitar a ResNet50 pré-treinada no ImageNet \cite{he2016deep, krizhevsky2012imagenet}, cujas camadas iniciais já codificam características visuais genéricas (bordas, texturas, formas geométricas) reutilizáveis em praticamente qualquer tarefa de visão computacional \cite{litjens2017survey}.
+O aprendizado por transferência (\textit{Transfer Learning}) consiste no reaproveitamento de um modelo previamente treinado em uma tarefa de origem como ponto de partida para a resolução de um novo problema relacionado \cite{panyang2010survey}. No contexto do diagnóstico por imagem, treinar uma rede neural profunda completamente do zero exigiria volumes de dados rotulados muito superiores às 1.158 imagens positivas disponíveis no dataset RSNA, tornando essa abordagem pouco viável. Por isso, optou-se por reaproveitar a ResNet50 pré-treinada no ImageNet \cite{he2016deep, krizhevsky2012imagenet}, cujas camadas iniciais já codificam características visuais genéricas (bordas, texturas, formas geométricas) reutilizáveis em praticamente qualquer tarefa de visão computacional \cite{litjens2017survey}.
 
 O treinamento foi conduzido em duas etapas:
 
@@ -160,17 +160,17 @@ Duas técnicas adicionais de estabilização são empregadas, ambas ausentes do 
 
 \textbf{Aumento de dados em tempo de inferência (TTA).} No momento da predição, cada imagem é apresentada à rede duas vezes -- na orientação original e espelhada horizontalmente -- e os \textit{logits} resultantes são promediados antes da aplicação da função \textit{sigmoid}. A transformação utilizada é a mesma mantida no \textit{data augmentation} de treino, pelas razões anatômicas já expostas na Seção \ref{sec:preprocessamento}.
 
-O treinamento foi executado em ambiente Kaggle, utilizando uma GPU NVIDIA Tesla T4 (Seção \ref{sec:tecnologias}), com precisão mista automática e tensores em formato de memória \texttt{channels\_last} -- combinação sem a qual o treinamento em resolução de 512 pixels excederia a memória disponível no dispositivo.
+O treinamento foi executado em ambiente Kaggle, utilizando uma GPU NVIDIA Tesla T4 (Seção \ref{sec:tecnologias}), com lotes de 16 imagens, semente aleatória 42, precisão mista automática e tensores em formato de memória \texttt{channels\_last}.
 
 \section{Função de Perda e Otimizador}
 \label{sec:loss}
 
 Para lidar com o forte desbalanceamento entre as classes (Seção \ref{sec:dataset}), utiliza-se a função de perda \textbf{BCEWithLogitsLoss} -- uma combinação numericamente estável entre uma camada \textit{sigmoid} e a entropia cruzada binária (\textit{Binary Cross-Entropy}) \cite{goodfellow2016deep} -- associada ao hiperparâmetro \texttt{pos\_weight}, que penaliza de forma diferenciada os erros cometidos sobre a classe minoritária.
 
-A escolha do valor desse hiperparâmetro é um ponto em que este trabalho se afasta do protótipo piloto. A ponderação integral, dada pela razão direta entre o número de amostras negativas e positivas,
+A escolha do valor desse hiperparâmetro é um ponto em que este trabalho se afasta do protótipo piloto. A ponderação integral, dada pela razão direta entre o número de amostras negativas e positivas do conjunto de treino,
 
 \begin{equation}
-\text{pos\_weight}_{\text{integral}} = \frac{N_{\text{negativos}}}{N_{\text{positivos}}} \approx 46,3,
+\text{pos\_weight}_{\text{integral}} = \frac{N_{\text{negativos}}}{N_{\text{positivos}}} \approx 45,1,
 \label{eq:posweight-integral}
 \end{equation}
 corrige a prevalência por completo, mas desloca a fronteira de decisão de forma tão agressiva que o modelo passa a classificar como suspeita a maior parte do conjunto. Adotou-se, em seu lugar, a ponderação pela raiz quadrada dessa razão,
@@ -208,7 +208,7 @@ A conversão do escore contínuo em uma decisão binária exige a fixação de u
 
 \begin{enumerate}
     \item \textbf{Ponto de máximo F1:} o \textit{threshold} que maximiza o F1-score da classe positiva na validação. Corresponde ao melhor equilíbrio entre sensibilidade e precisão que o modelo é capaz de oferecer, sem privilegiar nenhuma das duas;
-    \item \textbf{Ponto de \textit{recall} alvo:} o menor \textit{threshold} que atinge \textit{recall} de ao menos 80\% na validação. Corresponde a um cenário de triagem, no qual a sensibilidade é fixada por critério clínico e a precisão resultante é consequência, e não escolha.
+    \item \textbf{Ponto de \textit{recall} alvo:} o maior \textit{threshold} que ainda atinge \textit{recall} de ao menos 80\% na validação. Corresponde a um cenário de triagem, no qual a sensibilidade é fixada por critério clínico e a precisão resultante é consequência, e não escolha.
 \end{enumerate}
 
 Reportar os dois pontos, em vez de um só, é deliberado: as métricas dependentes de \textit{threshold} não descrevem o modelo, mas o modelo somado a uma decisão de política clínica. Apresentar apenas um valor de \textit{recall} ou de precisão dá a impressão de que ele é uma propriedade da rede, quando é uma propriedade do corte escolhido. Em ambos os casos o \textit{threshold} é determinado exclusivamente na validação e aplicado sem reajuste ao conjunto de teste.
@@ -283,7 +283,30 @@ L^c_{\text{Grad-CAM}} = \text{ReLU}\left(\sum_k \alpha_k^c A^k\right).
 \label{eq:gradcam-heatmap}
 \end{equation}
 
-Neste trabalho, a camada-alvo escolhida é \texttt{layer4[-1].conv3} da ResNet50 (Seção \ref{sec:resnet50}), por concentrar as representações espaciais de mais alto nível semântico antes da etapa de \textit{pooling} global. Os mapas de calor gerados foram sobrepostos a quatro mamografias do conjunto de teste -- duas com diagnóstico positivo de câncer e duas negativas --, permitindo associar visualmente as regiões da imagem mais relevantes para a decisão do modelo às estruturas anatômicas presentes na mamografia.
+Neste trabalho, a camada-alvo adotada é a saída de \texttt{layer4[-1]} da ResNet50, conforme a justificativa da Seção \ref{sec:camada-alvo}. Os mapas de calor gerados foram sobrepostos às duas primeiras imagens positivas e às duas primeiras imagens negativas do conjunto de teste, permitindo examinar sua relação com as estruturas presentes na mamografia.
+
+\subsection{Escolha da Camada-Alvo}
+\label{sec:camada-alvo}
+
+A primeira execução utilizou \texttt{layer4[-1].conv3}, a última convolução do último bloco. Nessa posição, as ativações ainda não passaram pela normalização em lote, pela soma da conexão residual nem pela ReLU do bloco, de modo que o mapa observa apenas parte do caminho até a decisão. Diante de mapas com ativação máxima fora da mama nessa camada, as duas camadas foram comparadas usando o mesmo \textit{checkpoint}, sem retreinamento, e a saída completa de \texttt{layer4[-1]} foi adotada.
+
+Nessa saída, sejam $F^k$ os mapas do bloco, $w_k$ os pesos da camada linear e $b$ o seu viés. Como a rede aplica apenas o \textit{pooling} global e a camada linear,
+
+\begin{equation}
+y^c = b + \frac{1}{Z}\sum_{i}\sum_{j} M_{ij}, \qquad M_{ij} = \sum_{k} w_k F^k_{ij},
+\label{eq:mapa-logit}
+\end{equation}
+de modo que o \textit{mapa de logit} $M$ decompõe exatamente a pontuação da rede por posição espacial, com sinal: valores positivos aumentam a pontuação da classe ``câncer'' e valores negativos a reduzem. O gradiente de $y^c$ em relação a $F^k_{ij}$ é $w_k/Z$, logo o Grad-CAM nessa saída é proporcional à parte positiva de $M$. Por essa razão, o mapa de logit é reportado junto do Grad-CAM, que é normalizado individualmente e, portanto, não informa a intensidade absoluta da evidência.
+
+A comparação empregou os seguintes testes, sobre o conjunto de teste, usando uma máscara da mama obtida como o maior componente conectado acima de um limiar de intensidade:
+
+\begin{itemize}
+    \item \textbf{Posição do pico:} em 200 imagens (50 para cada combinação de lateralidade e classe), mede-se a frequência com que o máximo do mapa cai na mama e a fração da ativação contida nela, em comparação com a área da mama na imagem;
+    \item \textbf{Espelhamento:} em 40 imagens, verifica-se se o mapa da imagem espelhada acompanha o espelhamento ou permanece na mesma posição;
+    \item \textbf{Imagem preta:} calcula-se o mapa de uma imagem sem tecido, para identificar padrões que não dependem da mama;
+    \item \textbf{Pesos aleatórios:} em 20 imagens, compara-se o mapa do modelo treinado com o de uma cópia cujos pesos da \texttt{layer4} e da camada linear foram reinicializados;
+    \item \textbf{Marcações e origem:} detectam-se automaticamente, por limiar de intensidade, pequenos objetos nítidos fora da mama, como anotações gravadas na imagem. Em 100 imagens de cada classe, registra-se se o pico cai na mama, a até 48 pixels de uma marcação ou no restante do fundo. Em todo o conjunto de teste, mede-se a associação entre marcação, identificador do serviço (\texttt{site\_id}), rótulo e escore do modelo. A detecção é aproximada e não foi validada contra uma anotação manual.
+\end{itemize}
 
 \subsection{Grad-CAM++}
 \label{sec:gradcampp-metodologia}
@@ -300,7 +323,7 @@ w_k^c = \sum_{i}\sum_{j} \alpha_{ij}^{kc} \cdot \text{ReLU}\left(\frac{\partial 
 \label{eq:gradcampp-weights}
 \end{equation}
 
-A motivação declarada pelos autores é a de que a média simples do Grad-CAM dilui a contribuição de regiões pequenas e favorece uma única região contígua, o que degrada a explicação quando há múltiplas instâncias do objeto de interesse na imagem. A ponderação por posição busca preservar essas contribuições. Como a mamografia pode conter mais de um achado, e como o Grad-CAM++ é a extensão mais citada da técnica original, sua inclusão permite verificar se o ganho reportado na literatura de visão computacional geral se reproduz neste domínio.
+A motivação declarada pelos autores é a de que a média simples do Grad-CAM dilui a contribuição de regiões pequenas e favorece uma única região contígua, o que degrada a explicação quando há múltiplas instâncias do objeto de interesse na imagem. A ponderação por posição busca preservar essas contribuições. Como a mamografia pode conter mais de um achado, sua inclusão permite verificar se o ganho reportado na literatura de visão computacional geral se reproduz neste domínio. Na implementação, a pontuação é tratada como uma função exponencial do \textit{logit}, como no artigo original, o que permite calcular os coeficientes a partir de potências do gradiente de primeira ordem.
 
 \subsection{Avaliação Objetiva das Explicações}
 \label{sec:xai-objetiva}
@@ -332,7 +355,7 @@ A \textbf{Taxa de Vitória} (\textit{Win} \%) compara as duas técnicas diretame
 
 O mascaramento é aplicado sobre a imagem no espaço $[0,1]$ e só então renormalizado pelos parâmetros do ImageNet. A ordem importa: multiplicar diretamente o tensor já normalizado levaria os pixels suprimidos a zero no espaço normalizado, o que corresponde ao cinza médio do ImageNet e injetaria sinal justamente onde a intenção é removê-lo.
 
-As métricas foram calculadas sobre dois subconjuntos do conjunto de teste: a totalidade das 233 imagens positivas, por ser nelas que existe uma lesão a localizar, e uma amostra aleatória de 400 imagens, para permitir comparação com o protocolo original do artigo.
+As métricas foram calculadas sobre dois subconjuntos do conjunto de teste: a totalidade das 233 imagens positivas, por ser nelas que existe uma lesão a localizar, e uma amostra aleatória de 400 imagens, nas duas camadas descritas na Seção \ref{sec:camada-alvo}. Há uma diferença em relação ao protocolo do artigo: lá a explicação refere-se à classe prevista pelo modelo, enquanto aqui ela é sempre calculada para a classe ``câncer'', inclusive em imagens com baixa probabilidade predita.
 
 \section{Análise de Viés por Subgrupo}
 \label{sec:vies-metodologia}
@@ -343,11 +366,11 @@ O desempenho foi, portanto, estratificado segundo três atributos disponíveis n
 
 Subgrupos com menos de cinco exemplos em qualquer uma das classes são excluídos do cálculo de disparidade e assinalados como não analisáveis nas tabelas. Essa restrição busca evitar a interpretação de estimativas de AUC-ROC obtidas a partir de amostras excessivamente pequenas, nas quais poucos casos podem produzir grande variação nas métricas.
 
-Sobre os subgrupos restantes, computam-se três indicadores de equidade:
+Sobre os subgrupos restantes, computam-se três indicadores de equidade \cite{caton2024fairness}:
 
 \begin{itemize}
     \item \textbf{Disparidade de qualidade preditiva:} a diferença (\textit{gap}) e a razão entre a maior e a menor AUC-ROC observadas entre subgrupos. Mede se o modelo ordena os casos igualmente bem para todas as pacientes;
-    \item \textbf{Violação de \textit{odds} equalizados:} a maior diferença de TPR entre subgrupos no mesmo ponto de operação \cite{hardt2016equality}. Mede se a sensibilidade efetivamente entregue é a mesma para todas;
+    \item \textbf{Violação de \textit{odds} equalizados:} o maior valor entre as diferenças de TPR e de FPR dos subgrupos no mesmo ponto de operação \cite{hardt2016equality}. Mede se a sensibilidade e a taxa de falso alarme são as mesmas para todas; nos atributos analisados, o valor coincide com a diferença de TPR;
     \item \textbf{Regra dos 80\%:} a razão entre a menor e a maior taxa de seleção -- isto é, a proporção de mamas classificadas como positivas em cada subgrupo. Por convenção adotada em auditorias de sistemas automatizados, razões inferiores a $0{,}8$ caracterizam impacto desproporcional.
 \end{itemize}
 
@@ -396,3 +419,5 @@ F_1 = 2 \cdot \frac{\text{Precisão} \cdot \text{Recall}}{\text{Precisão} + \te
 A \textbf{Área Sob a Curva ROC} (\textit{Receiver Operating Characteristic}, AUC-ROC) mede a capacidade do modelo de ranquear corretamente exemplos positivos acima de exemplos negativos, integrando a relação entre Taxa de Verdadeiros Positivos e Taxa de Falsos Positivos ao longo de \emph{todos} os possíveis valores de \textit{threshold} de decisão. Por não depender de um único ponto de corte, a AUC-ROC é considerada uma métrica robusta ao desbalanceamento de classes \cite{hegarcia2009imbalanced}, sendo adotada neste trabalho como a \textbf{métrica principal} de avaliação.
 
 É também a única métrica reportada que não é afetada pela escolha do ponto de operação discutida na Seção \ref{sec:agregacao} -- razão pela qual é a métrica adequada para comparação com a literatura, enquanto \textit{recall}, precisão e F1-score só são comparáveis entre trabalhos que adotem o mesmo critério de corte.
+
+Como referência interna de desempenho, este trabalho adotou AUC-ROC de $0{,}80$ no nível da mama. O valor foi definido pelo próprio trabalho e não decorre de requisito clínico nem de padrão estabelecido na literatura.

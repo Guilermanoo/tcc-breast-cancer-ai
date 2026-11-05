@@ -1,0 +1,121 @@
+{
+  "metricas": {
+    "conv3": {
+      "positivos": {
+        "gradcam": {
+          "avg_drop_pct": 30.88318407535553,
+          "pct_increase_conf": 41.20171666145325
+        },
+        "gradcam++": {
+          "avg_drop_pct": 69.51099038124084,
+          "pct_increase_conf": 11.158798635005951,
+          "win_pct": 19.313304126262665
+        },
+        "n": 233
+      },
+      "amostra_geral": {
+        "gradcam": {
+          "avg_drop_pct": 29.77522611618042,
+          "pct_increase_conf": 45.249998569488525
+        },
+        "gradcam++": {
+          "avg_drop_pct": 40.528351068496704,
+          "pct_increase_conf": 36.250001192092896,
+          "win_pct": 27.75000035762787
+        },
+        "n": 400
+      }
+    },
+    "layer4": {
+      "positivos": {
+        "gradcam": {
+          "avg_drop_pct": 7.417071610689163,
+          "pct_increase_conf": 75.96566677093506
+        },
+        "gradcam++": {
+          "avg_drop_pct": 9.97733548283577,
+          "pct_increase_conf": 70.38626670837402,
+          "win_pct": 7.725322246551514
+        },
+        "n": 233
+      },
+      "amostra_geral": {
+        "gradcam": {
+          "avg_drop_pct": 3.0864041298627853,
+          "pct_increase_conf": 91.50000214576721
+        },
+        "gradcam++": {
+          "avg_drop_pct": 5.165571346879005,
+          "pct_increase_conf": 85.50000190734863,
+          "win_pct": 3.750000149011612
+        },
+        "n": 400
+      }
+    }
+  },
+  "figuras": [
+    {
+      "indice": 129,
+      "cancer": 1,
+      "p_tta": 0.12189685553312302
+    },
+    {
+      "indice": 130,
+      "cancer": 1,
+      "p_tta": 0.045254699885845184
+    },
+    {
+      "indice": 0,
+      "cancer": 0,
+      "p_tta": 0.018571561202406883
+    },
+    {
+      "indice": 1,
+      "cancer": 0,
+      "p_tta": 0.024859348312020302
+    }
+  ],
+  "pico_layer4": {
+    "cancer_0": {
+      "mama": 69,
+      "perto_de_marcacao": 17,
+      "resto_do_fundo": 13,
+      "mapa_vazio": 1,
+      "n": 100
+    },
+    "cancer_1": {
+      "mama": 87,
+      "perto_de_marcacao": 11,
+      "resto_do_fundo": 2,
+      "mapa_vazio": 0,
+      "n": 100
+    }
+  },
+  "por_site": {
+    "1": {
+      "n": 5835,
+      "prevalencia_pct": 2.6049700085689804,
+      "pct_com_marcacao": 89.40874035989718,
+      "media_prob": 0.0851537361741066,
+      "auc_imagem": 0.8021227900386193
+    },
+    "2": {
+      "n": 5144,
+      "prevalencia_pct": 1.5746500777604977,
+      "pct_com_marcacao": 53.69362363919129,
+      "media_prob": 0.08539631962776184,
+      "auc_imagem": 0.749187399263112
+    }
+  },
+  "auc_so_do_site": 0.5617562858003257,
+  "marcacoes": {
+    "pct_imagens_com_marcacao": 72.6751070224975,
+    "prevalencia_com_marcacao_pct": 2.4313823787442037,
+    "prevalencia_sem_marcacao_pct": 1.3,
+    "auc_so_da_marcacao": 0.554081207180394,
+    "auc_modelo_com_marcacao": 0.7808268610664177,
+    "auc_modelo_sem_marcacao": 0.7593848232146105,
+    "media_prob_com_marcacao": 0.09239578992128372,
+    "media_prob_sem_marcacao": 0.06630826741456985
+  }
+}

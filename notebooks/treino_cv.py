@@ -265,7 +265,7 @@ def make_backbone(arch):
     if arch == "resnet50":
         m = models.resnet50(weights=models.ResNet50_Weights.IMAGENET1K_V2)
         m.fc = nn.Sequential(nn.Dropout(0.4), nn.Linear(m.fc.in_features, 1))
-        return m, "fc", lambda b: b.layer4[-1].conv3
+        return m, "fc", lambda b: b.layer4[-1]
 
     if arch == "efficientnet_b0":
         m = models.efficientnet_b0(weights=models.EfficientNet_B0_Weights.IMAGENET1K_V1)
