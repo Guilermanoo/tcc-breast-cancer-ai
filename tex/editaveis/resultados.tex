@@ -170,6 +170,7 @@ A Tabela \ref{tab:camadas} reúne a posição do pico em uma amostra de 200 imag
 \centering
 \caption[Posição do pico do Grad-CAM nas duas camadas]{Posição do pico do Grad-CAM em 200 imagens do conjunto de teste (100 de cada classe), nas duas camadas. ``Pico na mama'' é a porcentagem de imagens cujo máximo do mapa cai na mama; ``Ativação na mama'' é a fração média do mapa contida nela; ``Área da mama'' é a fração média da imagem ocupada pela mama, apresentada como referência.}
 \label{tab:camadas}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}llccc@{}}
 \toprule
 \textbf{Camada} & \textbf{Classe} & \textbf{Pico na mama (\%)} & \textbf{Ativação na mama (\%)} & \textbf{Área da mama (\%)} \\
@@ -185,6 +186,7 @@ A Tabela \ref{tab:camadas} reúne a posição do pico em uma amostra de 200 imag
   & Total    & 77,5 & 72,9 & 37,1 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 \begin{figure}[htb]
@@ -209,6 +211,7 @@ O detector identificou marcação em 72,7\% das 10.979 imagens de teste. A preva
 \centering
 \caption[Desempenho por serviço de origem]{Valores por serviço de origem (\texttt{site\_id}) no conjunto de teste, no nível da imagem.}
 \label{tab:site}
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lrcccc@{}}
 \toprule
 \textbf{Serviço} & \textbf{Imagens} & \textbf{Prevalência (\%)} & \textbf{Com marcação (\%)} & \textbf{Prob. média} & \textbf{AUC-ROC} \\
@@ -217,6 +220,7 @@ O detector identificou marcação em 72,7\% das 10.979 imagens de teste. A preva
 2 & 5.144 & 1,57 & 53,7 & 0,085 & 0,749 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 \section{Avaliação Objetiva das Explicações}
