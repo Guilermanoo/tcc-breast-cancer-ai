@@ -119,7 +119,7 @@ Essa característica torna o Grad-CAM aplicável a praticamente qualquer arquite
 
 Embora o Grad-CAM seja a técnica adotada neste trabalho, o campo de XAI dispõe de outros métodos relevantes, cada um com características e compromissos distintos. O \textbf{Grad-CAM++} \cite{chattopadhay2018grad} estende o Grad-CAM utilizando pesos baseados em gradientes de segunda ordem, obtendo localização mais precisa em cenários com múltiplos objetos ou regiões de interesse sobrepostas. Já o \textbf{LIME} (\textit{Local Interpretable Model-agnostic Explanations}) \cite{ribeiro2016lime} é um método agnóstico à arquitetura que constrói aproximações lineares locais do comportamento do modelo por meio de perturbações na imagem de entrada -- organizadas em superpixels --, estimando quais regiões mais influenciam a predição para uma amostra específica; sua independência de gradientes permite aplicá-lo a qualquer classificador, ao custo de maior variância e custo computacional elevado. O \textbf{SHAP} (\textit{SHapley Additive exPlanations}) \cite{lundberg2017shap} fundamenta-se na teoria dos jogos cooperativos, atribuindo a cada feature uma contribuição marginal consistente e baseada em axiomas de equidade; para imagens, variantes como o KernelSHAP e o DeepSHAP combinam essa fundamentação teórica com aproximações eficientes para redes neurais. Por fim, os \textbf{Integrated Gradients} \cite{sundararajan2017axiomatic} calculam atribuições pixel a pixel integrando os gradientes ao longo de um caminho linear entre uma imagem de referência (\textit{baseline}) e a imagem de entrada, satisfazendo axiomas formais de sensibilidade e invariância de implementação.
 
-A Tabela \ref{tab:comparativo-xai} sintetiza as principais diferenças entre os cinco métodos sob os critérios mais relevantes para aplicações em imagem médica.
+A Tabela \ref{tab:comparativo-xai} sintetiza as principais diferenças entre os seis métodos sob os critérios mais relevantes para aplicações em imagem médica.
 
 \begin{table}[htb]
 \centering
@@ -132,7 +132,7 @@ A Tabela \ref{tab:comparativo-xai} sintetiza as principais diferenças entre os 
 \midrule
 CAM \cite{zhou2016cam} & Pesos de classificação & Não & Não & Exige GAP antes da camada final \\
 Grad-CAM \cite{selvaraju2017grad} & Gradientes de primeira ordem & Sim & Parcial (CNN) & Sem restrição de arquitetura CNN \\
-Grad-CAM++ \cite{chattopadhay2018grad} & Gradientes de segunda ordem & Sim & Parcial (CNN) & Melhor localização em alvos múltiplos \\
+Grad-CAM++ \cite{chattopadhay2018grad} & Gradientes de segunda ordem & Sim & Parcial (CNN) & Extensão do Grad-CAM com ponderação refinada das ativações \\
 LIME \cite{ribeiro2016lime} & Aproximação linear local & Não & Sim & Alta variância; custo computacional elevado \\
 SHAP \cite{lundberg2017shap} & Valores de Shapley & Parcial & Sim & Consistência teórica; lento em imagens \\
 Integrated Gradients \cite{sundararajan2017axiomatic} & Integração de gradientes & Sim & Parcial (CNN) & Satisfaz axiomas de sensibilidade \\
@@ -140,7 +140,17 @@ Integrated Gradients \cite{sundararajan2017axiomatic} & Integração de gradient
 \end{tabularx}
 \end{table}
 
-A escolha pelo Grad-CAM neste trabalho justifica-se pela sua ampla adoção na literatura de diagnóstico por imagem médica, pela facilidade de integração a arquiteturas ResNet já treinadas e pela geração de mapas de calor espacialmente interpretáveis, ainda que de baixa resolução em relação às mamografias. O Grad-CAM++ foi incluído como comparativo, conforme a Seção \ref{sec:gradcampp-metodologia}.
+A escolha pelo Grad-CAM neste trabalho está relacionada à possibilidade de complementar a saída numérica do classificador com uma representação espacial das regiões que exerceram maior influência sobre determinada predição. Enquanto a probabilidade produzida pela ResNet50 informa apenas o grau de associação da imagem com a classe investigada, o mapa de ativação permite examinar onde se concentram as contribuições utilizadas pelo modelo. Essa informação adicional é particularmente relevante em imagens médicas, pois possibilita investigar se a decisão está associada a regiões do tecido mamário ou a padrões potencialmente indesejados, como bordas, fundo da imagem ou outros elementos que não correspondem diretamente a achados anatômicos de interesse. O Grad-CAM é utilizado, portanto, como ferramenta de investigação e auditoria do comportamento do modelo, e não como método automático de localização de lesões. Neste trabalho, o Grad-CAM++ também é empregado como método complementar de explicabilidade, permitindo comparar o comportamento das duas técnicas.
+
+A Figura \ref{fig:exemplo-gradcam} ilustra conceitualmente a informação adicional fornecida pelo Grad-CAM. Enquanto a probabilidade produzida pela ResNet50 informa apenas o grau de associação da imagem com a classe investigada, o mapa de ativação permite examinar em quais regiões da imagem se concentram as ativações associadas à predição analisada. Quando esse mapa é sobreposto à imagem original, torna-se possível relacionar as regiões destacadas às estruturas visíveis no exame. Essa visualização não demonstra, por si só, que a área destacada corresponde a uma lesão ou que possui significado clínico; sua função é permitir a inspeção do padrão espacial associado à decisão do modelo.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figuras/exemplo_gradcam.png}
+\caption[Exemplo conceitual de aplicação do Grad-CAM]{Exemplo conceitual da aplicação do Grad-CAM, apresentando a imagem de entrada, o mapa de ativação produzido a partir da predição do modelo e sua sobreposição à imagem original. Regiões de maior intensidade indicam áreas com maior influência sobre a predição analisada, não devendo ser interpretadas automaticamente como localização de uma lesão.}
+\label{fig:exemplo-gradcam}
+\fonte{Elaborado pelos autores (2026).}
+\end{figure}
 
 \section{Viés, Calibração e Generalização em IA Aplicada à Mamografia}
 \label{sec:vies-calibracao}
@@ -149,7 +159,17 @@ Além do desempenho preditivo global, a adoção responsável de sistemas de IA 
 
 \subsection{Viés e Equidade Algorítmica}
 
-Modelos treinados em bases populacionais heterogêneas podem apresentar desempenho substancialmente desigual entre subgrupos definidos por características como faixa etária, densidade mamária (classificação BI-RADS A--D) ou etnia. No contexto do dataset RSNA, \citeonline{kundu2025bias} identificaram que os melhores modelos da competição apresentam redução de desempenho mensurável em pacientes com densidade mamária elevada (categorias C e D) e em determinadas faixas etárias, mesmo quando a AUC-ROC global permanece alta. Esse resultado evidencia que métricas globais podem mascarar disparidades clinicamente relevantes: um sistema que funciona bem na média, mas falha sistematicamente em pacientes de alto risco, não é adequado para uso clínico assistido. A análise de equidade pressupõe a estratificação das métricas por subgrupo; neste trabalho, os metadados de idade e densidade mamária disponíveis no dataset RSNA (Seção \ref{sec:dataset}) são utilizados para conduzir essa análise, descrita na Seção \ref{sec:vies-metodologia}.
+\subsection{Viés e Equidade Algorítmica}
+
+Modelos de Inteligência Artificial podem apresentar desempenho diferente entre grupos de pacientes mesmo quando a métrica global parece satisfatória. Em aplicações médicas, esse comportamento é particularmente relevante porque uma média agregada pode ocultar situações em que determinado subgrupo apresenta maior proporção de erros ou menor capacidade discriminativa. Por esse motivo, a avaliação de um sistema não deve considerar apenas seu desempenho geral, mas também investigar se suas métricas permanecem relativamente consistentes entre grupos com características distintas.
+
+O termo \textbf{**viés algorítmico**} pode estar relacionado a diferentes etapas do desenvolvimento do modelo. A própria composição do conjunto de dados pode produzir representações desiguais entre grupos; determinadas características podem estar associadas a diferentes níveis de dificuldade da tarefa; e o modelo pode aprender correlações presentes nos dados que não correspondem necessariamente aos padrões clínicos de interesse. Assim, a observação de uma diferença de desempenho entre subgrupos constitui um sinal que merece investigação, mas não permite, isoladamente, determinar sua causa ou concluir que o modelo aprendeu um viés específico.
+
+Na mamografia, características como idade e densidade mamária são particularmente relevantes para esse tipo de análise. Mamas mais densas apresentam maior proporção de tecido fibroglandular, que possui maior radiopacidade e pode dificultar a visualização de determinadas alterações. Além disso, a distribuição das características clínicas e dos casos positivos pode variar entre os subgrupos avaliados. Estudos sobre modelos de detecção de câncer de mama mostram que diferenças de desempenho podem persistir mesmo quando a métrica global permanece elevada, reforçando a importância de análises estratificadas \cite{kundu2025bias}.
+
+A análise de viés também pode ser complementada por técnicas de explicabilidade. Enquanto a estratificação das métricas permite identificar \textit{*onde*} o desempenho difere entre grupos, técnicas como o Grad-CAM podem auxiliar na investigação de \textit{*como*} o modelo distribui espacialmente suas ativações durante determinadas predições. Entretanto, mapas de ativação não permitem estabelecer diretamente a causa de uma disparidade entre subgrupos. Sua utilidade, nesse contexto, está em fornecer uma evidência adicional para auditoria do comportamento do modelo e para a formulação de hipóteses que possam ser avaliadas em experimentos posteriores.
+
+Neste trabalho, a análise de equidade é realizada a partir dos metadados disponíveis no conjunto RSNA, com estratificação do desempenho principalmente por faixa etária, densidade mamária e presença de implante. São examinadas diferenças em métricas como AUC-ROC, taxa de verdadeiros positivos e taxa de seleção entre os subgrupos que apresentam quantidade suficiente de exemplos positivos e negativos. Os resultados são interpretados como indicadores de disparidade no conjunto analisado, e não como demonstração isolada de causalidade ou de inequidade clínica.
 
 \subsection{Calibração de Probabilidades}
 

@@ -7,6 +7,42 @@ O câncer de mama constitui um dos principais problemas de saúde pública relac
 
 A mamografia é um dos principais exames empregados no rastreamento do câncer de mama e permite a identificação de alterações como massas, microcalcificações, assimetrias e distorções arquiteturais. Sua interpretação, entretanto, pode ser desafiadora. A sobreposição de estruturas glandulares, as diferenças de densidade mamária entre pacientes e a sutileza de determinados achados podem dificultar a identificação e a caracterização de alterações relevantes, contribuindo para a ocorrência de falsos negativos e falsos positivos.
 
+Na mamografia de rastreamento, o radiologista não avalia apenas a presença de uma alteração, mas também suas características morfológicas e sua relação com o restante do tecido mamário. Aspectos como forma, margens, distribuição, densidade e correspondência entre diferentes incidências contribuem para determinar o grau de suspeição de um achado. Quando disponíveis, exames anteriores também podem ser utilizados para verificar estabilidade ou mudanças ao longo do tempo. Essas informações orientam a avaliação radiológica, mas um achado suspeito, isoladamente, não corresponde à confirmação de câncer.
+
+No exame de rastreamento, cada mama é usualmente representada por duas incidências principais: a crânio-caudal (CC) e a médio-lateral oblíqua (MLO). Essas projeções apresentam o tecido mamário sob ângulos distintos e permitem ao radiologista comparar a posição e a aparência dos achados entre as imagens. A incidência MLO também inclui parte da musculatura peitoral e da região axilar, enquanto a incidência CC fornece uma visualização complementar do tecido em outra orientação. A utilização conjunta das incidências é importante porque uma alteração pode estar mais evidente em uma projeção do que em outra.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{figuras/mamografia_cc_mlo.png}
+\caption[Mamografia nas incidências CC e MLO]{Exemplo de mamografia digital da mama direita nas incidências crânio-caudal (CC) e médio-lateral oblíqua (MLO). As duas projeções permitem observar o tecido mamário sob diferentes orientações, sendo utilizadas de forma complementar na avaliação radiológica. Na incidência MLO, observa-se também a projeção do músculo peitoral.}
+\label{fig:mamografia-cc-mlo}
+\fonte{Adaptado de Justaniah et al. (2022), sob licença Creative Commons Attribution 4.0 (CC BY 4.0).}
+\end{figure}
+
+A Figura \ref{fig:mamografia-cc-mlo} ilustra as duas principais incidências utilizadas no exame mamográfico. Durante a interpretação, o radiologista não procura apenas uma região isolada, mas avalia o padrão global do tecido e investiga alterações como massas, calcificações, assimetrias e distorções arquiteturais. A comparação entre as incidências auxilia a verificar se determinado achado permanece visível em diferentes projeções e a compreender melhor sua localização e suas características. Ainda assim, um achado suspeito na mamografia não constitui, isoladamente, confirmação de câncer, podendo exigir avaliação complementar ou confirmação histopatológica.
+
+Para padronizar a descrição dos achados e sua relação com a conduta clínica, o American College of Radiology utiliza o sistema BI-RADS (\textit{Breast Imaging Reporting and Data System}). O BI-RADS não representa apenas uma escala de probabilidade de câncer: suas categorias sintetizam a avaliação radiológica e estão associadas a recomendações de acompanhamento ou investigação. A Tabela \ref{tab:birads-avaliacao} apresenta uma visão resumida das categorias de avaliação utilizadas em mamografia.
+
+\begin{table}[htb]
+\centering
+\caption{Resumo das categorias de avaliação BI-RADS em mamografia e de suas implicações gerais para o acompanhamento clínico.}
+\label{tab:birads-avaliacao}
+\begin{tabular}{p{1.2cm} p{4.2cm} p{7.2cm}}
+\hline
+\textbf{Categoria} & \textbf{Avaliação} & \textbf{Interpretação e conduta geral} \\
+\hline
+0 & Avaliação incompleta & Necessidade de imagens adicionais ou comparação com exames anteriores antes da definição de uma categoria final. \\
+1 & Negativo & Ausência de achados suspeitos; manutenção do rastreamento de rotina. \\
+2 & Achado benigno & Presença de alteração com características benignas; manutenção do rastreamento de rotina. \\
+3 & Provavelmente benigno & Achado com baixa probabilidade de malignidade; acompanhamento em intervalo reduzido. \\
+4 & Achado suspeito & Alteração que requer investigação adicional e para a qual a realização de biópsia pode ser considerada. \\
+5 & Altamente sugestivo de malignidade & Achado com elevada suspeição de malignidade, demandando investigação e conduta apropriadas. \\
+6 & Malignidade conhecida por biópsia & Caso com diagnóstico maligno previamente confirmado histopatologicamente. \\
+\hline
+\end{tabular}
+
+\fonte{Adaptado do American College of Radiology (BI-RADS) e do National Cancer Institute.}
+
 A presença de uma alteração mamográfica não corresponde, por si só, à confirmação de câncer. Na prática clínica, os achados são interpretados por radiologistas e organizados por sistemas padronizados como o \textit{Breast Imaging Reporting and Data System} (BI-RADS), desenvolvido pelo American College of Radiology. O BI-RADS padroniza a terminologia utilizada nos exames de imagem da mama, estabelece categorias de avaliação e associa os achados radiológicos a recomendações de manejo \cite{destounis2025birads}. Dependendo da avaliação realizada, a paciente pode continuar o rastreamento habitual, realizar exames complementares, ser acompanhada em intervalo reduzido ou, diante de achados suficientemente suspeitos, ser encaminhada para investigação histopatológica por biópsia \cite{nci2026mammograms}.
 
 Esse fluxo evidencia que a interpretação de uma mamografia está inserida em um processo clínico mais amplo e não pode ser reduzida a uma decisão binária isolada. O radiologista considera os achados da imagem em conjunto com outras informações disponíveis e define a conduta adequada para cada situação. Nesse contexto, técnicas de Inteligência Artificial têm sido investigadas como ferramentas capazes de auxiliar na análise automatizada de imagens médicas, funcionando como uma segunda leitura computacional e fornecendo informações adicionais para a avaliação especializada \cite{litjens2017survey}.
@@ -26,6 +62,16 @@ Além da interpretabilidade, modelos aplicados à mamografia enfrentam desafios 
 Neste trabalho, busca-se explorar conjuntamente dois aspectos principais: a capacidade de um modelo de \textit{Deep Learning} distinguir mamografias associadas à presença ou ausência de câncer em um cenário fortemente desbalanceado e as informações fornecidas por técnicas de explicabilidade sobre os padrões visuais que influenciam suas decisões.
 
 Dessa forma, a contribuição proposta não consiste apenas na aplicação de uma arquitetura de classificação ao conjunto de dados utilizado. O trabalho investiga simultaneamente o desempenho preditivo do modelo e seu comportamento sob uma perspectiva de explicabilidade, buscando compreender não apenas os resultados produzidos, mas também quais regiões da imagem exercem influência sobre suas predições. A arquitetura ResNet50, o aprendizado por transferência e a técnica Grad-CAM constituem os instrumentos metodológicos adotados para conduzir essa investigação.
+
+A Figura \ref{fig:fluxo-geral} apresenta uma visão geral do fluxo adotado neste trabalho. Inicialmente, as mamografias passam pelas etapas de pré-processamento e são utilizadas como entrada para uma rede ResNet50 adaptada à classificação binária. O modelo produz uma probabilidade para cada imagem e, posteriormente, as predições correspondentes às incidências de uma mesma mama são agregadas para obtenção do escore utilizado na avaliação final. Paralelamente, técnicas de explicabilidade, como o Grad-CAM, são aplicadas às predições do modelo com o objetivo de investigar quais regiões da imagem contribuíram para suas decisões. Essas explicações não modificam o resultado da classificação e são utilizadas neste trabalho como instrumento de análise do comportamento do modelo.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/fluxo_geral.png}
+\caption[Visão geral do fluxo proposto]{Visão geral do fluxo proposto para classificação e análise de mamografias, desde o pré-processamento das imagens até a classificação por ResNet50, agregação das predições por mama e geração dos mapas de explicabilidade por Grad-CAM.}
+\label{fig:fluxo-geral}
+\fonte{Elaborado pelos autores (2026).}
+\end{figure}
 
 \section{Pergunta de Pesquisa}
 \label{sec:pergunta}
