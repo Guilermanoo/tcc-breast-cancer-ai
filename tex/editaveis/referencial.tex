@@ -23,6 +23,7 @@ Dessa forma, existe um fluxo de investigação entre a realização da mamografi
 \includegraphics[width=0.9\textwidth]{figuras/pipeline_mamografia.png}
 \caption[Fluxo simplificado do processo de detecção de câncer de mama por mamografia]{Fluxo simplificado do processo de detecção de câncer de mama por mamografia, desde a realização do exame até a classificação pelo modelo de Inteligência Artificial.}
 \label{fig:pipeline_mamografia}
+\fonte{Elaborado pelos autores (2026).}
 \end{figure}
 
 É importante distinguir as categorias de \textit{avaliação} BI-RADS das categorias de \textit{densidade mamária} utilizadas pelo mesmo sistema. Enquanto as categorias numéricas de 0 a 6 representam a avaliação radiológica e estão associadas à conduta, a composição mamária é descrita em quatro categorias identificadas pelas letras A, B, C e D. A categoria A corresponde a mamas predominantemente adiposas; a categoria B, à presença de áreas dispersas de tecido fibroglandular; a categoria C, a mamas heterogeneamente densas; e a categoria D, a mamas extremamente densas. As categorias C e D são consideradas mamas densas \cite{nci2025densebreasts}. Essas classificações não representam níveis crescentes de suspeita de câncer e, portanto, não devem ser confundidas com as categorias numéricas de avaliação BI-RADS.
@@ -50,6 +51,7 @@ A Figura \ref{fig:evolucao_cnns} apresenta a evolução das principais arquitetu
 \includegraphics[width=0.95\textwidth]{figuras/linha_tempo_cnns.png}
 \caption[Evolução das principais arquiteturas de CNNs, de 1998 a 2022]{Evolução das principais arquiteturas de Redes Neurais Convolucionais (CNNs), desde a LeNet (1998) até a ConvNeXt (2022), destacando os avanços que contribuíram para o desenvolvimento da ResNet50 empregada neste trabalho.}
 \label{fig:evolucao_cnns}
+\fonte{Elaborado pelos autores (2026).}
 \end{figure}
 
 Paralelamente à evolução das arquiteturas, consolidou-se o paradigma do \textit{Transfer Learning} \cite{panyang2010survey}, no qual uma rede pré-treinada em um dataset generalista de larga escala (como o ImageNet) é reaproveitada como ponto de partida para tarefas com volumes de dados rotulados muito menores -- exatamente o cenário enfrentado por bases médicas, em que a anotação de exames exige especialistas e é custosa em tempo e recursos. A revisão de \citeonline{litjens2017survey} demonstra que, a partir de 2015, CNNs pré-treinadas e ajustadas por \textit{Transfer Learning} tornaram-se o estado da arte em praticamente todos os subdomínios de imagem médica, incluindo radiografia, tomografia computadorizada, ressonância magnética e mamografia digital, motivando a escolha metodológica deste trabalho pela arquitetura ResNet50 pré-treinada.
@@ -156,8 +158,6 @@ A Figura \ref{fig:exemplo-gradcam} ilustra conceitualmente a informação adicio
 \label{sec:vies-calibracao}
 
 Além do desempenho preditivo global, a adoção responsável de sistemas de IA em radiologia exige atenção a três eixos frequentemente negligenciados: o viés algorítmico por subgrupo, a calibração das probabilidades estimadas e a capacidade de generalização a populações externas ao conjunto de treinamento.
-
-\subsection{Viés e Equidade Algorítmica}
 
 \subsection{Viés e Equidade Algorítmica}
 
