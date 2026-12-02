@@ -23,6 +23,7 @@ Dessa forma, existe um fluxo de investigação entre a realização da mamografi
 \includegraphics[width=0.9\textwidth]{figuras/pipeline_mamografia.png}
 \caption[Fluxo simplificado do processo de detecção de câncer de mama por mamografia]{Fluxo simplificado do processo de detecção de câncer de mama por mamografia, desde a realização do exame até a classificação pelo modelo de Inteligência Artificial.}
 \label{fig:pipeline_mamografia}
+\fonte{Elaborado pelos autores (2026).}
 \end{figure}
 
 É importante distinguir as categorias de \textit{avaliação} BI-RADS das categorias de \textit{densidade mamária} utilizadas pelo mesmo sistema. Enquanto as categorias numéricas de 0 a 6 representam a avaliação radiológica e estão associadas à conduta, a composição mamária é descrita em quatro categorias identificadas pelas letras A, B, C e D. A categoria A corresponde a mamas predominantemente adiposas; a categoria B, à presença de áreas dispersas de tecido fibroglandular; a categoria C, a mamas heterogeneamente densas; e a categoria D, a mamas extremamente densas. As categorias C e D são consideradas mamas densas \cite{nci2025densebreasts}. Essas classificações não representam níveis crescentes de suspeita de câncer e, portanto, não devem ser confundidas com as categorias numéricas de avaliação BI-RADS.
@@ -50,6 +51,7 @@ A Figura \ref{fig:evolucao_cnns} apresenta a evolução das principais arquitetu
 \includegraphics[width=0.95\textwidth]{figuras/linha_tempo_cnns.png}
 \caption[Evolução das principais arquiteturas de CNNs, de 1998 a 2022]{Evolução das principais arquiteturas de Redes Neurais Convolucionais (CNNs), desde a LeNet (1998) até a ConvNeXt (2022), destacando os avanços que contribuíram para o desenvolvimento da ResNet50 empregada neste trabalho.}
 \label{fig:evolucao_cnns}
+\fonte{Elaborado pelos autores (2026).}
 \end{figure}
 
 Paralelamente à evolução das arquiteturas, consolidou-se o paradigma do \textit{Transfer Learning} \cite{panyang2010survey}, no qual uma rede pré-treinada em um dataset generalista de larga escala (como o ImageNet) é reaproveitada como ponto de partida para tarefas com volumes de dados rotulados muito menores -- exatamente o cenário enfrentado por bases médicas, em que a anotação de exames exige especialistas e é custosa em tempo e recursos. A revisão de \citeonline{litjens2017survey} demonstra que, a partir de 2015, CNNs pré-treinadas e ajustadas por \textit{Transfer Learning} tornaram-se o estado da arte em praticamente todos os subdomínios de imagem médica, incluindo radiografia, tomografia computadorizada, ressonância magnética e mamografia digital, motivando a escolha metodológica deste trabalho pela arquitetura ResNet50 pré-treinada.
@@ -111,36 +113,95 @@ Essa lacuna motiva a utilização de técnicas de Inteligência Artificial Expli
 \section{Grad-CAM e Explicabilidade em IA Médica}
 \label{sec:gradcam-revisao}
 
-A elevada capacidade preditiva das CNNs é acompanhada por uma limitação relevante para aplicações clínicas: sua natureza de ``caixa-preta''. A complexidade e a não linearidade dessas arquiteturas dificultam a compreensão dos critérios utilizados durante o processo de classificação, fator especialmente crítico em medicina, onde a confiança do profissional de saúde na ferramenta depende da transparência das decisões.
+\subsection{O problema da caixa-preta em modelos de Deep Learning}
 
-Nesse contexto, surgem os métodos de Inteligência Artificial Explicável (\textit{Explainable Artificial Intelligence} -- XAI). Dentre eles, destaca-se o \textbf{Grad-CAM} (\textit{Gradient-weighted Class Activation Mapping}), proposto por \citeonline{selvaraju2017grad}. O método generaliza a técnica anterior de \textit{Class Activation Mapping} (CAM), removendo a exigência de uma arquitetura específica com camada de \textit{Global Average Pooling} antes da camada de saída. O Grad-CAM calcula os gradientes da pontuação de uma classe de interesse em relação aos mapas de ativação de uma camada convolucional escolhida; esses gradientes são agregados por meio de uma média global (\textit{global average pooling}), gerando pesos de importância para cada mapa de ativação, que são combinados e passados por uma função ReLU para produzir um mapa de calor que evidencia as regiões da imagem mais relevantes para a decisão do modelo.
+O uso de modelos de \textit{Deep Learning}, em especial Redes Neurais Convolucionais, tem proporcionado avanços relevantes na análise automatizada de imagens médicas. Entretanto, apesar de sua elevada capacidade preditiva, esses modelos apresentam uma limitação importante: o grande número de parâmetros e a natureza não linear das representações aprendidas dificultam a interpretação direta dos critérios utilizados para produzir uma predição.
 
-Essa característica torna o Grad-CAM aplicável a praticamente qualquer arquitetura convolucional já treinada, sem necessidade de retraining ou de modificações estruturais -- o que viabiliza sua aplicação direta sobre a ResNet50 utilizada neste trabalho, conforme descrito na Seção \ref{sec:gradcam-metodologia}. Na literatura de diagnóstico por imagem, o método tem sido utilizado tanto para fins de interpretabilidade quanto como ferramenta auxiliar na auditoria de viés algorítmico, como evidenciado por \citeonline{kundu2025bias} ao relacionar disparidades de desempenho entre subgrupos a padrões de ativação espacialmente inconsistentes. De forma geral, a literatura converge para o entendimento de que a combinação entre alto desempenho preditivo e explicabilidade é um requisito cada vez mais central para a adoção clínica responsável de sistemas de Inteligência Artificial em radiologia.
+Esse comportamento é frequentemente descrito como o problema da ``caixa-preta''. Em termos práticos, é possível observar a imagem fornecida ao modelo e a saída produzida, mas não é possível determinar diretamente quais características visuais foram responsáveis pela decisão. Assim, ainda que o modelo apresente bom desempenho estatístico, permanece pouco transparente o processo pelo qual ele chegou ao resultado.
 
-Embora o Grad-CAM seja a técnica adotada neste trabalho, o campo de XAI dispõe de outros métodos relevantes, cada um com características e compromissos distintos. O \textbf{Grad-CAM++} \cite{chattopadhay2018grad} estende o Grad-CAM utilizando pesos baseados em gradientes de segunda ordem, obtendo localização mais precisa em cenários com múltiplos objetos ou regiões de interesse sobrepostas. Já o \textbf{LIME} (\textit{Local Interpretable Model-agnostic Explanations}) \cite{ribeiro2016lime} é um método agnóstico à arquitetura que constrói aproximações lineares locais do comportamento do modelo por meio de perturbações na imagem de entrada -- organizadas em superpixels --, estimando quais regiões mais influenciam a predição para uma amostra específica; sua independência de gradientes permite aplicá-lo a qualquer classificador, ao custo de maior variância e custo computacional elevado. O \textbf{SHAP} (\textit{SHapley Additive exPlanations}) \cite{lundberg2017shap} fundamenta-se na teoria dos jogos cooperativos, atribuindo a cada feature uma contribuição marginal consistente e baseada em axiomas de equidade; para imagens, variantes como o KernelSHAP e o DeepSHAP combinam essa fundamentação teórica com aproximações eficientes para redes neurais. Por fim, os \textbf{Integrated Gradients} \cite{sundararajan2017axiomatic} calculam atribuições pixel a pixel integrando os gradientes ao longo de um caminho linear entre uma imagem de referência (\textit{baseline}) e a imagem de entrada, satisfazendo axiomas formais de sensibilidade e invariância de implementação.
+Essa limitação é particularmente relevante em aplicações médicas. Uma classificação correta, isoladamente, não permite concluir que o modelo tenha utilizado características relacionadas à alteração de interesse, pois sua decisão também pode ser influenciada por estruturas anatômicas inespecíficas, artefatos de aquisição, marcas presentes na imagem ou correlações específicas do conjunto de dados. Nessas situações, mesmo um desempenho quantitativo aparentemente satisfatório pode não representar um comportamento suficientemente confiável para utilização em cenários reais.
 
-A Tabela \ref{tab:comparativo-xai} sintetiza as principais diferenças entre os cinco métodos sob os critérios mais relevantes para aplicações em imagem médica.
+No contexto da medicina, esse problema afeta diretamente a avaliação e a utilização de sistemas de apoio baseados em Inteligência Artificial. A dificuldade de compreender os fatores associados às predições limita a capacidade de especialistas auditarem o comportamento do modelo, identificarem padrões potencialmente indesejados e avaliarem se as decisões se apoiam em informações compatíveis com a tarefa proposta. Em um domínio de alto risco como a saúde, essa possibilidade de análise crítica é especialmente relevante antes de qualquer aplicação do sistema como ferramenta de apoio à decisão.
+
+Dessa forma, a avaliação de modelos aplicados a imagens médicas não deve se limitar exclusivamente às métricas quantitativas de classificação. Também é importante investigar quais regiões da imagem exercem maior influência sobre as predições e verificar se o modelo apresenta padrões de comportamento que mereçam análise adicional.
+
+A Figura \ref{fig:caixa-preta-xai} sintetiza esse problema no contexto deste trabalho, representando a mamografia fornecida como entrada, o modelo de \textit{Deep Learning}, sua classificação binária e a utilização de técnicas de Inteligência Artificial Explicável para investigar espacialmente as regiões associadas à predição.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figuras/caixa_preta_xai.png}
+\caption[Uso de técnicas de XAI para investigar as regiões que influenciam a classificação em mamografias]{Uso de técnicas de Inteligência Artificial Explicável para investigar as regiões da imagem que influenciam a classificação realizada por um modelo de \textit{Deep Learning} em mamografias.}
+\label{fig:caixa-preta-xai}
+\fonte{Elaborado pelos autores (2026).}
+\end{figure}
+
+\subsection{Técnicas de Inteligência Artificial Explicável}
+
+Nesse contexto, surgem os métodos de Inteligência Artificial Explicável (\textit{*Explainable Artificial Intelligence*} -- XAI). Dentre eles, destaca-se o \textbf{Grad-CAM} (\textit{*Gradient-weighted Class Activation Mapping*}), proposto por \citeonline{selvaraju2017grad}. O método generaliza a técnica anterior de \textit{*Class Activation Mapping*} (CAM), removendo a exigência de uma arquitetura específica com camada de \textit{*Global Average Pooling*} antes da camada de saída. O Grad-CAM calcula os gradientes da pontuação de uma classe de interesse em relação aos mapas de ativação de uma camada convolucional escolhida; esses gradientes são agregados por meio de uma média global (\textit{*global average pooling*}), gerando pesos de importância para cada mapa de ativação, que são combinados e passados por uma função ReLU para produzir um mapa de calor que evidencia as regiões da imagem mais relevantes para a decisão do modelo.
+
+Essa característica permite aplicar o Grad-CAM a diferentes arquiteturas convolucionais já treinadas sem necessidade de retreinamento ou de alterações estruturais no modelo, o que viabiliza sua aplicação à ResNet50 utilizada neste trabalho, conforme descrito na Seção \ref{sec:gradcam-metodologia}. Na literatura de diagnóstico por imagem, métodos de explicabilidade também têm sido utilizados como instrumentos complementares de investigação do comportamento de modelos e de possíveis diferenças entre subgrupos, como discutido por \citeonline{kundu2025bias}.
+
+Embora o Grad-CAM seja a técnica adotada neste trabalho, o campo de XAI dispõe de outros métodos relevantes, cada um com características e compromissos distintos. O \textbf{Grad-CAM++} \cite{chattopadhay2018grad} estende o Grad-CAM utilizando pesos baseados em gradientes de segunda ordem, obtendo localização mais precisa em cenários com múltiplos objetos ou regiões de interesse sobrepostas. Já o \textbf{**LIME**} (\textit{*Local Interpretable Model-agnostic Explanations*}) \cite{ribeiro2016lime} é um método agnóstico à arquitetura que constrói aproximações lineares locais do comportamento do modelo por meio de perturbações na imagem de entrada -- organizadas em superpixels --, estimando quais regiões mais influenciam a predição para uma amostra específica; sua independência de gradientes permite aplicá-lo a qualquer classificador, ao custo de maior variância e custo computacional elevado. O \textbf{**SHAP**} (\textit{*SHapley Additive exPlanations*}) \cite{lundberg2017shap} fundamenta-se na teoria dos jogos cooperativos, atribuindo a cada feature uma contribuição marginal consistente e baseada em axiomas de equidade; para imagens, variantes como o KernelSHAP e o DeepSHAP combinam essa fundamentação teórica com aproximações eficientes para redes neurais. Por fim, os \textbf{**Integrated Gradients**} \cite{sundararajan2017axiomatic} calculam atribuições pixel a pixel integrando os gradientes ao longo de um caminho linear entre uma imagem de referência (\textit{*baseline*}) e a imagem de entrada, satisfazendo axiomas formais de sensibilidade e invariância de implementação.
+
+A Tabela \ref{tab:comparativo-xai} sintetiza as principais diferenças entre os seis métodos sob os critérios mais relevantes para aplicações em imagem médica.
 
 \begin{table}[htb]
 \centering
 \small
 \caption[Comparação conceitual entre técnicas de Inteligência Artificial Explicável para imagens médicas]{Comparação conceitual entre as principais técnicas de XAI aplicáveis a redes neurais convolucionais em imagem médica. ``Depende de gradientes'' indica se o método requer acesso aos gradientes da rede; ``Livre de arquitetura'' indica se pode ser aplicado a qualquer modelo caixa-preta.}
 \label{tab:comparativo-xai}
-\begin{tabularx}{\textwidth}{@{}p{0.22\textwidth}p{0.18\textwidth}p{0.16\textwidth}p{0.16\textwidth}X@{}}
+
+\begin{tabularx}{\textwidth}{@{}p{0.18\textwidth}p{0.20\textwidth}p{0.15\textwidth}p{0.15\textwidth}X@{}}
 \toprule
-\textbf{Método} & \textbf{Base teórica} & \textbf{Depende de gradientes} & \textbf{Livre de arquitetura} & \textbf{Observação} \\
+\textbf{Método} &
+\textbf{Base teórica} &
+\textbf{Depende de gradientes} &
+\textbf{Livre de arquitetura} &
+\textbf{Observação} \\
 \midrule
-CAM \cite{zhou2016cam} & Pesos de classificação & Não & Não & Exige GAP antes da camada final \\
-Grad-CAM \cite{selvaraju2017grad} & Gradientes de primeira ordem & Sim & Parcial (CNN) & Sem restrição de arquitetura CNN \\
-Grad-CAM++ \cite{chattopadhay2018grad} & Gradientes de segunda ordem & Sim & Parcial (CNN) & Melhor localização em alvos múltiplos \\
-LIME \cite{ribeiro2016lime} & Aproximação linear local & Não & Sim & Alta variância; custo computacional elevado \\
-SHAP \cite{lundberg2017shap} & Valores de Shapley & Parcial & Sim & Consistência teórica; lento em imagens \\
-Integrated Gradients \cite{sundararajan2017axiomatic} & Integração de gradientes & Sim & Parcial (CNN) & Satisfaz axiomas de sensibilidade \\
+
+CAM \cite{zhou2016cam} &
+Pesos de classificação &
+Não &
+Não &
+Exige \textit{Global Average Pooling} antes da camada final. \\
+
+Grad-CAM \cite{selvaraju2017grad} &
+Gradientes de primeira ordem &
+Sim &
+Não &
+Produz mapas de ativação discriminativos sem necessidade de retreinamento da CNN. \\
+
+Grad-CAM++ \cite{chattopadhay2018grad} &
+Gradientes de ordem superior &
+Sim &
+Não &
+Extensão do Grad-CAM com ponderação refinada das ativações. \\
+
+LIME \cite{ribeiro2016lime} &
+Aproximação linear local &
+Não &
+Sim &
+Explica localmente a predição por meio de perturbações da entrada. \\
+
+SHAP \cite{lundberg2017shap} &
+Valores de Shapley &
+Parcial &
+Sim &
+Fornece atribuições de importância fundamentadas na teoria dos jogos cooperativos. \\
+
+Integrated Gradients \cite{sundararajan2017axiomatic} &
+Integração de gradientes &
+Sim &
+Não &
+Calcula atribuições ao longo de um caminho entre uma referência e a entrada. \\
+
 \bottomrule
 \end{tabularx}
-\end{table}
 
-A escolha pelo Grad-CAM neste trabalho justifica-se pela sua ampla adoção na literatura de diagnóstico por imagem médica, pela facilidade de integração a arquiteturas ResNet já treinadas e pela geração de mapas de calor espacialmente interpretáveis, ainda que de baixa resolução em relação às mamografias. O Grad-CAM++ foi incluído como comparativo, conforme a Seção \ref{sec:gradcampp-metodologia}.
+\fonte{Elaborado pelos autores (2026), com base em \citeonline{zhou2016cam}, \citeonline{selvaraju2017grad}, \citeonline{chattopadhay2018grad}, \citeonline{ribeiro2016lime}, \citeonline{lundberg2017shap} e \citeonline{sundararajan2017axiomatic}.}
+
+\end{table}
 
 \section{Viés, Calibração e Generalização em IA Aplicada à Mamografia}
 \label{sec:vies-calibracao}
@@ -149,18 +210,37 @@ Além do desempenho preditivo global, a adoção responsável de sistemas de IA 
 
 \subsection{Viés e Equidade Algorítmica}
 
-Modelos treinados em bases populacionais heterogêneas podem apresentar desempenho substancialmente desigual entre subgrupos definidos por características como faixa etária, densidade mamária (classificação BI-RADS A--D) ou etnia. No contexto do dataset RSNA, \citeonline{kundu2025bias} identificaram que os melhores modelos da competição apresentam redução de desempenho mensurável em pacientes com densidade mamária elevada (categorias C e D) e em determinadas faixas etárias, mesmo quando a AUC-ROC global permanece alta. Esse resultado evidencia que métricas globais podem mascarar disparidades clinicamente relevantes: um sistema que funciona bem na média, mas falha sistematicamente em pacientes de alto risco, não é adequado para uso clínico assistido. A análise de equidade pressupõe a estratificação das métricas por subgrupo; neste trabalho, os metadados de idade e densidade mamária disponíveis no dataset RSNA (Seção \ref{sec:dataset}) são utilizados para conduzir essa análise, descrita na Seção \ref{sec:vies-metodologia}.
+Modelos de Inteligência Artificial podem apresentar desempenho diferente entre grupos de pacientes mesmo quando a métrica global parece satisfatória. Em aplicações que afetam diretamente indivíduos, uma avaliação agregada pode ocultar situações em que determinados grupos apresentam maior proporção de erros ou menor qualidade preditiva. Por esse motivo, a literatura sobre equidade em Aprendizado de Máquina destaca a importância de avaliar o comportamento dos modelos entre grupos distintos, considerando não apenas o desempenho global, mas também possíveis disparidades nas métricas obtidas \cite{caton2024fairness,du2022algorithmic,barocas2023fairness}.
+
+O termo \textbf{**viés algorítmico**} pode estar relacionado a diferentes etapas do desenvolvimento de um sistema de Aprendizado de Máquina. A composição do conjunto de dados pode resultar em representação desigual entre grupos, características presentes nos dados podem estar associadas a diferentes níveis de dificuldade da tarefa e o modelo pode aprender correlações que não correspondem necessariamente aos padrões de interesse. Além disso, diferentes conceitos e métricas de equidade representam propriedades distintas e nem sempre são simultaneamente satisfeitos. Dessa forma, a observação de uma diferença de desempenho entre subgrupos constitui um sinal que merece investigação, mas não permite, isoladamente, estabelecer sua causa ou concluir que o modelo apresenta inequidade clínica \cite{caton2024fairness,barocas2023fairness,du2022algorithmic}.
+
+Na mamografia, características como idade e densidade mamária são particularmente relevantes para esse tipo de análise. Mamas mais densas apresentam maior proporção de tecido fibroglandular, cuja radiopacidade pode dificultar a visualização de determinadas alterações \cite{nci2025densebreasts}. Além disso, a distribuição das características clínicas e dos casos positivos pode variar entre os subgrupos avaliados. Estudos envolvendo modelos de detecção de câncer de mama mostram que diferenças de desempenho podem persistir entre grupos mesmo quando a métrica global permanece elevada, reforçando a importância de análises estratificadas \cite{kundu2025bias}.
+
+A análise de possíveis disparidades também pode ser complementada por técnicas de explicabilidade. Enquanto a estratificação das métricas permite identificar \textit{*onde*} o desempenho difere entre grupos, técnicas como o Grad-CAM permitem investigar espacialmente quais regiões das imagens exercem maior influência sobre determinadas predições. O trabalho original do Grad-CAM demonstra que esse tipo de visualização pode auxiliar na investigação de modos de falha e de padrões associados ao conjunto de dados \cite{selvaraju2017grad}. No contexto de análises por subgrupo, essas explicações podem fornecer informações adicionais para a auditoria do comportamento do modelo \cite{kundu2025bias}. Entretanto, mapas de ativação não permitem estabelecer diretamente a causa de uma disparidade observada; sua função, nesse contexto, é fornecer evidências adicionais que possam orientar hipóteses e investigações posteriores.
+
+Neste trabalho, a análise de equidade é realizada a partir dos metadados disponíveis no conjunto RSNA, com estratificação do desempenho principalmente por faixa etária, densidade mamária e presença de implante. São examinadas diferenças em métricas como AUC-ROC, taxa de verdadeiros positivos e taxa de seleção entre os subgrupos que apresentam quantidade suficiente de exemplos positivos e negativos. Os resultados são interpretados como indicadores de disparidade no conjunto analisado, e não como demonstração isolada de causalidade, discriminação ou inequidade clínica.
 
 \subsection{Calibração de Probabilidades}
 
-Um modelo bem calibrado é aquele cujas probabilidades estimadas refletem corretamente a frequência real dos eventos. A calibração é especialmente relevante em contextos de apoio à decisão clínica, nos quais o radiologista utiliza a probabilidade estimada como critério de priorização ou encaminhamento. A principal métrica de calibração é o \textbf{Brier score}
+A calibração de um modelo está relacionada à correspondência entre as probabilidades por ele estimadas e a frequência observada dos eventos. Em aplicações de classificação, um modelo pode apresentar boa capacidade discriminativa e, ainda assim, produzir probabilidades mal calibradas, o que torna a avaliação desse aspecto complementar às métricas de discriminação \cite{guo2017calibration}.
+
+Uma métrica amplamente utilizada para avaliar previsões probabilísticas é o \textbf{Brier score} \cite{brier1950verification}, definido, para o caso binário, por
 
 \begin{equation}
 \text{BS} = \frac{1}{N}\sum_{i=1}^{N}(\hat{p}_i - y_i)^2,
 \label{eq:brier}
 \end{equation}
-em que $\hat{p}_i$ é a probabilidade estimada e $y_i \in \{0,1\}$ o rótulo verdadeiro. Valores próximos de zero indicam melhor calibração. Quando necessário, técnicas pós-treinamento como \textbf{Platt scaling} (regressão logística sobre os logits) ou \textbf{\textit{temperature scaling}} (divisão dos logits por um escalar $T>0$) podem corrigir desvios de calibração sem modificar os pesos da rede. A avaliação da calibração não foi realizada neste trabalho e permanece como trabalho futuro (Capítulo \ref{cap:conclusao}).
+
+em que $\hat{p}_i$ representa a probabilidade estimada para a amostra $i$ e $y_i \in \{0,1\}$ corresponde ao rótulo verdadeiro. Valores menores indicam menor erro entre as probabilidades previstas e os resultados observados.
+
+Quando são identificados desvios de calibração, métodos de pós-processamento podem ser empregados sem modificar diretamente os pesos previamente aprendidos pela rede. Entre essas abordagens encontram-se o \textit{Platt scaling} e o \textit{temperature scaling}, sendo este último uma extensão de um único parâmetro aplicada aos logits do modelo \cite{guo2017calibration}. A avaliação e o eventual ajuste da calibração probabilística não foram realizados neste trabalho e permanecem como possibilidade de investigação futura, conforme discutido no Capítulo \ref{cap:conclusao}.
 
 \subsection{Validação Externa e Generalização}
 
-A generalização de modelos treinados em um único dataset para dados de outras instituições é um dos maiores desafios da IA em saúde. O dataset RSNA, embora diverso em alguns critérios populacionais, agrega dados de instituições norte-americanas e australianas; seu comportamento em populações brasileiras ou em equipamentos com protocolos distintos é desconhecido. Neste trabalho, a avaliação é conduzida exclusivamente sobre o conjunto de teste do próprio dataset RSNA -- limitação discutida no Capítulo \ref{cap:conclusao}. Como referência, \citeonline{garzaabdala2026ensemble} realizaram validação externa no dataset TecSalud (México, 19.400 pacientes) e observaram queda de desempenho em relação ao conjunto de treinamento, ilustrando a importância dessa etapa para avaliar a robustez clínica real de qualquer modelo de triagem mamográfica.
+A capacidade de generalização é um aspecto importante na avaliação de modelos de Inteligência Artificial aplicados à saúde, uma vez que o desempenho obtido em dados provenientes do mesmo contexto de desenvolvimento não garante comportamento equivalente em outras populações, instituições ou condições de aquisição.
+
+O conjunto RSNA utilizado neste trabalho reúne exames provenientes de dois centros clínicos: Emory Healthcare, nos Estados Unidos, e BreastScreen Victoria, na Austrália \cite{trivedi2026opensource}. Embora essa composição forneça dados provenientes de mais de uma instituição, ela não permite estabelecer o desempenho do modelo em populações ou serviços externos ao conjunto utilizado no desenvolvimento experimental.
+
+Neste trabalho, a avaliação é realizada exclusivamente sobre a divisão de teste do próprio conjunto RSNA. Dessa forma, os resultados obtidos constituem uma estimativa de desempenho dentro da divisão experimental adotada, mas não representam uma validação externa do modelo. Seu comportamento em populações brasileiras, outras instituições, diferentes equipamentos ou protocolos de aquisição permanece desconhecido e constitui uma limitação discutida no Capítulo \ref{cap:conclusao}.
+
+A importância desse tipo de avaliação pode ser observada em trabalhos que utilizam conjuntos independentes. Garza-Abdala et al. \cite{garzaabdala2026ensemble}, por exemplo, treinaram um modelo baseado em ConvNeXt com dados do desafio RSNA e realizaram sua validação em uma coorte independente do TecSalud, no México, composta por aproximadamente 19.400 pacientes. Esse tipo de desenho experimental permite avaliar o comportamento de um modelo diante de dados provenientes de uma população e instituição distintas daquelas utilizadas em seu treinamento.
