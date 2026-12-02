@@ -22,15 +22,15 @@ O treinamento executou 16 épocas no total: 2 de pré-treino com o \textit{backb
 
 \begin{table}[htb]
 \centering
-\caption[Comparação da AUC-ROC entre pré-treino e fine-tuning]{Comparação da melhor AUC-ROC de validação obtida em cada etapa do \textit{Transfer Learning} descrito na Seção \ref{sec:transfer}. Na etapa de pré-treino, apenas a cabeça classificadora (\texttt{nn.Linear(2048, 1)}) é atualizada, com o restante da rede (\textit{backbone}) congelado; na etapa de \textit{fine-tuning}, todas as camadas da ResNet50 são atualizadas, com taxas de aprendizado diferenciadas (Seção \ref{sec:loss}). A coluna ``Melhor época'' indica em qual época do treinamento completo o valor foi atingido. As 14 épocas da segunda etapa correspondem ao limite configurado, e o critério de \textit{early stopping} (4 épocas consecutivas sem ganho) foi atingido na última delas.}
+\caption[Comparação da AUC-ROC entre pré-treino e fine-tuning]{Comparação da melhor AUC-ROC de validação obtida em cada etapa do \textit{Transfer Learning} descrito na Seção \ref{sec:transfer}. Na etapa de pré-treino, apenas a cabeça classificadora (\texttt{nn.Linear(2048, 1)}) é atualizada, com o restante da rede (\textit{backbone}) congelado; na etapa de \textit{fine-tuning}, todas as camadas da ResNet50 são atualizadas, com taxas de aprendizado diferenciadas (Seção \ref{sec:loss}). A coluna ``Melhor época'' indica em qual época do treinamento completo o valor foi atingido. As 14 épocas da segunda etapa correspondem ao limite configurado, e o critério de \textit{early stopping} (4 épocas consecutivas sem ganho) foi atingido na última delas. Os valores são de validação. As predições de cada época não foram preservadas, o que impede estimar o intervalo de confiança do pré-treino; o intervalo do \textit{checkpoint} selecionado consta da Tabela \ref{tab:auc}.}
 \label{tab:pretreino-finetuning}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lccll@{}}
 \toprule
 \textbf{Etapa} & \textbf{Épocas} & \textbf{Melhor época} & \textbf{AUC-ROC (val.)} & \textbf{Parâmetros treináveis} \\
 \midrule
-Pré-treino (\textit{backbone} congelado) & 2  & 1  & 0,6052 & 2.049 (apenas a cabeça) \\
-\textit{Fine-tuning} (\textit{backbone} livre) & 14 & 12 & 0,7917 & 23,5 milhões (rede completa) \\
+Pré-treino (\textit{backbone} congelado) & 2  & 1  & 0,61 & 2.049 (apenas a cabeça) \\
+\textit{Fine-tuning} (\textit{backbone} livre) & 14 & 12 & 0,79 & 23,5 milhões (rede completa) \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -41,28 +41,28 @@ A Figura \ref{fig:training-curves} apresenta a evolução da perda de treino e d
 \begin{figure}[htb]
 \centering
 \includegraphics[width=0.95\textwidth]{figuras/training_curves.png}
-\caption[Histórico de treinamento da ResNet50 a 512 pixels]{Histórico de treinamento da ResNet50 sobre o dataset RSNA em resolução de $512 \times 512$ pixels, ao longo de 16 épocas (2 de pré-treino seguidas de 14 de \textit{fine-tuning}, separadas pela linha vertical tracejada). À esquerda, evolução da função de perda (\texttt{BCEWithLogitsLoss} ponderada) no conjunto de treino; à direita, evolução da AUC-ROC no conjunto de validação, medida tanto por imagem (azul) quanto por mama (laranja), com a linha pontilhada indicando o valor de referência de 0,80 adotado no trabalho. Durante o pré-treino (épocas 1--2), a AUC-ROC por mama permanece em torno de 0,60; após o descongelamento do \textit{backbone} ela cresce de forma acentuada até a época 7, estabiliza em um platô entre as épocas 7 e 11 e atinge o máximo de 0,7917 na época 12, declinando a partir daí. A perda de treino decresce de forma monótona durante todo o \textit{fine-tuning}, inclusive nas quatro épocas finais em que a AUC-ROC de validação já estava em queda. A curva por mama situa-se sistematicamente acima da curva por imagem, em toda a extensão do treinamento.}
+\caption[Histórico de treinamento da ResNet50 a 512 pixels]{Histórico de treinamento da ResNet50 sobre o dataset RSNA em resolução de $512 \times 512$ pixels, ao longo de 16 épocas (2 de pré-treino seguidas de 14 de \textit{fine-tuning}, separadas pela linha vertical tracejada). À esquerda, evolução da função de perda (\texttt{BCEWithLogitsLoss} ponderada) no conjunto de treino; à direita, evolução da AUC-ROC no conjunto de validação, medida tanto por imagem (azul) quanto por mama (laranja). Durante o pré-treino (épocas 1--2), a AUC-ROC por mama permanece em torno de 0,60; após o descongelamento do \textit{backbone} ela cresce de forma acentuada até a época 7, estabiliza em um platô entre as épocas 7 e 11 e atinge o máximo de 0,79 na época 12, declinando a partir daí. A perda de treino decresce de forma monótona durante todo o \textit{fine-tuning}, inclusive nas quatro épocas finais em que a AUC-ROC de validação já estava em queda. A curva por mama situa-se sistematicamente acima da curva por imagem, em toda a extensão do treinamento.}
 \label{fig:training-curves}
 \end{figure}
 
 \section{Desempenho Discriminativo}
 \label{sec:res-metricas}
 
-A métrica principal adotada no trabalho (Seção \ref{sec:metricas}) apresentou os valores reunidos na Tabela \ref{tab:auc}. No conjunto de teste, o modelo obteve \textbf{AUC-ROC de 0,8086} no nível da mama.
+A métrica principal adotada no trabalho (Seção \ref{sec:metricas}) apresentou os valores reunidos na Tabela \ref{tab:auc}. No conjunto de teste, o modelo obteve \textbf{AUC-ROC de 0,81 (IC 95\%: 0,76 a 0,85)} no nível da mama. Por imagem, a AUC-ROC foi de 0,78 (IC 95\%: 0,74 a 0,82). A diferença pareada entre as duas, calculada nas mesmas replicações \textit{bootstrap}, foi de 0,03 (IC 95\%: 0,01 a 0,05), e a diferença entre as agregações por média e por máximo foi de 0,00 (IC 95\%: $-0{,}01$ a 0,01).
 
 \begin{table}[htb]
 \centering
-\caption[AUC-ROC por unidade de avaliação e estratégia de agregação]{AUC-ROC obtida pelo modelo, por unidade de avaliação e estratégia de agregação. ``Por imagem'' avalia cada incidência isoladamente; ``por mama'' avalia o escore agregado de todas as incidências de um mesmo par (\texttt{patient\_id}, \texttt{laterality}), que é a unidade à qual o rótulo do dataset se refere (Seção \ref{sec:dataset}). O valor de validação é apresentado por ter sido o critério de seleção do \textit{checkpoint}; os valores de teste provêm de um conjunto que não participou de nenhuma decisão de treinamento ou calibração. As duas estratégias de agregação -- média e máximo das probabilidades das incidências -- foram calculadas sobre o mesmo \textit{checkpoint} e sobre as mesmas predições.}
+\caption[AUC-ROC por unidade de avaliação e estratégia de agregação]{AUC-ROC obtida pelo modelo, por unidade de avaliação e estratégia de agregação. ``Por imagem'' avalia cada incidência isoladamente; ``por mama'' avalia o escore agregado de todas as incidências de um mesmo par (\texttt{patient\_id}, \texttt{laterality}), que é a unidade à qual o rótulo do dataset se refere (Seção \ref{sec:dataset}). O valor de validação é apresentado por ter sido o critério de seleção do \textit{checkpoint}; os valores de teste provêm de um conjunto que não participou de nenhuma decisão de treinamento ou calibração. As duas estratégias de agregação -- média e máximo das probabilidades das incidências -- foram calculadas sobre o mesmo \textit{checkpoint} e sobre as mesmas predições. Os intervalos de confiança de 95\% foram estimados por \textit{bootstrap} com reamostragem de pacientes (Seção \ref{sec:ic}). Por ter servido à seleção do \textit{checkpoint}, o valor de validação tende a ser otimista.}
 \label{tab:auc}
-\begin{tabular}{@{}lllc@{}}
+\begin{tabular}{@{}lllcc@{}}
 \toprule
-\textbf{Conjunto} & \textbf{Unidade} & \textbf{Agregação} & \textbf{AUC-ROC} \\
+\textbf{Conjunto} & \textbf{Unidade} & \textbf{Agregação} & \textbf{AUC-ROC} & \textbf{IC 95\%} \\
 \midrule
-Validação & Mama   & Média   & 0,7917 \\
+Validação & Mama   & Média   & 0,79 & 0,74 a 0,84 \\
 \midrule
-Teste     & Imagem & ---     & 0,7803 \\
-Teste     & Mama   & Média   & \textbf{0,8086} \\
-Teste     & Mama   & Máximo  & 0,8078 \\
+Teste     & Imagem & ---     & 0,78 & 0,74 a 0,82 \\
+Teste     & Mama   & Média   & \textbf{0,81} & 0,76 a 0,85 \\
+Teste     & Mama   & Máximo  & 0,81 & 0,76 a 0,85 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -70,11 +70,11 @@ Teste     & Mama   & Máximo  & 0,8078 \\
 \section{Pontos de Operação e Matrizes de Confusão}
 \label{sec:res-operacao}
 
-As métricas dependentes do \textit{threshold} foram medidas nos dois pontos de operação definidos na Seção \ref{sec:agregacao}, ambos calibrados exclusivamente sobre o conjunto de validação. O F1-score máximo na validação, que determinou o primeiro ponto, foi de 0,2192. A Tabela \ref{tab:pontos-operacao} reúne os valores obtidos.
+As métricas dependentes do \textit{threshold} foram medidas nos dois pontos de operação definidos na Seção \ref{sec:agregacao}, ambos calibrados exclusivamente sobre o conjunto de validação. O F1-score máximo na validação, que determinou o primeiro ponto, foi de 0,22. A Tabela \ref{tab:pontos-operacao} reúne os valores obtidos.
 
 \begin{table}[htb]
 \centering
-\caption[Métricas do modelo nos dois pontos de operação]{Métricas do modelo nos dois pontos de operação, medidas sobre as 4.766 mamas do conjunto de teste (100 positivas e 4.666 negativas). O \textit{threshold} de cada ponto foi determinado no conjunto de validação -- no primeiro caso, maximizando o F1-score da classe positiva; no segundo, como o maior corte que ainda atinge \textit{recall} de 80\% -- e aplicado sem reajuste ao conjunto de teste. Todas as métricas desta tabela referem-se à classe positiva (câncer), exceto a acurácia e a especificidade, que são globais.}
+\caption[Métricas do modelo nos dois pontos de operação]{Métricas do modelo nos dois pontos de operação, medidas sobre as 4.766 mamas do conjunto de teste (100 positivas e 4.666 negativas). O \textit{threshold} de cada ponto foi determinado no conjunto de validação -- no primeiro caso, maximizando o F1-score da classe positiva; no segundo, como o maior corte que ainda atinge \textit{recall} de 80\% -- e aplicado sem reajuste ao conjunto de teste. Todas as métricas desta tabela referem-se à classe positiva (câncer), exceto a acurácia e a especificidade, que são globais. Entre parênteses, intervalos de confiança de 95\% estimados por \textit{bootstrap} com reamostragem de pacientes, com os \textit{thresholds} mantidos fixos (Seção \ref{sec:ic}). A especificidade no ponto de máximo F1 é apresentada com três casas decimais porque, com duas, seria arredondada para 1.}
 \label{tab:pontos-operacao}
 \begin{tabular}{@{}lcc@{}}
 \toprule
@@ -82,11 +82,11 @@ As métricas dependentes do \textit{threshold} foram medidas nos dois pontos de 
 \midrule
 \textit{Threshold}        & 0,555  & 0,066 \\
 \midrule
-\textit{Recall}           & 0,21   & 0,83 \\
-Precisão                  & 0,477  & 0,041 \\
-F1-score                  & 0,292  & 0,079 \\
-Especificidade            & 0,995  & 0,588 \\
-Acurácia global           & 0,979  & 0,593 \\
+\textit{Recall}           & 0,21 (0,13 a 0,30)    & 0,83 (0,75 a 0,90) \\
+Precisão                  & 0,48 (0,33 a 0,63)    & 0,04 (0,03 a 0,05) \\
+F1-score                  & 0,29 (0,20 a 0,39)    & 0,08 (0,06 a 0,10) \\
+Especificidade            & 0,995 (0,993 a 0,997) & 0,59 (0,57 a 0,61) \\
+Acurácia global           & 0,98 (0,97 a 0,98)    & 0,59 (0,58 a 0,61) \\
 \midrule
 Verdadeiros positivos     & 21     & 83 \\
 Falsos positivos          & 23     & 1.922 \\
@@ -205,19 +205,19 @@ Nas duas imagens positivas das figuras anteriores, a contribuição média da ma
 
 Em outra amostra de 100 imagens por classe, o pico em \texttt{layer4[-1]} caiu na mama em 87 imagens positivas e 69 negativas; a até 48 pixels de uma marcação em 11 e 17; e no restante do fundo em 2 e 13. Uma imagem negativa teve mapa vazio.
 
-O detector identificou marcação em 72,7\% das 10.979 imagens de teste. A prevalência de imagens positivas foi de 2,43\% com marcação e 1,30\% sem marcação. Usada sozinha como preditor, a marcação obteve AUC-ROC de 0,554 e o \texttt{site\_id}, de 0,562. O modelo obteve AUC-ROC por imagem de 0,781 com marcação e 0,759 sem marcação, com probabilidade média de 0,092 e 0,066, respectivamente. A Tabela \ref{tab:site} apresenta os valores por serviço.
+O detector identificou marcação em 72,7\% das 10.979 imagens de teste. A prevalência de imagens positivas foi de 2,43\% com marcação e 1,30\% sem marcação. Usada sozinha como preditor, a marcação obteve AUC-ROC de 0,55 e o \texttt{site\_id}, de 0,56 (IC 95\%: 0,51 a 0,61). O modelo obteve AUC-ROC por imagem de 0,78 com marcação e 0,76 sem marcação, com probabilidade média de 0,09 e 0,07, respectivamente. Os valores que dependem da detecção de marcações não têm intervalo de confiança, pois o resultado da detecção não foi preservado por imagem. A Tabela \ref{tab:site} apresenta os valores por serviço.
 
 \begin{table}[htb]
 \centering
-\caption[Desempenho por serviço de origem]{Valores por serviço de origem (\texttt{site\_id}) no conjunto de teste, no nível da imagem.}
+\caption[Desempenho por serviço de origem]{Valores por serviço de origem (\texttt{site\_id}) no conjunto de teste, no nível da imagem. O intervalo de confiança de 95\% da AUC-ROC foi estimado por \textit{bootstrap} com reamostragem de pacientes (Seção \ref{sec:ic}).}
 \label{tab:site}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lrcccc@{}}
 \toprule
-\textbf{Serviço} & \textbf{Imagens} & \textbf{Prevalência (\%)} & \textbf{Com marcação (\%)} & \textbf{Prob. média} & \textbf{AUC-ROC} \\
+\textbf{Serviço} & \textbf{Imagens} & \textbf{Prevalência (\%)} & \textbf{Com marcação (\%)} & \textbf{Prob. média} & \textbf{AUC-ROC (IC 95\%)} \\
 \midrule
-1 & 5.835 & 2,60 & 89,4 & 0,085 & 0,802 \\
-2 & 5.144 & 1,57 & 53,7 & 0,085 & 0,749 \\
+1 & 5.835 & 2,6 & 89,4 & 0,09 & 0,80 (0,75 a 0,85) \\
+2 & 5.144 & 1,6 & 53,7 & 0,09 & 0,75 (0,68 a 0,82) \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -262,24 +262,24 @@ O atributo densidade mamária está ausente em 2.482 das 4.766 mamas do conjunto
 
 \begin{table}[htb]
 \centering
-\caption[Desempenho estratificado por densidade mamária]{Desempenho estratificado por densidade mamária BI-RADS, na forma original (categorias A--D) e binarizada entre mamas não densas (A e B) e densas (C e D). A coluna ``Mamas'' indica o total de mamas do subgrupo no conjunto de teste e ``Pos.'' o número delas que são positivas. A \textbf{taxa de seleção} é a proporção de mamas do subgrupo que o modelo classificou como positivas, e as colunas TPR e FPR são medidas no ponto de operação de máximo F1 (Tabela \ref{tab:pontos-operacao}); a AUC-ROC independe do ponto de operação. Subgrupos com menos de cinco exemplos em qualquer uma das classes têm a AUC-ROC assinalada com ``---'' e são excluídos do cálculo de disparidade, por insuficiência amostral (Seção \ref{sec:vies-metodologia}).}
+\caption[Desempenho estratificado por densidade mamária]{Desempenho estratificado por densidade mamária BI-RADS, na forma original (categorias A--D) e binarizada entre mamas não densas (A e B) e densas (C e D). A coluna ``Mamas'' indica o total de mamas do subgrupo no conjunto de teste e ``Pos.'' o número delas que são positivas. A \textbf{taxa de seleção} é a porcentagem de mamas do subgrupo que o modelo classificou como positivas, e as colunas TPR e FPR são medidas no ponto de operação de máximo F1 (Tabela \ref{tab:pontos-operacao}); a AUC-ROC independe do ponto de operação. Entre parênteses, o intervalo de confiança de 95\% da AUC-ROC, estimado por \textit{bootstrap} com reamostragem de pacientes (Seção \ref{sec:ic}). Subgrupos com menos de cinco exemplos em qualquer uma das classes têm a AUC-ROC assinalada com ``---'' e são excluídos do cálculo de disparidade, por insuficiência amostral (Seção \ref{sec:vies-metodologia}).}
 \label{tab:vies-densidade}
 \begin{adjustbox}{max width=\textwidth}
-\begin{tabular}{@{}lrrcccl@{}}
+\begin{tabular}{@{}lrrcccc@{}}
 \toprule
-\textbf{Subgrupo} & \textbf{Mamas} & \textbf{Pos.} & \textbf{AUC-ROC} & \textbf{TPR} & \textbf{FPR} & \textbf{Taxa de seleção} \\
+\textbf{Subgrupo} & \textbf{Mamas} & \textbf{Pos.} & \textbf{AUC-ROC (IC 95\%)} & \textbf{TPR} & \textbf{FPR (\%)} & \textbf{Seleção (\%)} \\
 \midrule
 \multicolumn{7}{@{}l}{\textit{BI-RADS, categorias originais}} \\
-A (quase totalmente adiposa) & 230   & 2  & ---    & 0,500 & 0,0044 & 0,0087 \\
-B (densidades fibroglandulares) & 980   & 32 & 0,8624 & 0,281 & 0,0084 & 0,0173 \\
-C (heterogeneamente densa)   & 956   & 24 & 0,7161 & 0,042 & 0,0043 & 0,0052 \\
-D (extremamente densa)       & 118   & 3  & ---    & 0,667 & 0,0174 & 0,0339 \\
-Sem rótulo de densidade      & 2.482 & 39 & 0,8048 & 0,205 & 0,0033 & 0,0064 \\
+A (quase totalmente adiposa) & 230   & 2  & ---                & 0,50 & 0,4 & 0,9 \\
+B (densidades fibroglandulares) & 980   & 32 & 0,86 (0,80 a 0,92) & 0,28 & 0,8 & 1,7 \\
+C (heterogeneamente densa)   & 956   & 24 & 0,72 (0,60 a 0,83) & 0,04 & 0,4 & 0,5 \\
+D (extremamente densa)       & 118   & 3  & ---                & 0,67 & 1,7 & 3,4 \\
+Sem rótulo de densidade      & 2.482 & 39 & 0,80 (0,72 a 0,88) & 0,21 & 0,3 & 0,6 \\
 \midrule
 \multicolumn{7}{@{}l}{\textit{BI-RADS, forma binarizada}} \\
-A/B --- não densa            & 1.210 & 34 & 0,8768 & 0,294 & 0,0077 & 0,0157 \\
-C/D --- densa                & 1.074 & 27 & 0,7435 & 0,111 & 0,0057 & 0,0084 \\
-Sem rótulo de densidade      & 2.482 & 39 & 0,8048 & 0,205 & 0,0033 & 0,0064 \\
+A/B --- não densa            & 1.210 & 34 & 0,88 (0,82 a 0,93) & 0,29 & 0,8 & 1,6 \\
+C/D --- densa                & 1.074 & 27 & 0,74 (0,64 a 0,85) & 0,11 & 0,6 & 0,8 \\
+Sem rótulo de densidade      & 2.482 & 39 & 0,80 (0,72 a 0,88) & 0,21 & 0,3 & 0,6 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
@@ -287,39 +287,41 @@ Sem rótulo de densidade      & 2.482 & 39 & 0,8048 & 0,205 & 0,0033 & 0,0064 \\
 
 \begin{table}[htb]
 \centering
-\caption[Desempenho estratificado por faixa etária e por implante mamário]{Desempenho estratificado por faixa etária da paciente e pela presença de implante mamário. Colunas na mesma convenção da Tabela \ref{tab:vies-densidade}. O subgrupo com implante mamário contém apenas uma mama positiva entre 58, o que impede a estimativa da AUC-ROC e, por consequência, qualquer cálculo de disparidade para esse atributo. Duas mamas do conjunto de teste não possuem idade registrada e foram omitidas da tabela por não formarem subgrupo analisável.}
+\caption[Desempenho estratificado por faixa etária e por implante mamário]{Desempenho estratificado por faixa etária da paciente e pela presença de implante mamário. Colunas na mesma convenção da Tabela \ref{tab:vies-densidade}. O subgrupo com implante mamário contém apenas uma mama positiva entre 58, o que impede a estimativa da AUC-ROC e, por consequência, qualquer cálculo de disparidade para esse atributo. Duas mamas do conjunto de teste não possuem idade registrada e foram omitidas da tabela por não formarem subgrupo analisável. Na faixa abaixo de 50 anos, 53 das 2.000 replicações \textit{bootstrap} ficaram com menos de cinco mamas positivas e não entraram no cálculo do intervalo.}
 \label{tab:vies-idade}
-\begin{tabular}{@{}lrrcccl@{}}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}lrrcccc@{}}
 \toprule
-\textbf{Subgrupo} & \textbf{Mamas} & \textbf{Pos.} & \textbf{AUC-ROC} & \textbf{TPR} & \textbf{FPR} & \textbf{Taxa de seleção} \\
+\textbf{Subgrupo} & \textbf{Mamas} & \textbf{Pos.} & \textbf{AUC-ROC (IC 95\%)} & \textbf{TPR} & \textbf{FPR (\%)} & \textbf{Seleção (\%)} \\
 \midrule
 \multicolumn{7}{@{}l}{\textit{Faixa etária}} \\
-Menos de 50 anos  & 856   & 10 & 0,8339 & 0,200 & 0,0000 & 0,0023 \\
-50 a 59 anos      & 1.632 & 29 & 0,8083 & 0,138 & 0,0050 & 0,0074 \\
-60 a 69 anos      & 1.676 & 37 & 0,8079 & 0,216 & 0,0049 & 0,0095 \\
-70 anos ou mais   & 600   & 24 & 0,7471 & 0,292 & 0,0122 & 0,0233 \\
+Menos de 50 anos  & 856   & 10 & 0,83 (0,64 a 0,98) & 0,20 & 0,0 & 0,2 \\
+50 a 59 anos      & 1.632 & 29 & 0,81 (0,71 a 0,90) & 0,14 & 0,5 & 0,7 \\
+60 a 69 anos      & 1.676 & 37 & 0,81 (0,73 a 0,88) & 0,22 & 0,5 & 1,0 \\
+70 anos ou mais   & 600   & 24 & 0,75 (0,64 a 0,85) & 0,29 & 1,2 & 2,3 \\
 \midrule
 \multicolumn{7}{@{}l}{\textit{Implante mamário}} \\
-Sem implante      & 4.708 & 99 & 0,8053 & 0,212 & 0,0050 & 0,0093 \\
-Com implante      & 58    & 1  & ---    & 0,000 & 0,0000 & 0,0000 \\
+Sem implante      & 4.708 & 99 & 0,81 (0,76 a 0,85) & 0,21 & 0,5 & 0,9 \\
+Com implante      & 58    & 1  & ---                & 0,00 & 0,0 & 0,0 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 \begin{table}[htb]
 \centering
-\caption[Indicadores de equidade por atributo]{Indicadores de equidade calculados sobre os subgrupos analisáveis de cada atributo, conforme definidos na Seção \ref{sec:vies-metodologia}. A \textbf{disparidade de AUC-ROC} é a diferença e a razão entre a maior e a menor AUC-ROC observadas; a \textbf{violação de \textit{odds} equalizados} é o maior valor entre as diferenças de TPR e de FPR no ponto de operação de máximo F1; a \textbf{razão de taxas de seleção} compara a menor e a maior proporção de mamas classificadas como positivas, e a regra dos 80\% é satisfeita quando essa razão é de ao menos $0{,}8$. A coluna ``Subg.'' indica quantos subgrupos atenderam ao critério mínimo definido na Seção \ref{sec:vies-metodologia}, segundo o qual subgrupos com menos de cinco exemplos em qualquer uma das classes são excluídos do cálculo de disparidade.}
+\caption[Indicadores de equidade por atributo]{Indicadores de equidade calculados sobre os subgrupos analisáveis de cada atributo, conforme definidos na Seção \ref{sec:vies-metodologia}. A \textbf{disparidade de AUC-ROC} é a diferença e a razão entre a maior e a menor AUC-ROC observadas; a \textbf{violação de \textit{odds} equalizados} é o maior valor entre as diferenças de TPR e de FPR no ponto de operação de máximo F1; a \textbf{razão de taxas de seleção} compara a menor e a maior proporção de mamas classificadas como positivas, e a regra dos 80\% é satisfeita quando essa razão é de ao menos $0{,}8$. A coluna ``Subg.'' indica quantos subgrupos atenderam ao critério mínimo definido na Seção \ref{sec:vies-metodologia}, segundo o qual subgrupos com menos de cinco exemplos em qualquer uma das classes são excluídos do cálculo de disparidade. Entre parênteses, o intervalo de confiança de 95\% da diferença entre os dois subgrupos que definem o indicador no conjunto original -- B e C; A/B e C/D; na faixa etária, menos de 50 e 70 anos ou mais para a AUC-ROC e 50--59 e 70 anos ou mais para a violação de \textit{odds} --, estimado por \textit{bootstrap} com reamostragem de pacientes (Seção \ref{sec:ic}).}
 \label{tab:vies-disparidade}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
-\multirow{2}{*}{\textbf{Atributo}} & \multirow{2}{*}{\textbf{Subg.}} & \multicolumn{2}{c}{\textbf{Disparidade de AUC-ROC}} & \multirow{2}{*}{\textbf{Viol. \textit{odds}}} & \multicolumn{2}{c}{\textbf{Taxa de seleção}} \\
+\multirow{2}{*}{\textbf{Atributo}} & \multirow{2}{*}{\textbf{Subg.}} & \multicolumn{2}{c}{\textbf{Disparidade de AUC-ROC}} & \multirow{2}{*}{\textbf{Viol. \textit{odds} (IC 95\%)}} & \multicolumn{2}{c}{\textbf{Taxa de seleção}} \\
 \cmidrule(lr){3-4}\cmidrule(lr){6-7}
- & & \textbf{Diferença} & \textbf{Razão} & & \textbf{Razão} & \textbf{Regra 80\%} \\
+ & & \textbf{Diferença (IC 95\%)} & \textbf{Razão} & & \textbf{Razão} & \textbf{Regra 80\%} \\
 \midrule
-Densidade BI-RADS (A--D)   & 2 & 0,146 & 0,830 & 0,240 & 0,302 & Não \\
-Densidade (binarizada)     & 2 & 0,133 & 0,848 & 0,183 & 0,534 & Não \\
-Faixa etária               & 4 & 0,087 & 0,896 & 0,154 & 0,100 & Não \\
+Densidade BI-RADS (A--D)   & 2 & 0,15 (0,01 a 0,28)      & 0,83 & 0,24 (0,07 a 0,43)      & 0,30 & Não \\
+Densidade (binarizada)     & 2 & 0,13 (0,01 a 0,25)      & 0,85 & 0,18 ($-0{,}01$ a 0,38) & 0,53 & Não \\
+Faixa etária               & 4 & 0,09 ($-0{,}13$ a 0,27) & 0,90 & 0,15 ($-0{,}08$ a 0,38) & 0,10 & Não \\
 Implante mamário           & 1 & ---   & ---   & ---   & ---   & --- \\
 \bottomrule
 \end{tabular}

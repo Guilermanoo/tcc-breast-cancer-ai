@@ -250,3 +250,6 @@ tex/*.fls
 tex/*.fdb_latexmk
 tex/*.synctex.gz
 tex/*.pdf
+
+# Arquivos baixados do Kaggle (dados derivados do RSNA, nao redistribuir)
+dados_kaggle/

@@ -1,35 +1,27 @@
 """
 ============================================================
  TCC — Detecção de Câncer de Mama com ResNet50 + Grad-CAM
- Dataset: RSNA Breast Cancer Detection (PNG 512px, theoviel)
+ Dataset: RSNA Screening Mammography Breast Cancer Detection
+          (versão em PNG 512x512 publicada por Theo Viel)
 
- v4 — correções metodológicas + ganho de AUC
- ------------------------------------------------------------
- Mudanças em relação à v3:
-  [CRÍTICO] Split por PACIENTE (StratifiedGroupKFold) — a v3
-            usava train_test_split por imagem, o que colocava
-            incidências da mesma paciente no treino E no teste
-            (data leakage, AUC inflada).
-  [CRÍTICO] Split em 3 vias (treino/val/teste). A v3 escolhia
-            o checkpoint pelo AUC do próprio conjunto de teste
-            e reportava a métrica no mesmo conjunto.
-  [AUC]     IMG_SIZE 224 -> 512. O dataset de origem já é 512px;
-            a v3 reduzia para 224 e descartava 81% dos pixels.
-  [AUC]     Agregação por mama (patient_id, laterality) — o rótulo
-            'cancer' do RSNA é definido por mama, não por imagem.
-  [AUC]     AMP + channels_last (viabiliza 512px na T4).
-  [AUC]     EMA dos pesos, TTA com hflip, early stopping em AUC.
-  [AUC]     Remoção do RandomVerticalFlip (inverte a anatomia).
-  [AUC]     pos_weight moderado OU sampler — não os dois juntos.
-  [FIX]     Threshold calibrado na validação, não fixado em 0,3.
-  [FIX]     std do ImageNet 0.228 -> 0.229 (valor correto).
-  [FIX]     Hooks do Grad-CAM são removidos após o uso.
-  [XAI]     Grad-CAM++ implementado e comparado ao Grad-CAM por
-            métricas objetivas: Average Drop %, % Increase in
-            Confidence e Win % (Chattopadhay et al., 2018).
-  [VIÉS]    Desempenho estratificado por densidade mamária
-            (BI-RADS A--D), faixa etária e implante, com gap de
-            AUC/TPR, odds equalizados e regra dos 80%.
+ Etapas do pipeline:
+  - Divisão em treino, validação e teste por paciente
+    (StratifiedGroupKFold), sem paciente compartilhada.
+  - Imagens em 512 px; AMP e channels_last na GPU T4.
+  - ResNet50 pré-treinada no ImageNet, em duas etapas
+    (cabeça congelada e fine-tuning), com EMA dos pesos e
+    early stopping pela AUC-ROC de validação.
+  - BCEWithLogitsLoss com pos_weight = raiz(neg/pos).
+  - Avaliação por mama (patient_id, laterality), com TTA
+    por espelhamento horizontal.
+  - Thresholds calibrados na validação: máximo F1 e
+    recall-alvo de 80%.
+  - Grad-CAM e Grad-CAM++ em layer4[-1], com as métricas
+    Average Drop %, % Increase in Confidence e Win %
+    (Chattopadhay et al., 2018).
+  - Desempenho por densidade mamária (BI-RADS A a D), faixa
+    etária e implante, com gap de AUC/TPR, odds equalizados
+    e regra dos 80%.
 ============================================================
 """
 
@@ -66,7 +58,7 @@ def _cfg(name, default):
 
 SEED           = _cfg("SEED", 42)
 
-IMG_SIZE       = _cfg("IMG_SIZE", 512)   # <<< principal ganho vs. v3 (era 224)
+IMG_SIZE       = _cfg("IMG_SIZE", 512)   # resolução nativa da versão PNG do dataset
 BATCH_SIZE     = _cfg("BATCH_SIZE", 16)  # 512px + AMP cabe em ~8GB numa T4; tente 24 se sobrar VRAM
 ACCUM_STEPS    = _cfg("ACCUM_STEPS", 1)  # aumente para simular batch maior sem gastar VRAM
 
@@ -75,12 +67,11 @@ EPOCHS_FULL    = _cfg("EPOCHS_FULL", 14)    # fine-tuning; early stopping corta 
 PATIENCE       = _cfg("PATIENCE", 4)        # épocas sem ganho de AUC(val) antes de parar
 
 LR_HEAD        = _cfg("LR_HEAD", 5e-4)
-LR_BACKBONE    = _cfg("LR_BACKBONE", 5e-5)  # a v3 usava 1e-5: lento demais para 5 épocas
+LR_BACKBONE    = _cfg("LR_BACKBONE", 5e-5)  # menor que a da cabeça, para preservar o pré-treino
 WEIGHT_DECAY   = _cfg("WEIGHT_DECAY", 1e-4)
 
 # Tratamento do desbalanceamento: use UM dos dois, não os dois.
-# A v3 usava sampler balanceado E pos_weight=46 em cima — correção dupla,
-# que é a causa da acurácia de 0,45 e distorce o espaço de otimização.
+# Usar os dois juntos corrigiria o mesmo desbalanceamento duas vezes.
 USE_SAMPLER     = _cfg("USE_SAMPLER", False)
 POS_WEIGHT_MODE = _cfg("POS_WEIGHT_MODE", "sqrt")  # "sqrt" (~6.8) | "full" (~46) | "none"
 
@@ -222,7 +213,7 @@ print(f"Positivos        : {df['cancer'].sum()} ({df['cancer'].mean()*100:.2f}%)
 
 # StratifiedGroupKFold mantém todas as imagens de uma paciente na MESMA
 # partição (groups=patient_id) e ao mesmo tempo preserva a proporção de
-# classes (y=cancer). É isso que elimina o data leakage da v3.
+# classes (y=cancer). Isso evita vazamento de dados entre partições.
 def split_off(frame, n_splits, seed=SEED):
     """Separa 1/n_splits de `frame` como holdout, agrupando por paciente."""
     sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
@@ -248,11 +239,10 @@ print("OK: nenhuma paciente compartilhada entre treino, validação e teste.")
 # 3. TRANSFORMS
 # ============================================================
 IMAGENET_MEAN = [0.485, 0.456, 0.406]
-IMAGENET_STD  = [0.229, 0.224, 0.225]   # era 0.228 na v3 (typo)
+IMAGENET_STD  = [0.229, 0.224, 0.225]
 
-# RandomVerticalFlip foi REMOVIDO: numa mamografia o flip vertical joga a
-# parede torácica para baixo, uma orientação que não existe no exame real e
-# que destrói a consistência anatômica que a rede poderia aprender.
+# Sem flip vertical: ele produziria uma orientação anatômica que não ocorre
+# no exame real.
 train_transforms = transforms.Compose([
     transforms.Resize((IMG_SIZE, IMG_SIZE)),
     transforms.RandomHorizontalFlip(p=0.5),
@@ -332,9 +322,7 @@ print(f"\nBatches -> treino: {len(train_loader)} | val: {len(val_loader)} | test
 class ResNet50Binary(nn.Module):
     def __init__(self, freeze_backbone=True):
         super().__init__()
-        # V2 em vez de V1: mesmos pesos ImageNet, receita de treino mais nova
-        # (80,8% vs 76,1% de top-1). Troque por IMAGENET1K_V1 se quiser isolar
-        # o efeito das demais mudanças em relação à v3.
+        # Pesos ImageNet IMAGENET1K_V2 do torchvision.
         self.backbone = models.resnet50(weights=models.ResNet50_Weights.IMAGENET1K_V2)
         if freeze_backbone:
             for p in self.backbone.parameters():
@@ -355,8 +343,8 @@ print(f"Parâmetros treináveis (fase 1): "
       f"{sum(p.numel() for p in model.parameters() if p.requires_grad):,}")
 
 # ------------------------------------------------------------
-# EMA — média móvel exponencial dos pesos. Suaviza o overfitting
-# observado a partir da época 5 no piloto e costuma render +0,01 de AUC.
+# EMA — média móvel exponencial dos pesos, usada na avaliação e no
+# checkpoint para reduzir a sensibilidade às últimas atualizações.
 # ------------------------------------------------------------
 class ModelEMA:
     def __init__(self, model, decay=EMA_DECAY):
@@ -543,7 +531,7 @@ val_res  = evaluate(final, val_loader,  val_df,  tag="VAL ")
 test_res = evaluate(final, test_loader, test_df, tag="TESTE")
 
 # O threshold é escolhido na validação (melhor F1 por mama) e só então
-# aplicado ao teste. A v3 fixava 0,3 arbitrariamente.
+# aplicado ao teste, sem reajuste.
 prec, rec, thr = precision_recall_curve(val_res["y_breast"], val_res["p_breast"])
 f1s = 2 * prec * rec / np.clip(prec + rec, 1e-9, None)
 THRESHOLD = float(thr[int(np.nanargmax(f1s[:-1]))])
@@ -648,8 +636,7 @@ print(f"\nMétricas salvas em {OUTPUT_DIR / 'metrics.json'}")
 import cv2
 
 class GradCAM:
-    """Hooks agora são guardados e removidos — a v3 registrava um par novo
-    a cada chamada, sem nunca remover, acumulando hooks na mesma camada."""
+    """Registra os hooks de ativação e de gradiente e os remove após o uso."""
     def __init__(self, model, target_layer):
         self.model = model
         self.grads = None

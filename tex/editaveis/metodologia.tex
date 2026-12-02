@@ -3,6 +3,8 @@
 
 Este capítulo descreve o caminho metodológico adotado para o desenvolvimento, treinamento e avaliação do modelo de Deep Learning proposto, bem como o mecanismo de explicabilidade utilizado para interpretar suas decisões. A pesquisa caracteriza-se como um estudo experimental aplicado, de abordagem quantitativa e natureza computacional.
 
+O protocolo de avaliação descrito neste capítulo substitui o adotado na primeira etapa deste trabalho (TCC 1), revisto a pedido da banca avaliadora daquela etapa. Naquela versão, o dataset era dividido por imagem, o que permitia que incidências de uma mesma paciente ocupassem partições distintas; o \textit{checkpoint} era selecionado no mesmo conjunto em que a métrica era reportada; o desbalanceamento era corrigido simultaneamente por ponderação da perda e por reamostragem; o \textit{threshold} de decisão era fixado em 0,3; e a avaliação era feita por imagem, em resolução de $224 \times 224$ pixels. Neste trabalho, a divisão passou a ser feita por paciente, com partições distintas de validação e de teste, os pontos de operação passaram a ser calibrados na validação e a avaliação passou a ser feita no nível da mama. Como os dois protocolos não são equivalentes, os resultados da primeira etapa não são comparados aos deste trabalho.
+
 \section{Tecnologias Utilizadas}
 \label{sec:tecnologias}
 
@@ -23,7 +25,7 @@ O desenvolvimento deste trabalho apoiou-se em um conjunto de tecnologias amplame
 \section{Dataset RSNA Screening Mammography}
 \label{sec:dataset}
 
-O estudo utiliza o dataset público \textbf{RSNA Screening Mammography Breast Cancer Detection}, disponibilizado pela \textit{Radiological Society of North America} por meio da plataforma Kaggle e formalmente documentado por \citeonline{trivedi2026opensource}. Para viabilizar o processamento computacional, foi utilizada a versão derivada do dataset já convertida para o formato PNG em resolução de 512 pixels, eliminando a necessidade de decodificação direta dos arquivos DICOM originais durante o treinamento.
+O estudo utiliza o dataset público \textbf{RSNA Screening Mammography Breast Cancer Detection}, disponibilizado pela \textit{Radiological Society of North America} por meio da plataforma Kaggle e formalmente documentado por \citeonline{trivedi2026opensource}. Para viabilizar o processamento computacional, foi utilizada uma versão derivada do dataset, já convertida para o formato PNG em $512 \times 512$ pixels, produzida e disponibilizada no Kaggle por Theo Viel durante a competição \cite{viel2022dicompng}. Segundo o código público dessa conversão, cada arquivo DICOM é lido com a biblioteca \texttt{pydicom}, sem aplicação da janela de visualização (VOI LUT) armazenada no arquivo. Os valores de pixel são normalizados para o intervalo $[0, 1]$ pelo mínimo e pelo máximo da própria imagem, e as imagens com interpretação fotométrica \texttt{MONOCHROME1}, em que valores altos correspondem ao preto, são invertidas. Em seguida, a imagem inteira é redimensionada para $512 \times 512$ pixels com a função \texttt{cv2.resize}, em interpolação bilinear, e gravada em 8 bits. Não há recorte da mama nem preservação da proporção original: as mamografias, retangulares e com milhares de pixels de lado, são comprimidas em uma grade quadrada, e o fundo e as anotações gravadas pelo equipamento permanecem na imagem. Essa conversão elimina a necessidade de decodificar os arquivos DICOM durante o treinamento.
 
 A base apresenta as seguintes características:
 
@@ -80,7 +82,7 @@ Antes do treinamento, as imagens passam por uma etapa de pré-processamento resp
 
 \begin{enumerate}
     \item conversão das imagens, originalmente em tons de cinza, para três canais RGB (replicação do canal único), uma vez que a ResNet50 pré-treinada no ImageNet espera tensores de entrada com 3 canais;
-    \item redimensionamento das imagens para a resolução fixa de $512 \times 512$ pixels, correspondente à resolução nativa da versão PNG do dataset;
+    \item redimensionamento das imagens para a resolução fixa de $512 \times 512$ pixels, correspondente à resolução da versão PNG do dataset;
     \item normalização dos valores de pixel utilizando a média e o desvio padrão do conjunto ImageNet, empregados originalmente no pré-treinamento da rede:
 \end{enumerate}
 
@@ -96,7 +98,7 @@ Antes do treinamento, as imagens passam por uma etapa de pré-processamento resp
 
 Essa normalização padroniza a distribuição estatística dos pixels de entrada, alinhando-a à escala sobre a qual os pesos pré-treinados da rede foram originalmente ajustados, condição necessária para que o \textit{Transfer Learning} (Seção \ref{sec:transfer}) seja eficaz. Essa escolha não é arbitrária: como mostra a Tabela \ref{tab:comparativo-artigos} (Seção \ref{sec:trabalhos-relacionados}), a normalização ImageNet é adotada de forma consensual por todos os trabalhos da literatura analisada que efetivamente treinam um modelo sobre o dataset RSNA \cite{chen2025performance, chakraborty2023screening, kundu2025bias, abdikenov2025multiview, nguyen2023firstplace, garzaabdala2026ensemble}, reforçando a adequação da estratégia adotada neste trabalho.
 
-A escolha da resolução de entrada merece justificativa própria. A ResNet50 é usualmente descrita como uma rede de entrada $224 \times 224$, por ser essa a resolução do pré-treinamento no ImageNet \cite{krizhevsky2012imagenet}, mas sua porção convolucional é integralmente composta por operações locais, e o \textit{Global Average Pooling} que antecede a camada de classificação é adaptativo. A rede aceita, portanto, entradas de qualquer dimensão suficientemente grande, produzindo apenas um mapa de ativação final de maior resolução espacial. Como a versão PNG do dataset já é fornecida em $512 \times 512$ pixels, reduzi-la a $224 \times 224$ descartaria aproximadamente 81\% dos pixels originais -- perda particularmente relevante em uma tarefa cujos achados incluem microcalcificações e distorções arquiteturais de pequena extensão (Capítulo \ref{cap:introducao}). Optou-se, assim, por preservar a resolução nativa, ao custo de um tempo de treinamento por época substancialmente maior.
+A escolha da resolução de entrada merece justificativa própria. A ResNet50 é usualmente descrita como uma rede de entrada $224 \times 224$, por ser essa a resolução do pré-treinamento no ImageNet \cite{krizhevsky2012imagenet}, mas sua porção convolucional é integralmente composta por operações locais, e o \textit{Global Average Pooling} que antecede a camada de classificação é adaptativo. A rede aceita, portanto, entradas de qualquer dimensão suficientemente grande, produzindo apenas um mapa de ativação final de maior resolução espacial. Como a versão PNG do dataset é fornecida em $512 \times 512$ pixels -- resolução que já representa uma redução expressiva em relação aos arquivos DICOM originais, com milhares de pixels de lado (Seção \ref{sec:dataset}) --, reduzi-la a $224 \times 224$ descartaria aproximadamente 81\% dos pixels disponíveis -- perda particularmente relevante em uma tarefa cujos achados incluem microcalcificações e distorções arquiteturais de pequena extensão (Capítulo \ref{cap:introducao}). Optou-se, assim, por preservar a resolução disponível, ao custo de um tempo de treinamento por época substancialmente maior.
 
 Para o conjunto de treinamento, é ainda aplicado um conjunto de transformações de \textit{data augmentation}, executado de forma estocástica a cada época, com o objetivo de aumentar a diversidade efetiva das amostras e reduzir o risco de \textit{overfitting} -- estratégia já utilizada desde os primeiros trabalhos de Deep Learning aplicados a imagens em larga escala \cite{krizhevsky2012imagenet}:
 
@@ -154,7 +156,7 @@ O treinamento foi conduzido em duas etapas:
 
 A duração da segunda etapa não é fixa: o treinamento é interrompido por \textit{early stopping} quando a AUC-ROC medida no conjunto de validação deixa de melhorar por 4 épocas consecutivas. O \textit{checkpoint} preservado é o da época de melhor AUC-ROC de validação, e não o da última época executada.
 
-Duas técnicas adicionais de estabilização são empregadas, ambas ausentes do protótipo piloto:
+Duas técnicas adicionais de estabilização são empregadas:
 
 \textbf{Média móvel exponencial dos pesos (EMA).} Além dos pesos atualizados pelo otimizador, mantém-se um conjunto paralelo de pesos dado pela média móvel exponencial dos primeiros, com fator de decaimento $0{,}999$. A avaliação e o \textit{checkpoint} utilizam os pesos suavizados, não os pesos instantâneos. A técnica reduz a sensibilidade do modelo final às últimas atualizações estocásticas do treinamento.
 
@@ -167,13 +169,13 @@ O treinamento foi executado em ambiente Kaggle, utilizando uma GPU NVIDIA Tesla 
 
 Para lidar com o forte desbalanceamento entre as classes (Seção \ref{sec:dataset}), utiliza-se a função de perda \textbf{BCEWithLogitsLoss} -- uma combinação numericamente estável entre uma camada \textit{sigmoid} e a entropia cruzada binária (\textit{Binary Cross-Entropy}) \cite{goodfellow2016deep} -- associada ao hiperparâmetro \texttt{pos\_weight}, que penaliza de forma diferenciada os erros cometidos sobre a classe minoritária.
 
-A escolha do valor desse hiperparâmetro é um ponto em que este trabalho se afasta do protótipo piloto. A ponderação integral, dada pela razão direta entre o número de amostras negativas e positivas do conjunto de treino,
+A ponderação integral, dada pela razão direta entre o número de amostras negativas e positivas do conjunto de treino,
 
 \begin{equation}
 \text{pos\_weight}_{\text{integral}} = \frac{N_{\text{negativos}}}{N_{\text{positivos}}} \approx 45,1,
 \label{eq:posweight-integral}
 \end{equation}
-corrige a prevalência por completo, mas desloca a fronteira de decisão de forma tão agressiva que o modelo passa a classificar como suspeita a maior parte do conjunto. Adotou-se, em seu lugar, a ponderação pela raiz quadrada dessa razão,
+corrige a prevalência por completo, mas tende a deslocar a fronteira de decisão de forma tão agressiva que o modelo passa a classificar como suspeita a maior parte do conjunto. Adotou-se, em seu lugar, a ponderação pela raiz quadrada dessa razão,
 
 \begin{equation}
 \text{pos\_weight} = \sqrt{\frac{N_{\text{negativos}}}{N_{\text{positivos}}}} \approx 6{,}71,
@@ -204,7 +206,7 @@ Como o rótulo do dataset é definido por mama (Seção \ref{sec:dataset}), a pr
 \end{equation}
 em que $I$ é o conjunto de imagens pertencentes àquela mama. A agregação por máximo, $\hat{p}_{\text{mama}} = \max_{i \in I} \hat{p}_i$, foi avaliada como alternativa e os dois resultados são reportados na Seção \ref{sec:res-metricas}.
 
-A conversão do escore contínuo em uma decisão binária exige a fixação de um \textit{threshold}. No protótipo piloto esse valor foi arbitrado em $0{,}3$; neste trabalho ele é \textbf{calibrado sobre o conjunto de validação}, e dois pontos de operação distintos são reportados:
+A conversão do escore contínuo em uma decisão binária exige a fixação de um \textit{threshold}. Neste trabalho, ele é \textbf{calibrado sobre o conjunto de validação}, e dois pontos de operação distintos são reportados:
 
 \begin{enumerate}
     \item \textbf{Ponto de máximo F1:} o \textit{threshold} que maximiza o F1-score da classe positiva na validação. Corresponde ao melhor equilíbrio entre sensibilidade e precisão que o modelo é capaz de oferecer, sem privilegiar nenhuma das duas;
@@ -374,7 +376,7 @@ Sobre os subgrupos restantes, computam-se três indicadores de equidade \cite{ca
     \item \textbf{Regra dos 80\%:} a razão entre a menor e a maior taxa de seleção -- isto é, a proporção de mamas classificadas como positivas em cada subgrupo. Por convenção adotada em auditorias de sistemas automatizados, razões inferiores a $0{,}8$ caracterizam impacto desproporcional.
 \end{itemize}
 
-Cabe explicitar o alcance dessa análise. Os três indicadores respondem perguntas diferentes e não precisam concordar entre si; além disso, uma diferença de taxa de seleção entre subgrupos não é, por si só, evidência de injustiça, uma vez que os subgrupos têm prevalências reais distintas. O que a análise permite afirmar é se o desempenho é homogêneo, não se uma eventual heterogeneidade é indevida.
+Cabe explicitar o alcance dessa análise. Os três indicadores respondem perguntas diferentes e não precisam concordar entre si; além disso, uma diferença de taxa de seleção entre subgrupos não é, por si só, evidência de injustiça, uma vez que os subgrupos têm prevalências reais distintas. Mesmo quando se observa uma diferença entre subgrupos, a análise não permite afirmar que ela seja indevida; a incerteza de cada diferença é avaliada pelos intervalos de confiança descritos na Seção \ref{sec:ic}.
 
 \section{Métricas de Avaliação}
 \label{sec:metricas}
@@ -420,4 +422,11 @@ A \textbf{Área Sob a Curva ROC} (\textit{Receiver Operating Characteristic}, AU
 
 É também a única métrica reportada que não é afetada pela escolha do ponto de operação discutida na Seção \ref{sec:agregacao} -- razão pela qual é a métrica adequada para comparação com a literatura, enquanto \textit{recall}, precisão e F1-score só são comparáveis entre trabalhos que adotem o mesmo critério de corte.
 
-Como referência interna de desempenho, este trabalho adotou AUC-ROC de $0{,}80$ no nível da mama. O valor foi definido pelo próprio trabalho e não decorre de requisito clínico nem de padrão estabelecido na literatura.
+\subsection{Intervalos de Confiança}
+\label{sec:ic}
+
+Os valores obtidos no conjunto de teste são estimativas sujeitas à variação amostral, que é tanto maior quanto menor o número de casos positivos: o teste contém 100 mamas positivas, e cada subgrupo, poucas dezenas. Para quantificar essa variação, foram estimados intervalos de confiança de 95\% por \textit{bootstrap} \cite{efron1993bootstrap}. O procedimento não retreina nem reexecuta o modelo: utiliza as probabilidades já produzidas para as 10.979 imagens de teste. O mesmo procedimento foi aplicado à AUC-ROC de validação do \textit{checkpoint} selecionado.
+
+A reamostragem é feita no nível da paciente. Em cada uma das 2.000 replicações, sorteiam-se com reposição tantas pacientes quantas existem no conjunto de teste, e cada paciente sorteada contribui com todas as suas imagens e mamas, tantas vezes quantas foi sorteada. Reamostrar imagens ou mamas isoladamente ignoraria a correlação entre as incidências e entre as duas mamas de uma mesma paciente e produziria intervalos estreitos demais. Em cada replicação são recalculadas as AUC-ROC por imagem e por mama, as métricas dos dois pontos de operação, com os \textit{thresholds} mantidos fixos nos valores calibrados na validação, e as métricas de cada subgrupo. O intervalo corresponde aos percentis 2,5 e 97,5 da distribuição obtida.
+
+As diferenças entre subgrupos são calculadas dentro de cada replicação, o que fornece um intervalo para a própria diferença. Quando esse intervalo inclui zero, a diferença observada não se distingue da variação amostral. Quando o exclui, a diferença ainda é tratada como indício, e não como confirmação, porque não se aplicou correção para comparações múltiplas. Replicações em que um subgrupo fica com menos de cinco exemplos em alguma das classes são descartadas no cálculo do intervalo desse subgrupo, pelo mesmo critério da Seção \ref{sec:vies-metodologia}. Os intervalos quantificam apenas a variação devida à amostra de pacientes do teste, e não a devida ao particionamento dos dados ou ao treinamento. As métricas são reportadas com duas casas decimais.

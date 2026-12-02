@@ -1,0 +1,475 @@
+{
+  "B": 2000,
+  "seed": 42,
+  "min_sub": 5,
+  "thresholds": {
+    "max_f1": 0.5552791953086853,
+    "recall_alvo": 0.06561481952667236
+  },
+  "thresholds_da_validacao": true,
+  "n_pacientes_teste": 2383,
+  "metricas": {
+    "auc_mama": {
+      "ponto": 0.8085769395627947,
+      "ic95": [
+        0.7615562309731201,
+        0.8535125259673939
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_mama_max": {
+      "ponto": 0.807766823831976,
+      "ic95": [
+        0.759561132016615,
+        0.8536595617517311
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_imagem": {
+      "ponto": 0.7803342734975146,
+      "ic95": [
+        0.7364926501343891,
+        0.8209181987429351
+      ],
+      "replicacoes_validas": 2000
+    },
+    "dif_auc_mama_menos_imagem": {
+      "ponto": 0.028242666065280142,
+      "ic95": [
+        0.010567693343359047,
+        0.046013832933938646
+      ],
+      "replicacoes_validas": 2000
+    },
+    "dif_auc_media_menos_max": {
+      "ponto": 0.0008101157308187945,
+      "ic95": [
+        -0.008397127477907296,
+        0.008917796974631218
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_imagem_site1": {
+      "ponto": 0.8021227900386193,
+      "ic95": [
+        0.7534687412921441,
+        0.851878700544285
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_imagem_site2": {
+      "ponto": 0.749187399263112,
+      "ic95": [
+        0.6770195199868769,
+        0.818548912565865
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_site_id_como_preditor": {
+      "ponto": 0.5617562858003257,
+      "ic95": [
+        0.5130512042338427,
+        0.6083605224806389
+      ],
+      "replicacoes_validas": 2000
+    },
+    "max_f1_recall": {
+      "ponto": 0.21,
+      "ic95": [
+        0.1348314606741573,
+        0.2956588287488908
+      ],
+      "replicacoes_validas": 2000
+    },
+    "max_f1_precisao": {
+      "ponto": 0.4772727272727273,
+      "ic95": [
+        0.3333333333333333,
+        0.6341463414634146
+      ],
+      "replicacoes_validas": 2000
+    },
+    "max_f1_f1": {
+      "ponto": 0.2916666666666667,
+      "ic95": [
+        0.19765059092642012,
+        0.3896185575430859
+      ],
+      "replicacoes_validas": 2000
+    },
+    "max_f1_especificidade": {
+      "ponto": 0.9950707243891984,
+      "ic95": [
+        0.9928798163995278,
+        0.9970027991681403
+      ],
+      "replicacoes_validas": 2000
+    },
+    "max_f1_acuracia": {
+      "ponto": 0.9785984053713807,
+      "ic95": [
+        0.9741921947125473,
+        0.9825849769198489
+      ],
+      "replicacoes_validas": 2000
+    },
+    "recall_alvo_recall": {
+      "ponto": 0.83,
+      "ic95": [
+        0.7523809523809524,
+        0.9029301672710258
+      ],
+      "replicacoes_validas": 2000
+    },
+    "recall_alvo_precisao": {
+      "ponto": 0.04139650872817955,
+      "ic95": [
+        0.0331775127581922,
+        0.05024329354249563
+      ],
+      "replicacoes_validas": 2000
+    },
+    "recall_alvo_f1": {
+      "ponto": 0.07885985748218527,
+      "ic95": [
+        0.06385758406749088,
+        0.09502272972711584
+      ],
+      "replicacoes_validas": 2000
+    },
+    "recall_alvo_especificidade": {
+      "ponto": 0.5880840120017146,
+      "ic95": [
+        0.5696844134108017,
+        0.6056414065125139
+      ],
+      "replicacoes_validas": 2000
+    },
+    "recall_alvo_acuracia": {
+      "ponto": 0.5931598825010491,
+      "ic95": [
+        0.5753252203105329,
+        0.6105749055812002
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_densidade_A": {
+      "ponto": null,
+      "ic95": [
+        0.9622590754323853,
+        1.0
+      ],
+      "replicacoes_validas": 103
+    },
+    "tpr_densidade_A": {
+      "ponto": 0.5,
+      "ic95": [
+        0.0,
+        1.0
+      ],
+      "replicacoes_validas": 1734
+    },
+    "auc_densidade_B": {
+      "ponto": 0.8624077004219408,
+      "ic95": [
+        0.8040443522795129,
+        0.9185384831083672
+      ],
+      "replicacoes_validas": 2000
+    },
+    "tpr_densidade_B": {
+      "ponto": 0.28125,
+      "ic95": [
+        0.1315503432494279,
+        0.45454545454545453
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_densidade_C": {
+      "ponto": 0.7161123032904149,
+      "ic95": [
+        0.5999557120145355,
+        0.8304058189370201
+      ],
+      "replicacoes_validas": 2000
+    },
+    "tpr_densidade_C": {
+      "ponto": 0.041666666666666664,
+      "ic95": [
+        0.0,
+        0.13636363636363635
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_densidade_D": {
+      "ponto": null,
+      "ic95": [
+        0.8534948738991438,
+        0.982283185840708
+      ],
+      "replicacoes_validas": 370
+    },
+    "tpr_densidade_D": {
+      "ponto": 0.6666666666666666,
+      "ic95": [
+        0.0,
+        1.0
+      ],
+      "replicacoes_validas": 1899
+    },
+    "auc_densidade_A/B": {
+      "ponto": 0.8767757102841136,
+      "ic95": [
+        0.8233861404889483,
+        0.9273212419385256
+      ],
+      "replicacoes_validas": 2000
+    },
+    "tpr_densidade_A/B": {
+      "ponto": 0.29411764705882354,
+      "ic95": [
+        0.14812091503267974,
+        0.4642857142857143
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_densidade_C/D": {
+      "ponto": 0.7434999469383423,
+      "ic95": [
+        0.6371590902364738,
+        0.8455236595671405
+      ],
+      "replicacoes_validas": 2000
+    },
+    "tpr_densidade_C/D": {
+      "ponto": 0.1111111111111111,
+      "ic95": [
+        0.0,
+        0.25
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_densidade_sem_rotulo": {
+      "ponto": 0.8048007388981602,
+      "ic95": [
+        0.7247616561427779,
+        0.8778436684559805
+      ],
+      "replicacoes_validas": 2000
+    },
+    "tpr_densidade_sem_rotulo": {
+      "ponto": 0.20512820512820512,
+      "ic95": [
+        0.08333333333333333,
+        0.3415205792682924
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_idade_<50": {
+      "ponto": 0.8339243498817968,
+      "ic95": [
+        0.6376603610173852,
+        0.9758928206639741
+      ],
+      "replicacoes_validas": 1947
+    },
+    "tpr_idade_<50": {
+      "ponto": 0.2,
+      "ic95": [
+        0.0,
+        0.5
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_idade_50-59": {
+      "ponto": 0.8082689784240755,
+      "ic95": [
+        0.7089084464076533,
+        0.8979214331506141
+      ],
+      "replicacoes_validas": 2000
+    },
+    "tpr_idade_50-59": {
+      "ponto": 0.13793103448275862,
+      "ic95": [
+        0.03125,
+        0.28
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_idade_60-69": {
+      "ponto": 0.8079415596194119,
+      "ic95": [
+        0.7303756308718576,
+        0.8789691817917625
+      ],
+      "replicacoes_validas": 2000
+    },
+    "tpr_idade_60-69": {
+      "ponto": 0.21621621621621623,
+      "ic95": [
+        0.09090909090909091,
+        0.36363636363636365
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_idade_>=70": {
+      "ponto": 0.7471064814814815,
+      "ic95": [
+        0.6352860047302954,
+        0.8494296711468545
+      ],
+      "replicacoes_validas": 2000
+    },
+    "tpr_idade_>=70": {
+      "ponto": 0.2916666666666667,
+      "ic95": [
+        0.11538461538461539,
+        0.4783043478260867
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_implante_0": {
+      "ponto": 0.8052931133859753,
+      "ic95": [
+        0.7577765110161663,
+        0.8505238106719962
+      ],
+      "replicacoes_validas": 2000
+    },
+    "tpr_implante_0": {
+      "ponto": 0.21212121212121213,
+      "ic95": [
+        0.13540203651685392,
+        0.2987079930378899
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_implante_1": {
+      "ponto": null,
+      "ic95": [
+        1.0,
+        1.0
+      ],
+      "replicacoes_validas": 5
+    },
+    "tpr_implante_1": {
+      "ponto": 0.0,
+      "ic95": [
+        0.0,
+        0.0
+      ],
+      "replicacoes_validas": 1247
+    },
+    "dif_auc_A/B_menos_C/D": {
+      "ponto": 0.1332757633457713,
+      "ic95": [
+        0.0149525540638695,
+        0.25497000893837757
+      ],
+      "replicacoes_validas": 2000
+    },
+    "dif_auc_B_menos_C": {
+      "ponto": 0.14629539713152595,
+      "ic95": [
+        0.013057431864962193,
+        0.27574006481537233
+      ],
+      "replicacoes_validas": 2000
+    },
+    "dif_auc_<50_menos_>=70": {
+      "ponto": 0.08681786840031525,
+      "ic95": [
+        -0.12991078851888727,
+        0.2711578292090768
+      ],
+      "replicacoes_validas": 1947
+    },
+    "dif_tpr_A/B_menos_C/D": {
+      "ponto": 0.18300653594771243,
+      "ic95": [
+        -0.012458417849898585,
+        0.3814134615384615
+      ],
+      "replicacoes_validas": 2000
+    },
+    "dif_tpr_B_menos_C": {
+      "ponto": 0.23958333333333334,
+      "ic95": [
+        0.07335842985842987,
+        0.427111378205128
+      ],
+      "replicacoes_validas": 2000
+    },
+    "dif_tpr_>=70_menos_50-59": {
+      "ponto": 0.15373563218390807,
+      "ic95": [
+        -0.08235350462023891,
+        0.37501539408866985
+      ],
+      "replicacoes_validas": 2000
+    },
+    "auc_mama_validacao": {
+      "ponto": 0.7916957801350865,
+      "ic95": [
+        0.7399419659895937,
+        0.8405021877688339
+      ],
+      "replicacoes_validas": 2000
+    }
+  },
+  "subgrupos_n": {
+    "densidade_A": {
+      "mamas": 230,
+      "positivas": 2
+    },
+    "densidade_B": {
+      "mamas": 980,
+      "positivas": 32
+    },
+    "densidade_C": {
+      "mamas": 956,
+      "positivas": 24
+    },
+    "densidade_D": {
+      "mamas": 118,
+      "positivas": 3
+    },
+    "densidade_A/B": {
+      "mamas": 1210,
+      "positivas": 34
+    },
+    "densidade_C/D": {
+      "mamas": 1074,
+      "positivas": 27
+    },
+    "densidade_sem_rotulo": {
+      "mamas": 2482,
+      "positivas": 39
+    },
+    "idade_<50": {
+      "mamas": 856,
+      "positivas": 10
+    },
+    "idade_50-59": {
+      "mamas": 1632,
+      "positivas": 29
+    },
+    "idade_60-69": {
+      "mamas": 1676,
+      "positivas": 37
+    },
+    "idade_>=70": {
+      "mamas": 600,
+      "positivas": 24
+    },
+    "implante_0": {
+      "mamas": 4708,
+      "positivas": 99
+    },
+    "implante_1": {
+      "mamas": 58,
+      "positivas": 1
+    }
+  }
+}
