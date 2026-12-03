@@ -52,7 +52,7 @@ A métrica principal adotada no trabalho (Seção \ref{sec:metricas}) apresentou
 
 \begin{table}[htb]
 \centering
-\caption[AUC-ROC por unidade de avaliação e estratégia de agregação]{AUC-ROC obtida pelo modelo, por unidade de avaliação e estratégia de agregação. ``Por imagem'' avalia cada incidência isoladamente; ``por mama'' avalia o escore agregado de todas as incidências de um mesmo par (\texttt{patient\_id}, \texttt{laterality}), que é a unidade à qual o rótulo do dataset se refere (Seção \ref{sec:dataset}). O valor de validação é apresentado por ter sido o critério de seleção do \textit{checkpoint}; os valores de teste provêm de um conjunto que não participou de nenhuma decisão de treinamento ou calibração. As duas estratégias de agregação -- média e máximo das probabilidades das incidências -- foram calculadas sobre o mesmo \textit{checkpoint} e sobre as mesmas predições. Os intervalos de confiança de 95\% foram estimados por \textit{bootstrap} com reamostragem de pacientes (Seção \ref{sec:ic}). Por ter servido à seleção do \textit{checkpoint}, o valor de validação tende a ser otimista.}
+\caption[AUC-ROC por unidade de avaliação e estratégia de agregação]{AUC-ROC obtida pelo modelo, por unidade de avaliação e estratégia de agregação. ``Por imagem'' avalia cada incidência isoladamente; ``por mama'' avalia o escore agregado de todas as incidências de um mesmo par (\texttt{patient\_id}, \texttt{laterality}), que é a unidade à qual o rótulo do dataset se refere (Seção \ref{sec:dataset}). O valor de validação é apresentado por ter sido o critério de seleção do \textit{checkpoint}; os valores de teste provêm de um conjunto que não participou de nenhuma decisão de treinamento ou calibração. As duas estratégias de agregação -- média e máximo das probabilidades das incidências -- foram calculadas sobre o mesmo \textit{checkpoint} e sobre as mesmas predições. Os intervalos de confiança de 95\% foram estimados por \textit{bootstrap} com reamostragem de pacientes (Seção \ref{sec:ic}). Por ter servido à seleção do \textit{checkpoint}, o valor de validação tende a ser otimista; neste experimento, o valor de teste ficou acima do de validação, diferença compatível com a variação amostral indicada pela sobreposição dos intervalos.}
 \label{tab:auc}
 \begin{tabular}{@{}lllcc@{}}
 \toprule
@@ -129,35 +129,35 @@ Em \texttt{layer4[-1].conv3}, a região de ativação máxima situa-se fora da m
 \begin{figure}[htb]
 \centering
 \includegraphics[width=0.95\textwidth]{figuras/gradcam_comparacao_camadas.png}
-\caption[Grad-CAM nas duas camadas avaliadas]{Comparação dos mapas nas duas camadas, sobre o mesmo \textit{checkpoint}. As linhas apresentam, nesta ordem, as duas incidências da mama positiva (\textit{logits} de $-2{,}07$ e $-2{,}59$) e as duas da mama negativa ($-4{,}17$ e $-4{,}34$). As colunas apresentam a imagem original, o Grad-CAM em \texttt{layer4[-1].conv3}, o Grad-CAM em \texttt{layer4[-1]} e o mapa de logit da Equação \ref{eq:mapa-logit}, em que vermelho aumenta e azul reduz a pontuação da classe ``câncer'', em escala simétrica própria de cada imagem. Os dois mapas de Grad-CAM são normalizados individualmente.}
+\caption[Grad-CAM nas duas camadas avaliadas]{Comparação dos mapas nas duas camadas, sobre o mesmo \textit{checkpoint}. As linhas apresentam, nesta ordem, as duas incidências da mama positiva (\textit{logits} de $-2{,}07$ e $-2{,}59$) e as duas da mama negativa ($-4{,}17$ e $-4{,}34$). Os \textit{logits} e os mapas referem-se à imagem na orientação original, sem o TTA, e por isso não coincidem com as probabilidades das Figuras \ref{fig:gradcam0} a \ref{fig:gradcam3}, que incluem a média com a imagem espelhada. As colunas apresentam a imagem original, o Grad-CAM em \texttt{layer4[-1].conv3}, o Grad-CAM em \texttt{layer4[-1]} e o mapa de logit da Equação \ref{eq:mapa-logit}, em que vermelho aumenta e azul reduz a pontuação da classe ``câncer'', em escala simétrica própria de cada imagem. Os dois mapas de Grad-CAM são normalizados individualmente.}
 \label{fig:gradcam-camadas}
 \end{figure}
 
 \begin{figure}[htb]
 \centering
 \includegraphics[width=\textwidth]{figuras/gradcam_layer4_0.png}
-\caption[Grad-CAM em layer4 --- mama positiva, incidência CC]{Incidência Crânio-Caudal da mama esquerda de uma paciente de 68 anos, com carcinoma invasivo confirmado por biópsia. Da esquerda para a direita: imagem original, Grad-CAM em \texttt{layer4[-1]}, sobreposição e mapa de logit. A probabilidade atribuída pelo modelo a esta imagem foi de 0,122. O pico do Grad-CAM situa-se no tecido, na região de maior densidade glandular. O mapa de logit apresenta valores positivos de baixa intensidade nessa região e valores predominantemente negativos no restante da imagem.}
+\caption[Grad-CAM em layer4 --- mama positiva, incidência CC]{Incidência Crânio-Caudal da mama esquerda de uma paciente de 68 anos, com carcinoma invasivo confirmado por biópsia. Da esquerda para a direita: imagem original, Grad-CAM em \texttt{layer4[-1]}, sobreposição e mapa de logit. A probabilidade atribuída pelo modelo a esta imagem, com TTA, foi de 0,122. O pico do Grad-CAM situa-se no tecido, na região de maior densidade glandular. O mapa de logit apresenta valores positivos de baixa intensidade nessa região e valores predominantemente negativos no restante da imagem.}
 \label{fig:gradcam0}
 \end{figure}
 
 \begin{figure}[htb]
 \centering
 \includegraphics[width=\textwidth]{figuras/gradcam_layer4_1.png}
-\caption[Grad-CAM em layer4 --- mama positiva, incidência MLO]{Incidência Médio-Lateral Oblíqua da \textbf{mesma mama} da Figura \ref{fig:gradcam0}. Painéis na mesma ordem. A probabilidade atribuída pelo modelo a esta imagem foi de 0,045; o escore agregado da mama é de 0,084. O pico situa-se no tecido, em posição diferente da incidência anterior, e coincide com a principal região positiva do mapa de logit.}
+\caption[Grad-CAM em layer4 --- mama positiva, incidência MLO]{Incidência Médio-Lateral Oblíqua da \textbf{mesma mama} da Figura \ref{fig:gradcam0}. Painéis na mesma ordem. A probabilidade atribuída pelo modelo a esta imagem, com TTA, foi de 0,045; o escore agregado da mama é de 0,084. O pico situa-se no tecido, em posição diferente da incidência anterior, e coincide com a principal região positiva do mapa de logit.}
 \label{fig:gradcam1}
 \end{figure}
 
 \begin{figure}[htb]
 \centering
 \includegraphics[width=\textwidth]{figuras/gradcam_layer4_2.png}
-\caption[Grad-CAM em layer4 --- mama negativa, incidência CC]{Incidência Crânio-Caudal da mama esquerda de uma paciente de 55 anos, sem diagnóstico de câncer. Painéis na mesma ordem da Figura \ref{fig:gradcam0}. A probabilidade atribuída pelo modelo a esta imagem foi de 0,019. O pico situa-se sobre o fundo, junto da anotação ``L-CC'' gravada na imagem; a intensidade positiva correspondente no mapa de logit é baixa, e o tecido apresenta valores negativos.}
+\caption[Grad-CAM em layer4 --- mama negativa, incidência CC]{Incidência Crânio-Caudal da mama esquerda de uma paciente de 55 anos, sem diagnóstico de câncer. Painéis na mesma ordem da Figura \ref{fig:gradcam0}. A probabilidade atribuída pelo modelo a esta imagem, com TTA, foi de 0,019. O pico situa-se sobre o fundo, junto da anotação ``L-CC'' gravada na imagem; a intensidade positiva correspondente no mapa de logit é baixa, e o tecido apresenta valores negativos.}
 \label{fig:gradcam2}
 \end{figure}
 
 \begin{figure}[htb]
 \centering
 \includegraphics[width=\textwidth]{figuras/gradcam_layer4_3.png}
-\caption[Grad-CAM em layer4 --- mama negativa, incidência MLO]{Incidência Médio-Lateral Oblíqua da \textbf{mesma mama} da Figura \ref{fig:gradcam2}. Painéis na mesma ordem. A probabilidade atribuída pelo modelo a esta imagem foi de 0,025; o escore agregado da mama é de 0,022. O pico situa-se sobre o fundo, junto da anotação ``L-MLO'', e o tecido apresenta valores negativos no mapa de logit.}
+\caption[Grad-CAM em layer4 --- mama negativa, incidência MLO]{Incidência Médio-Lateral Oblíqua da \textbf{mesma mama} da Figura \ref{fig:gradcam2}. Painéis na mesma ordem. A probabilidade atribuída pelo modelo a esta imagem, com TTA, foi de 0,025; o escore agregado da mama é de 0,022. O pico situa-se sobre o fundo, junto da anotação ``L-MLO'', e o tecido apresenta valores negativos no mapa de logit.}
 \label{fig:gradcam3}
 \end{figure}
 
@@ -258,7 +258,7 @@ As três métricas objetivas definidas na Seção \ref{sec:xai-objetiva} foram c
 
 O desempenho foi estratificado pelos três atributos descritos na Seção \ref{sec:vies-metodologia}. As Tabelas \ref{tab:vies-densidade} e \ref{tab:vies-idade} apresentam os valores por subgrupo, e a Tabela \ref{tab:vies-disparidade} reúne os indicadores de equidade.
 
-O atributo densidade mamária está ausente em 2.482 das 4.766 mamas do conjunto de teste, de modo que a análise correspondente cobre 47,9\% da amostra. As mamas sem rótulo de densidade são apresentadas como linha própria, mas não entram no cálculo das disparidades.
+O atributo densidade mamária está ausente em 2.482 das 4.766 mamas do conjunto de teste, de modo que a análise correspondente cobre 47,9\% da amostra. No conjunto de teste, o rótulo está presente em 2.284 das 2.286 mamas do serviço 1 e ausente em todas as 2.480 mamas do serviço 2. As mamas sem rótulo de densidade são apresentadas como linha própria, mas não entram no cálculo das disparidades.
 
 \begin{table}[htb]
 \centering

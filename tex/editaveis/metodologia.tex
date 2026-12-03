@@ -33,7 +33,7 @@ A base apresenta as seguintes características:
     \item \textbf{Total de imagens:} 54.706;
     \item \textbf{Total de pacientes:} 11.913;
     \item \textbf{Dimensões das imagens (versão PNG):} $512 \times 512$ pixels, 1 canal (escala de cinza);
-    \item \textbf{Vistas por paciente:} 4 (incidências Crânio-Caudal -- CC -- e Médio-Lateral Oblíqua -- MLO -- para cada mama);
+    \item \textbf{Incidências por paciente:} em geral 4 (Crânio-Caudal -- CC -- e Médio-Lateral Oblíqua -- MLO -- de cada mama); parte dos exames inclui incidências adicionais, o que eleva a média para cerca de 4,6 imagens por paciente;
     \item \textbf{Classe negativa (ausência de câncer):} aproximadamente 97,9\% das amostras;
     \item \textbf{Classe positiva (presença de câncer):} aproximadamente 2,1\% das amostras;
     \item \textbf{Ground truth:} rótulo \texttt{cancer} do dataset, cujos casos positivos têm confirmação patológica por biópsia; nem todas as mamas negativas foram submetidas a biópsia;
@@ -52,7 +52,7 @@ O dataset foi dividido em três partições disjuntas -- treino, validação e t
 
 \begin{table}[htb]
 \centering
-\caption[Partições do dataset RSNA utilizadas neste trabalho]{Partições do dataset RSNA utilizadas neste trabalho, obtidas por \texttt{StratifiedGroupKFold} com agrupamento por paciente e estratificação por classe. A coluna ``Mamas'' indica o número de pares (\texttt{patient\_id}, \texttt{laterality}) distintos, que é a unidade sobre a qual as métricas são calculadas (Seção \ref{sec:agregacao}). As proporções não são exatamente 60/20/20 porque o agrupamento por paciente impede dividir as imagens de uma mesma paciente entre partições.}
+\caption[Partições do dataset RSNA utilizadas neste trabalho]{Partições do dataset RSNA utilizadas neste trabalho, obtidas por \texttt{StratifiedGroupKFold} com agrupamento por paciente e estratificação por classe. As proporções não são exatamente 60/20/20 porque o agrupamento por paciente impede dividir as imagens de uma mesma paciente entre partições.}
 \label{tab:particoes}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{@{}lrrl@{}}
@@ -96,7 +96,7 @@ Antes do treinamento, as imagens passam por uma etapa de pré-processamento resp
 \label{eq:std}
 \end{equation}
 
-Essa normalização padroniza a distribuição estatística dos pixels de entrada, alinhando-a à escala sobre a qual os pesos pré-treinados da rede foram originalmente ajustados, condição necessária para que o \textit{Transfer Learning} (Seção \ref{sec:transfer}) seja eficaz. Essa escolha não é arbitrária: como mostra a Tabela \ref{tab:comparativo-artigos} (Seção \ref{sec:trabalhos-relacionados}), a normalização ImageNet é adotada de forma consensual por todos os trabalhos da literatura analisada que efetivamente treinam um modelo sobre o dataset RSNA \cite{chen2025performance, chakraborty2023screening, kundu2025bias, abdikenov2025multiview, nguyen2023firstplace, garzaabdala2026ensemble}, reforçando a adequação da estratégia adotada neste trabalho.
+Essa normalização padroniza a distribuição estatística dos pixels de entrada, alinhando-a à escala sobre a qual os pesos pré-treinados da rede foram originalmente ajustados, condição necessária para que o \textit{Transfer Learning} (Seção \ref{sec:transfer}) seja eficaz. Essa escolha não é arbitrária: como mostra a Tabela \ref{tab:comparativo-artigos} (Seção \ref{sec:trabalhos-relacionados}), a normalização ImageNet é adotada por todos os trabalhos da literatura analisada que detalham essa etapa \cite{kundu2025bias, abdikenov2025multiview, nguyen2023firstplace, garzaabdala2026ensemble}, reforçando a adequação da estratégia adotada neste trabalho.
 
 A escolha da resolução de entrada merece justificativa própria. A ResNet50 é usualmente descrita como uma rede de entrada $224 \times 224$, por ser essa a resolução do pré-treinamento no ImageNet \cite{krizhevsky2012imagenet}, mas sua porção convolucional é integralmente composta por operações locais, e o \textit{Global Average Pooling} que antecede a camada de classificação é adaptativo. A rede aceita, portanto, entradas de qualquer dimensão suficientemente grande, produzindo apenas um mapa de ativação final de maior resolução espacial. Como a versão PNG do dataset é fornecida em $512 \times 512$ pixels -- resolução que já representa uma redução expressiva em relação aos arquivos DICOM originais, com milhares de pixels de lado (Seção \ref{sec:dataset}) --, reduzi-la a $224 \times 224$ descartaria aproximadamente 81\% dos pixels disponíveis -- perda particularmente relevante em uma tarefa cujos achados incluem microcalcificações e distorções arquiteturais de pequena extensão (Capítulo \ref{cap:introducao}). Optou-se, assim, por preservar a resolução disponível, ao custo de um tempo de treinamento por época substancialmente maior.
 
@@ -187,13 +187,13 @@ A ponderação integral, dada pela razão direta entre o número de amostras neg
 \text{pos\_weight}_{\text{integral}} = \frac{N_{\text{negativos}}}{N_{\text{positivos}}} \approx 45,1,
 \label{eq:posweight-integral}
 \end{equation}
-corrige a prevalência por completo, mas tende a deslocar a fronteira de decisão de forma tão agressiva que o modelo passa a classificar como suspeita a maior parte do conjunto. Adotou-se, em seu lugar, a ponderação pela raiz quadrada dessa razão,
+corrige a prevalência por completo, mas multiplica por cerca de 45 o peso de cada exemplo positivo no gradiente, o que pode tornar o treinamento instável e inflar as probabilidades estimadas. Adotou-se, em seu lugar, a ponderação pela raiz quadrada dessa razão,
 
 \begin{equation}
 \text{pos\_weight} = \sqrt{\frac{N_{\text{negativos}}}{N_{\text{positivos}}}} \approx 6{,}71,
 \label{eq:posweight}
 \end{equation}
-que amplifica a penalização sobre a classe positiva o suficiente para que ela influencie o gradiente, sem reescrever a prevalência do problema. Trata-se de uma alternativa mais simples à \textbf{Focal Loss} \cite{lin2017focal}, empregada por outros trabalhos sobre o mesmo dataset (Seção \ref{sec:trabalhos-relacionados}), e que poderá ser explorada em trabalhos futuros.
+que amplifica a penalização sobre a classe positiva o suficiente para que ela influencie o gradiente, com menor distorção da escala das probabilidades. Como o ponto de operação é calibrado na validação (Seção \ref{sec:agregacao}), o valor de \texttt{pos\_weight} não determina o \textit{threshold} adotado: seu efeito se dá sobre o gradiente durante o treinamento e sobre a escala das probabilidades. Não foi realizada comparação experimental entre diferentes valores de \texttt{pos\_weight}. Trata-se de uma alternativa mais simples à \textbf{Focal Loss} \cite{lin2017focal}, empregada por outros trabalhos sobre o mesmo dataset (Seção \ref{sec:trabalhos-relacionados}), e que poderá ser explorada em trabalhos futuros.
 
 Registra-se ainda que a ponderação da perda e a reamostragem balanceada por \texttt{WeightedRandomSampler} \textbf{não} são empregadas simultaneamente. As duas técnicas corrigem o mesmo desbalanceamento pelo mesmo fator, e aplicá-las em conjunto equivale a corrigi-lo duas vezes. Neste trabalho, utiliza-se apenas a ponderação da perda, com o amostrador desativado; a escolha do ponto de operação é tratada separadamente, por calibração do \textit{threshold} (Seção \ref{sec:agregacao}), e não pela distorção da distribuição de treino.
 
@@ -318,7 +318,7 @@ A comparação empregou os seguintes testes, sobre o conjunto de teste, usando u
     \item \textbf{Posição do pico:} em 200 imagens (50 para cada combinação de lateralidade e classe), mede-se a frequência com que o máximo do mapa cai na mama e a fração da ativação contida nela, em comparação com a área da mama na imagem;
     \item \textbf{Espelhamento:} em 40 imagens, verifica-se se o mapa da imagem espelhada acompanha o espelhamento ou permanece na mesma posição;
     \item \textbf{Imagem preta:} calcula-se o mapa de uma imagem sem tecido, para identificar padrões que não dependem da mama;
-    \item \textbf{Pesos aleatórios:} em 20 imagens, compara-se o mapa do modelo treinado com o de uma cópia cujos pesos da \texttt{layer4} e da camada linear foram reinicializados;
+    \item \textbf{Pesos aleatórios:} em 20 imagens, compara-se o mapa do modelo treinado com o de uma cópia cujos pesos da \texttt{layer4} e da camada linear foram reinicializados, em versão simplificada do teste de randomização de parâmetros proposto por \citeonline{adebayo2018sanity};
     \item \textbf{Marcações e origem:} detectam-se automaticamente, por limiar de intensidade, pequenos objetos nítidos fora da mama, como anotações gravadas na imagem. Em 100 imagens de cada classe, registra-se se o pico cai na mama, a até 48 pixels de uma marcação ou no restante do fundo. Em todo o conjunto de teste, mede-se a associação entre marcação, identificador do serviço (\texttt{site\_id}), rótulo e escore do modelo. A detecção é aproximada e não foi validada contra uma anotação manual.
 \end{itemize}
 
@@ -361,7 +361,7 @@ A \textbf{Queda Média} (\textit{Average Drop} \%) mede quanto a confiança do m
 O \textbf{Aumento de Confiança} (\textit{\% Increase in Confidence}) mede a fração de imagens em que a remoção do contexto \textit{aumenta} a confiança do modelo, o que ocorre quando o mapa isola corretamente a evidência e descarta ruído -- valores maiores são melhores:
 
 \begin{equation}
-\%\ \text{Increase in Confidence} = \frac{100}{N}\sum_{i=1}^{N}\mathbb{1}[Y_i < O_i].
+\%\ \text{Increase in Confidence} = \frac{100}{N}\sum_{i=1}^{N}\mathbf{1}[Y_i < O_i].
 \label{eq:pct-increase}
 \end{equation}
 
@@ -405,7 +405,7 @@ A \textbf{acurácia} mede a proporção de predições corretas sobre o total de
 \end{equation}
 em que $VP$, $VN$, $FP$ e $FN$ são, respectivamente, verdadeiros positivos, verdadeiros negativos, falsos positivos e falsos negativos. Em um dataset com 97,9\% de amostras negativas, um classificador trivial que sempre prevê ``ausência de câncer'' atingiria aproximadamente 97,9\% de acurácia sem identificar corretamente nenhum caso real de câncer -- evidenciando que essa métrica, isoladamente, não é adequada para avaliar o desempenho clínico do modelo neste cenário.
 
-\subsection{Recall, Precisão e F1-score}
+\subsection{Recall, Precisão, Especificidade e F1-score}
 
 O \textbf{recall} (sensibilidade) mede a proporção de casos positivos corretamente identificados, sendo a métrica mais relevante em um contexto de triagem oncológica, no qual deixar de identificar um caso real de câncer (falso negativo) tem custo clínico muito superior ao de um falso alarme:
 
@@ -419,6 +419,13 @@ A \textbf{precisão} mede a proporção de alarmes que correspondem a casos reai
 \begin{equation}
 \text{Precisão} = \frac{VP}{VP + FP}.
 \label{eq:precisao}
+\end{equation}
+
+A \textbf{especificidade} mede a proporção de casos negativos corretamente identificados como tais, sendo o complemento da taxa de falsos positivos:
+
+\begin{equation}
+\text{Especificidade} = \frac{VN}{VN + FP}.
+\label{eq:especificidade}
 \end{equation}
 
 O \textbf{F1-score} é a média harmônica entre precisão e recall:
