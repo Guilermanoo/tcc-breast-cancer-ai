@@ -70,9 +70,16 @@ Este apêndice reúne o código que implementa o pipeline descrito no Capítulo 
     \item estratificação do desempenho por densidade mamária, faixa etária e implante, com os indicadores de equidade (Seção \ref{sec:vies-metodologia}).
 \end{itemize}
 
-O script foi executado em \textit{notebook} Kaggle com GPU NVIDIA Tesla T4 (Seção \ref{sec:tecnologias}) e está disponível no repositório indicado no Apêndice \ref{ape:repositorio}. A execução registrada que produziu os resultados de desempenho utilizou a camada \texttt{layer4[-1].conv3} para os mapas. A listagem a seguir já incorpora a troca para \texttt{layer4[-1]} descrita na Seção \ref{sec:camada-alvo}, sem alteração do treinamento. Os resultados da comparação entre as camadas foram gerados, a partir do mesmo \textit{checkpoint}, pelos scripts \texttt{diagnostico\_gradcam.py} e \texttt{xai\_layer4.py}, disponíveis no repositório indicado no Apêndice \ref{ape:repositorio}, assim como os arquivos de resultado em \texttt{resultados\_v4}.
+O script foi executado em \textit{notebook} Kaggle com GPU NVIDIA Tesla T4 (Seção \ref{sec:tecnologias}). A execução registrada que produziu os resultados de desempenho utilizou a camada \texttt{layer4[-1].conv3} para os mapas; a versão do script disponível no repositório já incorpora a troca para \texttt{layer4[-1]} descrita na Seção \ref{sec:camada-alvo}, sem alteração do treinamento.
 
-\lstinputlisting[style=pythontcc]{../notebooks/treino_v4.py}
+O código está disponível publicamente no repositório do trabalho (Apêndice \ref{ape:repositorio}), em \url{https://github.com/Guilermanoo/tcc-breast-cancer-ai}, nos seguintes arquivos:
+
+\begin{itemize}
+    \item \texttt{notebooks/treino\_v4.py}: pipeline completo de treinamento e avaliação, organizado nas etapas descritas acima;
+    \item \texttt{notebooks/diagnostico\_gradcam.py} e \texttt{notebooks/xai\_layer4.py}: comparação entre as camadas-alvo e análise das marcações, a partir do mesmo \textit{checkpoint} (Seções \ref{sec:res-camadas} e \ref{sec:res-marcacoes});
+    \item \texttt{notebooks/bootstrap\_ic.py}: intervalos de confiança por \textit{bootstrap} com reamostragem de pacientes (Seção \ref{sec:ic});
+    \item \texttt{resultados\_v4/}: arquivos de resultado agregados utilizados neste documento.
+\end{itemize}
 
 \chapter{Repositório do Trabalho}
 \label{ape:repositorio}
